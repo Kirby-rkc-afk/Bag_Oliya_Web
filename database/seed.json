@@ -1,0 +1,678 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": 1,
+      "name": "Isla Abaca Tote",
+      "price": 1200,
+      "stock": 12,
+      "category": "Casual",
+      "material": "Abaca",
+      "color": "Natural",
+      "creator": "Lina Mendoza",
+      "maker": "Lina Mendoza",
+      "location": "Albay, Bicol",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "0% 0%",
+      "badge": "Community favorite",
+      "description": "A light, easygoing tote with a generous shape and beautifully textured abaca weave. Made for market mornings and everything after.",
+      "story": "Lina works with locally sourced abaca in Albay. Each tote celebrates the small variations that make handwoven pieces feel personal.",
+      "details": [
+        "Handwoven abaca fiber",
+        "Comfortable woven handles",
+        "Open top with cotton lining",
+        "Approximately 35 × 30 × 12 cm"
+      ],
+      "creatorId": 1,
+      "sellerId": "seller-1",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 2,
+      "name": "Sinta Rattan Crossbody",
+      "price": 1850,
+      "stock": 8,
+      "category": "Premium",
+      "material": "Rattan",
+      "color": "Honey",
+      "creator": "Elena Reyes",
+      "maker": "Elena Reyes",
+      "location": "Cebu, Central Visayas",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "33.333% 0%",
+      "badge": "Handwoven",
+      "description": "A rounded rattan crossbody that keeps your little essentials close. Its warm honey finish brings a little sunshine to your everyday.",
+      "story": "Elena shapes and weaves rattan in small batches in Cebu, combining a familiar craft with a silhouette you can take anywhere.",
+      "details": [
+        "Handwoven rattan body",
+        "Adjustable shoulder strap",
+        "Fabric-lined interior",
+        "Approximately 20 × 20 × 8 cm"
+      ],
+      "creatorId": 2,
+      "sellerId": "seller-2",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 3,
+      "name": "Amara Woven Shopper",
+      "price": 950,
+      "stock": 15,
+      "category": "Casual",
+      "material": "Pandan",
+      "color": "Natural",
+      "creator": "Mila Santos",
+      "maker": "Mila Santos",
+      "location": "Laguna, Calabarzon",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "66.667% 0%",
+      "badge": "",
+      "description": "Room for your daily finds, woven into a simple silhouette. A practical pandan shopper with an inviting natural finish.",
+      "story": "Mila brings years of family weaving knowledge to each piece, carefully preparing pandan leaves before weaving them into useful everyday companions.",
+      "details": [
+        "Handwoven pandan leaves",
+        "Wide, easy-carry handles",
+        "Roomy open compartment",
+        "Approximately 38 × 32 × 13 cm"
+      ],
+      "creatorId": 3,
+      "sellerId": "seller-3",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 4,
+      "name": "Likha Inabel Shoulder Bag",
+      "price": 2400,
+      "stock": 6,
+      "category": "Premium",
+      "material": "Inabel",
+      "color": "Terracotta",
+      "creator": "Rosa Villanueva",
+      "maker": "Rosa Villanueva",
+      "location": "Ilocos Sur, Ilocos Region",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "100% 0%",
+      "badge": "Small batch",
+      "description": "Expressive woven texture meets a clean shoulder shape. A warm terracotta piece that lets traditional Inabel textile take the lead.",
+      "story": "Rosa works with Inabel textiles inspired by the weaving traditions of Ilocos, keeping the fabric at the heart of her contemporary designs.",
+      "details": [
+        "Inabel woven textile exterior",
+        "Soft cotton lining",
+        "Secure zip closure",
+        "Approximately 28 × 22 × 9 cm"
+      ],
+      "creatorId": 4,
+      "sellerId": "seller-4",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 5,
+      "name": "Hiraya Rattan Handbag",
+      "price": 3250,
+      "stock": 4,
+      "category": "Deluxe",
+      "material": "Rattan",
+      "color": "Honey",
+      "creator": "Elena Reyes",
+      "maker": "Elena Reyes",
+      "location": "Cebu, Central Visayas",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "0% 90%",
+      "badge": "Only 4 available",
+      "description": "A sculptural rattan handbag with a polished, considered shape. An occasion piece with the warmth and character of a handmade object.",
+      "story": "Made in Elena’s small Cebu workshop, Hiraya gives the natural structure of rattan room to shine through precise, patient weaving.",
+      "details": [
+        "Structured handwoven rattan",
+        "Rounded top handle",
+        "Fabric-lined compartment",
+        "Approximately 25 × 23 × 10 cm"
+      ],
+      "creatorId": 2,
+      "sellerId": "seller-2",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 6,
+      "name": "Tala Everyday Tote",
+      "price": 850,
+      "stock": 20,
+      "category": "Casual",
+      "material": "Canvas",
+      "color": "Olive",
+      "creator": "Ana Dela Cruz",
+      "maker": "Ana Dela Cruz",
+      "location": "Marikina, Metro Manila",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "33.333% 90%",
+      "badge": "",
+      "description": "An uncomplicated canvas tote in earthy olive. Easy to bring, easy to love, with just the right amount of room for your day.",
+      "story": "Ana designs practical carryalls in Marikina, pairing careful stitching with an appreciation for quiet, useful details.",
+      "details": [
+        "Durable canvas exterior",
+        "Reinforced shoulder straps",
+        "Interior slip pocket",
+        "Approximately 36 × 34 × 11 cm"
+      ],
+      "creatorId": 5,
+      "sellerId": "seller-5",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 7,
+      "name": "Alon Abaca Bucket Bag",
+      "price": 1650,
+      "stock": 7,
+      "category": "Premium",
+      "material": "Abaca",
+      "color": "Natural",
+      "creator": "Lina Mendoza",
+      "maker": "Lina Mendoza",
+      "location": "Albay, Bicol",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "66.667% 90%",
+      "badge": "Handwoven",
+      "description": "A relaxed bucket silhouette with plenty of woven character. Natural abaca and a soft drawstring lining make it a lovely everyday companion.",
+      "story": "Lina’s Alon design pairs the familiar texture of Bicol abaca with a relaxed silhouette, assembled by hand in small batches.",
+      "details": [
+        "Handwoven abaca fiber",
+        "Cotton drawstring lining",
+        "Adjustable carry strap",
+        "Approximately 22 × 26 × 16 cm"
+      ],
+      "creatorId": 1,
+      "sellerId": "seller-1",
+      "active": true,
+      "salePrice": null
+    },
+    {
+      "id": 8,
+      "name": "Dalisay Evening Clutch",
+      "price": 2850,
+      "stock": 5,
+      "category": "Deluxe",
+      "material": "Pandan",
+      "color": "Cocoa",
+      "creator": "Mila Santos",
+      "maker": "Mila Santos",
+      "location": "Laguna, Calabarzon",
+      "image": "assets/images/catalog-bags.png",
+      "imagePosition": "100% 90%",
+      "badge": "Small batch",
+      "description": "A neatly woven evening clutch in a rich cocoa tone. Compact, tactile, and ready for the moments you want to carry a little less.",
+      "story": "Mila finishes each clutch by hand, letting the fine pandan weave and a simple silhouette create an understated statement.",
+      "details": [
+        "Finely handwoven pandan",
+        "Secure magnetic closure",
+        "Lined interior",
+        "Approximately 24 × 14 × 5 cm"
+      ],
+      "creatorId": 3,
+      "sellerId": "seller-3",
+      "active": true,
+      "salePrice": null
+    }
+  ],
+  "creators": [
+    {
+      "id": 1,
+      "userId": 2,
+      "sellerId": "seller-1",
+      "name": "Lina Mendoza",
+      "shopName": "Bicol Loom Collective",
+      "tagline": "Natural fibers. Everyday stories.",
+      "location": "Albay, Bicol",
+      "story": "Bicol Loom Collective is an illustrative maker profile celebrating the textures and traditions that inspire Filipino bag design. We pair familiar materials with practical shapes, making room for the small details that give every piece its own character.",
+      "process": "We begin with carefully selected materials, prepare each piece, weave or sew the structure, and finish the details by hand. Every sample design celebrates patient, considered craft.",
+      "memberSince": 2020,
+      "profilePhoto": "",
+      "coverPhoto": "",
+      "active": true
+    },
+    {
+      "id": 2,
+      "userId": 5,
+      "sellerId": "seller-2",
+      "name": "Elena Reyes",
+      "shopName": "Cebu Artisan Studio",
+      "tagline": "Warm textures, carefully woven.",
+      "location": "Cebu, Central Visayas",
+      "story": "Cebu Artisan Studio is an illustrative maker profile celebrating the textures and traditions that inspire Filipino bag design. We pair familiar materials with practical shapes, making room for the small details that give every piece its own character.",
+      "process": "We begin with carefully selected materials, prepare each piece, weave or sew the structure, and finish the details by hand. Every sample design celebrates patient, considered craft.",
+      "memberSince": 2021,
+      "profilePhoto": "",
+      "coverPhoto": "",
+      "active": true
+    },
+    {
+      "id": 3,
+      "userId": 8,
+      "sellerId": "seller-3",
+      "name": "Mila Santos",
+      "shopName": "Laguna Leaf & Loom",
+      "tagline": "Thoughtful pieces from patient hands.",
+      "location": "Laguna, Calabarzon",
+      "story": "Laguna Leaf & Loom is an illustrative maker profile celebrating the textures and traditions that inspire Filipino bag design. We pair familiar materials with practical shapes, making room for the small details that give every piece its own character.",
+      "process": "We begin with carefully selected materials, prepare each piece, weave or sew the structure, and finish the details by hand. Every sample design celebrates patient, considered craft.",
+      "memberSince": 2022,
+      "profilePhoto": "",
+      "coverPhoto": "",
+      "active": true
+    },
+    {
+      "id": 4,
+      "userId": 9,
+      "sellerId": "seller-4",
+      "name": "Rosa Villanueva",
+      "shopName": "Heritage Weave Studio",
+      "tagline": "Heritage textiles for a modern day.",
+      "location": "Ilocos Sur, Ilocos Region",
+      "story": "Heritage Weave Studio is an illustrative maker profile celebrating the textures and traditions that inspire Filipino bag design. We pair familiar materials with practical shapes, making room for the small details that give every piece its own character.",
+      "process": "We begin with carefully selected materials, prepare each piece, weave or sew the structure, and finish the details by hand. Every sample design celebrates patient, considered craft.",
+      "memberSince": 2023,
+      "profilePhoto": "",
+      "coverPhoto": "",
+      "active": true
+    },
+    {
+      "id": 5,
+      "userId": 10,
+      "sellerId": "seller-5",
+      "name": "Ana Dela Cruz",
+      "shopName": "Everyday Carry Studio",
+      "tagline": "Simple shapes, made for real life.",
+      "location": "Marikina, Metro Manila",
+      "story": "Everyday Carry Studio is an illustrative maker profile celebrating the textures and traditions that inspire Filipino bag design. We pair familiar materials with practical shapes, making room for the small details that give every piece its own character.",
+      "process": "We begin with carefully selected materials, prepare each piece, weave or sew the structure, and finish the details by hand. Every sample design celebrates patient, considered craft.",
+      "memberSince": 2024,
+      "profilePhoto": "",
+      "coverPhoto": "",
+      "active": true
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Casual",
+      "description": "Easy everyday bags and practical carryalls."
+    },
+    {
+      "id": 2,
+      "name": "Premium",
+      "description": "Considered details and distinctive woven textures."
+    },
+    {
+      "id": 3,
+      "name": "Deluxe",
+      "description": "Statement pieces for special moments."
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Maria Santos",
+      "email": "maria@example.com",
+      "phone": "09171234567",
+      "role": "Customer",
+      "status": "Active",
+      "address": "123 Mabini Street, Barangay Uno",
+      "city": "Quezon City",
+      "province": "Metro Manila",
+      "postalCode": "1100"
+    },
+    {
+      "id": 2,
+      "name": "Lina Mendoza",
+      "email": "lina@example.com",
+      "phone": "09181234567",
+      "role": "Seller",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "name": "Alex Reyes",
+      "email": "admin@example.com",
+      "phone": "09191234567",
+      "role": "Administrator",
+      "status": "Active"
+    },
+    {
+      "id": 4,
+      "name": "Carlo Garcia",
+      "email": "carlo@example.com",
+      "phone": "09201234567",
+      "role": "Customer",
+      "status": "Active"
+    },
+    {
+      "id": 5,
+      "name": "Elena Reyes",
+      "email": "elena@example.com",
+      "phone": "09211234567",
+      "role": "Seller",
+      "status": "Active"
+    },
+    {
+      "id": 6,
+      "name": "Bea Cruz",
+      "email": "bea@example.com",
+      "phone": "09221234567",
+      "role": "Customer",
+      "status": "Disabled"
+    },
+    {
+      "id": 7,
+      "name": "Dianne Flores",
+      "email": "dianne@example.com",
+      "phone": "09231234567",
+      "role": "Customer",
+      "status": "Active"
+    },
+    {
+      "id": 8,
+      "name": "Mila Santos",
+      "email": "mila@example.com",
+      "phone": "09241234567",
+      "role": "Seller",
+      "status": "Active"
+    },
+    {
+      "id": 9,
+      "name": "Rosa Villanueva",
+      "email": "rosa@example.com",
+      "phone": "09251234567",
+      "role": "Seller",
+      "status": "Active"
+    },
+    {
+      "id": 10,
+      "name": "Ana Dela Cruz",
+      "email": "ana@example.com",
+      "phone": "09261234567",
+      "role": "Seller",
+      "status": "Active"
+    }
+  ],
+  "applications": [
+    {
+      "id": "APP-1001",
+      "userId": 4,
+      "name": "Carlo Garcia",
+      "email": "carlo@example.com",
+      "shopName": "Amihan Weaves",
+      "craftStory": "We work with natural fibers and draw on family weaving traditions to create useful bags for everyday life. Each piece is prepared, woven, and finished in small batches in our home workshop.",
+      "story": "A small family workshop creating thoughtful handwoven everyday bags.",
+      "phone": "09201234567",
+      "pickupAddress": "18 Rizal Street, Legazpi City, Albay",
+      "status": "Pending",
+      "submittedAt": "2026-10-21T10:00:00+08:00",
+      "applied": "2026-10-21",
+      "reason": "",
+      "samplePhotos": [
+        {
+          "name": "Abaca tote sample",
+          "dataUrl": "assets/images/hero-bags.png"
+        },
+        {
+          "name": "Collection sample",
+          "dataUrl": "assets/images/catalog-bags.png"
+        },
+        {
+          "name": "Craft details",
+          "dataUrl": "assets/images/hero-bags.png"
+        }
+      ],
+      "termsAccepted": true,
+      "socialUrl": "",
+      "proof": null
+    },
+    {
+      "id": "APP-1002",
+      "userId": 7,
+      "name": "Dianne Flores",
+      "email": "dianne@example.com",
+      "shopName": "Habi by Dianne",
+      "craftStory": "Our bags combine heritage-inspired textile patterns with clean everyday shapes. We source materials locally, sew carefully, and finish every sample piece in our small studio.",
+      "story": "Heritage-inspired textile bags made in small batches.",
+      "phone": "09231234567",
+      "pickupAddress": "45 Luna Street, Vigan City, Ilocos Sur",
+      "status": "Pending",
+      "submittedAt": "2026-10-22T08:00:00+08:00",
+      "applied": "2026-10-22",
+      "reason": "",
+      "samplePhotos": [],
+      "termsAccepted": true,
+      "socialUrl": "",
+      "proof": null
+    }
+  ],
+  "orders": [
+    {
+      "id": "BO-2026-1001",
+      "customerId": 1,
+      "date": "2026-10-20",
+      "status": "Pending",
+      "payment": "Cash on delivery",
+      "total": 4250,
+      "customer": {
+        "name": "Maria Santos",
+        "email": "maria@example.com",
+        "phone": "09171234567",
+        "address": "123 Mabini Street, Barangay Uno, Quezon City, Metro Manila 1100"
+      },
+      "items": [
+        {
+          "productId": 1,
+          "name": "Isla Abaca Tote",
+          "quantity": 2,
+          "unitPrice": 1200,
+          "sellerId": "seller-1",
+          "id": "BO-2026-1001-item-1",
+          "status": "Pending",
+          "stockReserved": true,
+          "stockRestored": false
+        },
+        {
+          "productId": 2,
+          "name": "Sinta Rattan Crossbody",
+          "quantity": 1,
+          "unitPrice": 1850,
+          "sellerId": "seller-2",
+          "id": "BO-2026-1001-item-2",
+          "status": "Pending",
+          "stockReserved": true,
+          "stockRestored": false
+        }
+      ]
+    },
+    {
+      "id": "BO-2026-1002",
+      "customerId": 1,
+      "date": "2026-10-18",
+      "status": "Processing",
+      "payment": "Simulated card",
+      "total": 1650,
+      "customer": {
+        "name": "Maria Santos",
+        "email": "maria@example.com",
+        "phone": "09171234567",
+        "address": "123 Mabini Street, Barangay Uno, Quezon City, Metro Manila 1100"
+      },
+      "items": [
+        {
+          "productId": 7,
+          "name": "Alon Abaca Bucket Bag",
+          "quantity": 1,
+          "unitPrice": 1650,
+          "sellerId": "seller-1",
+          "id": "BO-2026-1002-item-1",
+          "status": "Packed",
+          "stockReserved": true,
+          "stockRestored": false
+        }
+      ]
+    },
+    {
+      "id": "BO-2026-1003",
+      "customerId": 1,
+      "date": "2026-10-16",
+      "status": "Shipped",
+      "payment": "Cash on delivery",
+      "total": 2400,
+      "customer": {
+        "name": "Maria Santos",
+        "email": "maria@example.com",
+        "phone": "09171234567",
+        "address": "123 Mabini Street, Barangay Uno, Quezon City, Metro Manila 1100"
+      },
+      "items": [
+        {
+          "productId": 4,
+          "name": "Likha Inabel Shoulder Bag",
+          "quantity": 1,
+          "unitPrice": 2400,
+          "sellerId": "seller-4",
+          "id": "BO-2026-1003-item-1",
+          "status": "Shipped",
+          "stockReserved": true,
+          "stockRestored": false
+        }
+      ]
+    },
+    {
+      "id": "BO-2026-1004",
+      "customerId": 1,
+      "date": "2026-10-12",
+      "status": "Delivered",
+      "payment": "Cash on delivery",
+      "total": 850,
+      "customer": {
+        "name": "Maria Santos",
+        "email": "maria@example.com",
+        "phone": "09171234567",
+        "address": "123 Mabini Street, Barangay Uno, Quezon City, Metro Manila 1100"
+      },
+      "items": [
+        {
+          "productId": 6,
+          "name": "Tala Everyday Tote",
+          "quantity": 1,
+          "unitPrice": 850,
+          "sellerId": "seller-5",
+          "id": "BO-2026-1004-item-1",
+          "status": "Delivered",
+          "stockReserved": true,
+          "stockRestored": false
+        }
+      ]
+    },
+    {
+      "id": "BO-2026-1005",
+      "customerId": 4,
+      "date": "2026-10-10",
+      "status": "Cancelled",
+      "payment": "Simulated card",
+      "total": 3250,
+      "customer": {
+        "name": "Carlo Garcia",
+        "email": "carlo@example.com",
+        "phone": "09201234567",
+        "address": "18 Rizal Street, Legazpi City, Albay"
+      },
+      "items": [
+        {
+          "productId": 5,
+          "name": "Hiraya Rattan Handbag",
+          "quantity": 1,
+          "unitPrice": 3250,
+          "sellerId": "seller-2",
+          "id": "BO-2026-1005-item-1",
+          "status": "Cancelled",
+          "stockReserved": false,
+          "stockRestored": true
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1001",
+      "orderId": "BO-2026-1002",
+      "itemId": "BO-2026-1002-item-1",
+      "customerId": 1,
+      "sellerId": "seller-1",
+      "type": "Seller not responding",
+      "description": "Please confirm when this piece will be handed over for delivery. I have not received an update yet.",
+      "status": "Open",
+      "createdAt": "2026-10-22T10:00:00+08:00",
+      "responses": [],
+      "resolutionNote": "",
+      "resolutionAction": "",
+      "resolvedAt": "",
+      "resolvedBy": null,
+      "reporterRole": "Customer",
+      "typeCode": "seller_not_responding",
+      "reportedBy": 1,
+      "reporterName": "Maria Santos"
+    },
+    {
+      "id": "ISSUE-1002",
+      "orderId": "BO-2026-1003",
+      "itemId": "BO-2026-1003-item-1",
+      "customerId": 1,
+      "sellerId": "seller-4",
+      "type": "Item not received",
+      "description": "The order is marked as shipped, but the bag has not arrived. Please help confirm its delivery status.",
+      "status": "Open",
+      "createdAt": "2026-10-22T14:00:00+08:00",
+      "responses": [
+        {
+          "id": "REPLY-1001",
+          "authorRole": "Seller",
+          "sellerId": "seller-4",
+          "authorName": "Rosa Villanueva",
+          "message": "The piece has been dispatched. I am checking the delivery details for this order.",
+          "createdAt": "2026-10-22T15:00:00+08:00"
+        }
+      ],
+      "resolutionNote": "",
+      "resolutionAction": "",
+      "resolvedAt": "",
+      "resolvedBy": null,
+      "reporterRole": "Customer",
+      "typeCode": "not_received",
+      "reportedBy": 1,
+      "reporterName": "Maria Santos"
+    }
+  ],
+  "logs": [
+    {
+      "id": "LOG-1003",
+      "time": "2026-10-22T09:10:00+08:00",
+      "user": "Lina Mendoza",
+      "action": "ORDER_ITEM_STATUS_CHANGED",
+      "details": "Alon Abaca Bucket Bag in BO-2026-1002 moved to Packed."
+    },
+    {
+      "id": "LOG-1002",
+      "time": "2026-10-21T14:30:00+08:00",
+      "user": "Lina Mendoza",
+      "action": "PRODUCT_CREATED",
+      "details": "Alon Abaca Bucket Bag added to the sample collection."
+    },
+    {
+      "id": "LOG-1001",
+      "time": "2026-10-21T09:00:00+08:00",
+      "user": "Alex Reyes",
+      "action": "LOGIN",
+      "details": "Administrator workspace preview opened."
+    }
+  ],
+  "orderModelVersion": 2,
+  "revision": 0
+}

@@ -1,0 +1,70 @@
+.ui-upload {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .18s, background-color .18s;
+}
+.ui-upload:hover,
+.ui-upload.is-dragging { border-color: var(--accent); background: var(--surface); }
+.ui-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ui-upload-visual { display: flex; align-items: flex-start; gap: 14px; padding: 20px; pointer-events: none; }
+.ui-upload-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--surface);
+  font-size: 21px;
+  line-height: 1;
+}
+.ui-upload-copy { display: grid; min-width: 0; gap: 3px; line-height: 1.6; text-align: left; }
+.ui-upload-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ui-upload-action { font-size: 12px; color: var(--muted); }
+.ui-upload-requirements { font-size: 10px; color: var(--muted); }
+.ui-upload-selection { display: block; max-width: 100%; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 6px; }
+.ui-upload.has-selection .ui-upload-selection { color: var(--accent); }
+/* Keep the actual input keyboard accessible and preserve native picker behavior. */
+input.ui-upload-input[type="file"],
+.customer-page .ui-field input.ui-upload-input[type="file"],
+.customer-upload input.ui-upload-input[type="file"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.ui-upload .ui-field-error { display: block; position: relative; padding: 0 20px 14px; margin: 0; pointer-events: none; }
+.ui-upload:has(input[aria-invalid="true"]) { border-color: var(--error, var(--accent)); }
+.ui-upload:has(input:disabled) { opacity: .6; cursor: default; }
+.ui-upload input:disabled { cursor: default; }
+.customer-upload.has-ui-upload { display: block; padding: 0; margin-top: 0; border: 0; background: transparent; border-radius: 0; }
+.customer-upload.has-ui-upload:focus-within { outline: none; }
+.customer-upload.has-ui-upload > .ui-upload-old-decoration { display: none; }
+.customer-upload.has-ui-upload .ui-upload-copy > span { font-size: inherit; }
+.customer-upload.has-ui-upload .ui-upload-title { font-size: 13px; }
+.customer-upload.has-ui-upload .ui-upload-action { font-size: 12px; }
+.customer-upload.has-ui-upload .ui-upload-requirements { font-size: 10px; }
+.customer-upload.has-ui-upload .ui-upload-selection { font-size: 11px; }
+@media (max-width: 600px) {
+  .ui-upload-visual { gap: 11px; padding: 17px 14px; }
+  .ui-upload-icon { flex-basis: 30px; height: 30px; font-size: 18px; }
+  .ui-upload-action { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-upload { transition: none; } }

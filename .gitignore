@@ -1,1 +1,12 @@
 .worktrees/
+.agents/
+.superpowers/
+node_modules/
+test-results/
+playwright-report/
+artifacts/
+config/local.php
+storage/*
+!storage/.htaccess
+debug.log
+

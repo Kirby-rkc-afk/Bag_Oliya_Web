@@ -1,0 +1,90 @@
+/* Shared shopping navigation, search, and footer. */
+#site-header { min-height:144px; background:var(--surface,#faf6f0); }
+#site-header:not(.site-header) { display:block; overflow:hidden; border-bottom:1px solid var(--line,#e6ddd0); }
+#site-header:not(.site-header) a { opacity:0; pointer-events:none; }
+.site-header { background:var(--surface,#faf6f0); }
+.header-main { min-height:83px; gap:20px; }
+.primary-nav { gap:29px; }
+.header-search-row { padding-bottom:16px; }
+.header-search { width:62%; max-width:690px; background:var(--surface-alt,#f2ece3); border-color:var(--line); padding:0 12px; gap:11px; }
+.header-search input { min-height:42px; }
+.header-search .search-submit { flex-shrink:0; }
+.site-footer { --footer-surface:#111; --footer-ink:#fff; --footer-muted:#c8c8c8; --footer-line:#363636; --ink:var(--footer-ink); --muted:var(--footer-muted); --line:var(--footer-line); color-scheme:dark; background:var(--footer-surface); color:var(--footer-ink); border-top:1px solid var(--footer-line); margin-top:44px; padding-top:39px; }
+.site-footer .footer-inner { min-width:0; }
+.site-footer .brand { color:var(--footer-ink); }
+.site-footer .footer-brand .brand img { filter:brightness(0) invert(1); opacity:1; }
+.site-footer :is(a,button):focus-visible { outline:2px solid var(--footer-ink); outline-offset:5px; }
+.footer-top { display:grid; grid-template-columns:minmax(180px,1fr) minmax(440px,1.55fr); align-items:start; gap:45px; padding-bottom:35px; }
+.footer-brand>p { margin-top:17px; color:var(--muted); font-size:11px; line-height:1.9; }
+.footer-top .footer-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px; font-size:11px; }
+.footer-links>div { display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+.footer-links h2 { font:600 11px var(--sans); margin-bottom:3px; color:var(--ink); }
+.footer-links a,.footer-top .footer-links button { font-size:10px; color:var(--muted); text-decoration:none; text-align:left; line-height:1.5; padding:0; }
+.footer-links a:hover,.footer-top .footer-links button:hover { color:var(--ink); text-decoration:underline; }
+.footer-bottom { font-size:9px; }
+.makers-directory .maker-directory-filters { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:720px; margin-inline:auto; background:var(--surface-alt,#eee7dc); border-color:var(--line); }
+.makers-directory .maker-directory-filters>label:first-child { grid-column:auto; }
+.maker-directory-filters .maker-filter-field { color:var(--muted); }
+.maker-directory-filters select { color:var(--ink); background:var(--surface,#fffdf9); border-color:var(--line); }
+.maker-results-heading .text-button { font-size:10px; }
+.maker-shop-filters { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.home-page .hero-copy>.button { margin-bottom:14px; }
+.home-page .makers-section { padding-bottom:25px; }
+.home-page .home-categories { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.home-page .maker-monogram { overflow:hidden; }
+.home-page .maker-monogram>img { width:100%; height:100%; object-fit:cover; }
+.home-page .maker-monogram .maker-initials { position:static; color:inherit; font-size:inherit; }
+.home-page .maker-card h3 { overflow-wrap:anywhere; }
+.home-page .maker-card .home-maker-byline { margin-top:-5px; margin-bottom:10px; font-size:9px; }
+.our-story-page { padding-bottom:42px; }
+.story-page-heading { text-align:center; max-width:740px; padding-block:64px 10px; }
+.story-page-heading h1 { font-size:clamp(42px,5.5vw,67px); letter-spacing:-1.8px; line-height:1.15; margin:19px 0 22px; }
+.story-page-heading h1 em { color:var(--accent); }
+.story-page-heading>p:last-child { color:var(--muted); font-size:12px; line-height:1.9; }
+.our-story-page .story-section { margin-top:50px; }
+.story-principles { border-top:1px solid var(--line); padding-top:45px; margin-top:65px; }
+.story-principles h2 { font-size:34px; margin-top:12px; }
+.story-principle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:42px; margin-top:34px; }
+.story-principle-grid article>span { color:var(--accent); font-size:10px; }
+.story-principle-grid h3 { font-family:var(--serif); font-size:25px; margin:15px 0 12px; }
+.story-principle-grid p { color:var(--muted); font-size:12px; line-height:1.9; }
+@media(max-width:1050px) {
+  .primary-nav { gap:20px; }
+  .header-main { gap:15px; }
+  .header-actions { gap:5px; }
+  .footer-top { grid-template-columns:1fr 1.7fr; gap:35px; }
+}
+@media(max-width:900px) {
+  .header-actions .menu-toggle { display:inline-flex; }
+  .primary-nav { display:none; position:absolute; top:83px; left:0; right:0; padding:18px 24px; background:var(--surface,#faf6f0); border-bottom:1px solid var(--line); box-shadow:0 12px 20px #24180e12; flex-direction:column; align-items:flex-start; font-size:12px; gap:10px; z-index:5; }
+  .primary-nav.is-open { display:flex; }
+}
+@media(max-width:800px) {
+  .header-search { width:100%; max-width:none; }
+  .header-search-note { display:none; }
+  .footer-top { grid-template-columns:1fr; gap:32px; }
+  .footer-top .footer-links { grid-template-columns:repeat(3,minmax(0,1fr)); gap:25px; width:100%; }
+  .footer-brand>p br { display:none; }
+  .story-principle-grid { gap:25px; }
+}
+@media(max-width:600px) {
+  .header-main { min-height:75px; gap:8px; }
+  .header-actions { gap:0; }
+  .header-search { padding-right:8px; gap:8px; }
+  .header-search input { font-size:11px; }
+  .header-search-row { padding-bottom:12px; }
+  .site-footer { margin-top:30px; padding-top:30px; }
+  .footer-top { gap:28px; padding-bottom:28px; }
+  .footer-top .footer-links { gap:17px; }
+  .footer-links h2 { font-size:10px; }
+  .footer-links a,.footer-top .footer-links button { font-size:9px; }
+  .footer-bottom { align-items:flex-start; flex-direction:column; gap:9px; font-size:8px; }
+  .makers-directory .maker-directory-filters { padding:17px; gap:13px; }
+  .maker-shop-filters { grid-template-columns:1fr; }
+  .story-page-heading { padding-top:44px; }
+  .story-page-heading h1 { letter-spacing:-1px; }
+  .our-story-page .story-section { margin-top:32px; }
+  .story-principles { margin-top:38px; padding-top:32px; }
+  .story-principles h2 { font-size:30px; }
+  .story-principle-grid { grid-template-columns:1fr; gap:28px; margin-top:28px; }
+}

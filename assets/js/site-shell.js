@@ -1,0 +1,88 @@
+import { getDemoState } from './demo-store.js';
+
+// Shared storefront chrome. Only trusted, repository-owned markup is inserted here.
+const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3S3 1 3 13a7 7 0 0 0 14 0c0-4 3-10 3-10Z"/><path d="m3 21 12-13"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="m4 14 4-1 4 2 5-4c3-2 5 0 3 2l-7 7H7l-3-6Z"/><path d="M4 13v8H1v-8h3ZM12 10s-5-3-5-6c0-3 4-3 5 0 1-3 5-3 5 0 0 3-5 6-5 6Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+  </defs></svg>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="announcement"><span>Rooted in tradition. Made for your everyday.</span><span class="announcement-note">A celebration of Filipino craft <span aria-hidden="true">✦</span></span></div>
+<header class="site-header">
+  <div class="header-main container">
+    <a class="brand" href="index.php" aria-label="BAG’Oliya home"><img src="assets/images/brand-mark.svg" alt="" width="35" height="40"><span>BAG<span class="brand-apostrophe">’</span>Oliya<small>CARRY A LITTLE HERITAGE</small></span></a>
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+      <a href="index.php" data-nav-page="home">Home</a>
+      <a href="catalog.php" data-nav-page="catalog">Shop</a>
+      <a href="makers.php" data-nav-page="makers">Makers</a>
+      <a href="our-story.php" data-nav-page="story">Our Story</a>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-button" id="account-open" href="account.php" aria-label="My account"><svg class="icon"><use href="#i-user"/></svg></a>
+      <a class="icon-button" id="saved-toggle" href="wishlist.php" aria-label="My wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="count-badge saved-count" data-saved-count>0</span></a>
+      <button class="icon-button cart-trigger" id="cart-open" aria-label="Open shopping bag"><svg class="icon"><use href="#i-bag"/></svg><span class="count-badge" data-cart-count>0</span></button>
+      <button class="icon-button menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="header-search-row container">
+    <form id="search-form" class="header-search" action="catalog.php" method="get" role="search">
+      <label class="visually-hidden" for="catalog-search">Search bags</label>
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="catalog-search" name="q" type="search" placeholder="Search bags, materials, or makers…" autocomplete="off">
+      <button class="search-submit" type="submit" aria-label="Search catalog"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+    <span class="header-search-note"><svg class="icon"><use href="#i-leaf"/></svg> Thoughtfully chosen. Locally inspired.</span>
+  </div>
+</header>`;
+
+const footerMarkup = `<footer class="site-footer"><div class="container footer-inner"><div class="footer-top"><div class="footer-brand"><a class="brand" href="index.php"><img src="assets/images/brand-mark.svg" alt="" width="35" height="40"><span>BAG’Oliya<small>CARRY A LITTLE HERITAGE</small></span></a><p>Thoughtful bags. Local craft.<br>A little heritage, every day.</p></div><nav class="footer-links" aria-label="Footer navigation"><div><h2>Shop</h2><a href="catalog.php">All bags</a><a href="catalog.php?sort=newest">New arrivals</a><a href="makers.php">Our makers</a></div><div><h2>Customer Care</h2><a href="orders.php">My orders</a><a href="wishlist.php">Wishlist</a><a href="delivery.php">Delivery details</a><a href="settings.php">Account settings</a></div><div><h2>About</h2><a href="our-story.php">Our story</a><a href="seller-application.php">Become a seller</a><button class="text-button" data-open-dialog="privacy-dialog">About BAG’Oliya</button></div></nav></div><div class="footer-bottom"><span>© 2026 BAG’Oliya</span><span>A student web systems project · Sample products and maker profiles.</span></div></div></footer>`;
+
+const dialogsMarkup = `<dialog id="cart-dialog" class="drawer" aria-labelledby="cart-title"><div class="dialog-heading"><div><p class="eyebrow">YOUR EVERYDAY FINDS</p><h2 id="cart-title">Your shopping bag</h2></div><button class="icon-button" data-close-dialog aria-label="Close shopping bag"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="cart-empty" class="empty-state"><svg class="icon"><use href="#i-bag"/></svg><h3>Your next favorite is waiting.</h3><p>Discover a little craft to carry with you.</p><button class="button button-primary" data-close-dialog>Keep exploring</button></div><div id="cart-items" class="cart-items"></div><div id="cart-summary" class="cart-summary" hidden><div><span>Subtotal</span><strong id="cart-subtotal">₱0</strong></div><div><span>Shipping</span><span>Complimentary</span></div><div class="cart-total"><span>Total</span><strong id="cart-total">₱0</strong></div><a class="cart-page-link" href="cart.php">View and edit your bag →</a><button class="button button-primary full-width" id="checkout-open">Continue to checkout <svg class="icon"><use href="#i-arrow"/></svg></button><p class="small-note">Orders are saved to your account. Card payments are simulated.</p></div></dialog>
+  <dialog id="confirm-dialog" class="small-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title">Remove this bag?</h2><p id="confirm-message">Remove this item from your shopping bag?</p><div class="dialog-actions"><button class="button button-outline" data-close-dialog>Keep it</button><button class="button button-primary" id="confirm-accept">Remove item</button></div></dialog>
+  <dialog id="privacy-dialog" class="small-dialog" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">About BAG’Oliya</h2><button class="icon-button" data-close-dialog aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>BAG’Oliya is a student project in development. Products, prices, photos, and maker profiles are illustrative. The hero image is AI generated.</p><p>Your shopping bag, wishlist, and orders are saved to your account. Cash on delivery and simulated card payment are available; no live card payment is processed.</p></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>`;
+
+export function mountSiteShell() {
+  const page = document.body.dataset.page;
+  for (const [id, markup] of [['site-header', headerMarkup], ['site-footer', footerMarkup], ['site-dialogs', dialogsMarkup]]) {
+    const placeholder = document.getElementById(id);
+    if (!placeholder) continue;
+    if (id === 'site-footer' && page !== 'home') placeholder.remove();
+    else placeholder.outerHTML = markup;
+  }
+  const account = document.getElementById('account-open');
+  const session = getDemoState().session;
+  if (account) {
+    account.href = session ? 'account.php' : 'login.php';
+    account.setAttribute('aria-label', session ? 'My account' : 'Sign in');
+  }
+  const navPage = page === 'product' ? 'catalog' : (page === 'maker' ? 'makers' : page);
+  const active = document.querySelector('[data-nav-page="' + navPage + '"]');
+  if (active) {
+    active.classList.add('nav-active');
+    if (page !== 'product' && page !== 'maker') active.setAttribute('aria-current', 'page');
+  }
+  const form = document.getElementById('search-form');
+  const search = document.getElementById('catalog-search');
+  if (!form || !search) return;
+  const searchingMakers = page === 'makers' || page === 'maker';
+  form.action = searchingMakers ? 'makers.php' : 'catalog.php';
+  search.value = new URLSearchParams(location.search).get('q') || '';
+  search.placeholder = searchingMakers ? 'Search makers, shops, or craft…' : 'Search bags, materials, or makers…';
+  document.querySelector('label[for="catalog-search"]').textContent = searchingMakers ? 'Search makers' : 'Search bags';
+  form.querySelector('[type="submit"]').setAttribute('aria-label', searchingMakers ? 'Search makers' : 'Search bags');
+  if (page === 'makers') {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      document.getElementById('maker-directory-grid')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    });
+  }
+}

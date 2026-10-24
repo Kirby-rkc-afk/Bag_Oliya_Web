@@ -1,0 +1,35 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^[^/]+\.log$ - [F,L,NC]
+RewriteRule ^(?:storage|config|includes|database|tests|scripts|artifacts|node_modules|docs)(?:/|$) - [F,L]
+# One allowlisted handler supplies matching cache, validation and gzip behavior
+# on Apache and the PHP router, including XAMPP without mod_deflate.
+RewriteRule ^assets/(?!.*\.(?:css|js|svg|ttf|woff2?|png|jpe?g|webp|ico)$) - [F,L,NC]
+RewriteRule ^assets/(.+\.(?:css|js|svg|ttf|woff2?|png|jpe?g|webp|ico))$ api/assets.php?file=$1 [L,QSD,NC]
+RewriteRule ^(?:index|catalog|product|makers|maker|our-story|login|register|access-denied|ui-preview|account|delivery|settings|wishlist|orders|seller-application|cart|checkout|confirmation|seller|admin)\.html$ legacy.php [L,QSA]
+<FilesMatch "^(?:package(?:-lock)?\.json|README\.md|router\.php|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  # Remove PHP/success-table values before setting headers on errors and redirects.
+  Header onsuccess unset X-Frame-Options
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header onsuccess unset X-Content-Type-Options
+  Header always set X-Content-Type-Options "nosniff"
+  Header onsuccess unset Referrer-Policy
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header onsuccess unset Permissions-Policy
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=()"
+  Header onsuccess unset X-Powered-By
+  Header always unset X-Powered-By
+  Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"
+
+  <FilesMatch "^(?!assets\.php$).*\.php$">
+    # Media shares a session-aware route for public photos and private proofs.
+    Header onsuccess unset Cache-Control
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, private"
+  </FilesMatch>
+</IfModule>

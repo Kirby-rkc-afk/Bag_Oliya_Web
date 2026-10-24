@@ -1,0 +1,466 @@
+/* BAG’Oliya motion: brief entrances, real pending states, and device preferences. */
+
+:root {
+  --bo-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --bo-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --bo-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --bo-duration-fast: 140ms;
+  --bo-duration-normal: 240ms;
+  --bo-duration-smooth: 360ms;
+}
+
+/* Movement uses transform and opacity; effects release their layers when done. */
+@keyframes bo-shimmer {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes bo-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bo-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bo-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bo-drawer-slide-in {
+  from {
+    opacity: 0.95;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bo-dialog-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bo-scale-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bo-toast-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 16px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+/* Skeleton Loading Shimmer Elements */
+.bo-skeleton {
+  background-color: var(--surface-alt, #eee5d8);
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.bo-skeleton::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: bo-shimmer 1.6s linear infinite;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .bo-skeleton {
+  background-color: var(--surface-alt, #2b251f);
+}
+
+[data-theme="dark"] .bo-skeleton::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.skeleton-card {
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-line {
+  display: block;
+  border-radius: 3px;
+}
+
+.skeleton-circle {
+  border-radius: 50% !important;
+}
+
+/* Button & Control Micro-Interactions */
+.button,
+.button-primary,
+.button-outline,
+.text-button,
+.quick-add,
+.save-button,
+.cart-trigger,
+.icon-button {
+  transition: transform var(--bo-duration-fast) var(--bo-ease-spring),
+              background-color var(--bo-duration-fast) ease,
+              border-color var(--bo-duration-fast) ease,
+              opacity var(--bo-duration-fast) ease;
+}
+
+.button:active:not(:disabled),
+.button-primary:active:not(:disabled),
+.button-outline:active:not(:disabled),
+.quick-add:active:not(:disabled),
+.save-button:active:not(:disabled),
+.cart-trigger:active:not(:disabled),
+.icon-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Button Loading State */
+button.is-loading,
+.button.is-loading,
+.button-primary.is-loading,
+.button-outline.is-loading {
+  position: relative !important;
+  color: transparent !important;
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+button.is-loading::after,
+.button.is-loading::after,
+.button-primary.is-loading::after,
+.button-outline.is-loading::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 9px);
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line, #cdbda9);
+  border-top-color: var(--brown, #4a2f23);
+  border-radius: 50%;
+  animation: bo-spin 0.7s linear infinite;
+}
+
+.button-primary.is-loading::after {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}
+
+[data-theme="dark"] .button-primary.is-loading::after {
+  border-color: rgba(36, 26, 20, 0.3);
+  border-top-color: var(--on-primary, #241a14);
+}
+
+/* Spinner Element */
+.bo-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line, #e6ddd0);
+  border-top-color: var(--brown, #4a2f23);
+  border-radius: 50%;
+  animation: bo-spin 0.65s linear infinite;
+}
+
+[data-theme="dark"] .bo-spinner {
+  border-color: var(--line, #4c4035);
+  border-top-color: var(--primary, #e2bea0);
+}
+
+/* Smooth Product Card Transitions */
+.product-card,
+.maker-directory-card {
+  transition: transform var(--bo-duration-normal) var(--bo-ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.product-card:hover,
+.maker-directory-card:hover {
+  transform: translateY(-3px);
+}
+}
+
+.product-photo,
+.product-image img,
+.maker-product-image .product-photo,
+.maker-product-image img {
+  transition: transform var(--bo-duration-smooth) var(--bo-ease-spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+.product-card:hover .product-photo,
+.product-card:hover .product-image img,
+.maker-collection-card:hover .product-photo,
+.maker-collection-card:hover img {
+  transform: scale(1.03);
+}
+}
+
+/* Fresh Entry Transitions */
+.product-grid > .product-card,
+.maker-directory-grid > .maker-directory-card,
+.metric-card,
+.order-card {
+  animation: bo-fade-in-up var(--bo-duration-smooth) var(--bo-ease-spring) both;
+}
+
+.product-grid > .product-card:nth-child(2),
+.maker-directory-grid > .maker-directory-card:nth-child(2),
+.metric-grid > :nth-child(2) { animation-delay: 35ms; }
+.product-grid > .product-card:nth-child(3),
+.maker-directory-grid > .maker-directory-card:nth-child(3),
+.metric-grid > :nth-child(3) { animation-delay: 70ms; }
+.product-grid > .product-card:nth-child(n + 4),
+.maker-directory-grid > .maker-directory-card:nth-child(n + 4),
+.metric-grid > :nth-child(n + 4) { animation-delay: 105ms; }
+
+/* Wishlist and Cart Badge Feedback */
+.save-button.is-saved svg {
+  animation: bo-scale-pop 0.3s var(--bo-ease-bounce);
+}
+
+.count-badge.is-updated {
+  animation: bo-scale-pop 0.35s var(--bo-ease-bounce);
+}
+
+/* Dialog & Drawer Animations */
+.drawer[open] {
+  animation: bo-drawer-slide-in var(--bo-duration-smooth) var(--bo-ease-spring) both;
+}
+
+dialog:not(.drawer)[open] {
+  animation: bo-dialog-pop var(--bo-duration-normal) var(--bo-ease-spring) both;
+}
+
+body dialog::backdrop {
+  animation: bo-fade-in var(--bo-duration-normal) ease-out forwards;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(43, 33, 24, 0.45);
+}
+
+body dialog[data-closing="true"]::backdrop {
+  animation: bo-fade-out 180ms ease-in both;
+}
+
+@keyframes bo-fade-out { to { opacity: 0; } }
+
+[data-theme="dark"] dialog::backdrop {
+  background: rgba(10, 8, 6, 0.65);
+}
+
+/* Toast Notifications */
+.toast.show,
+.toast.visible,
+.toast.is-visible,
+.ui-toast.visible {
+  opacity: 1 !important;
+  animation: bo-toast-slide var(--bo-duration-smooth) var(--bo-ease-spring) forwards;
+}
+
+/* Page & Section Opening Entrance Animations */
+.site-header {
+  animation: bo-fade-in 0.3s ease-out both;
+}
+
+.hero-copy .eyebrow {
+  animation: bo-fade-in-up 0.5s var(--bo-ease-spring) 0.05s both;
+}
+.hero-copy h1 {
+  animation: bo-fade-in-up 0.55s var(--bo-ease-spring) 0.1s both;
+}
+.hero-description {
+  animation: bo-fade-in-up 0.55s var(--bo-ease-spring) 0.16s both;
+}
+.hero-copy .button-primary {
+  animation: bo-fade-in-up 0.6s var(--bo-ease-spring) 0.22s both;
+}
+.hero-footnote {
+  animation: bo-fade-in-up 0.6s var(--bo-ease-spring) 0.28s both;
+}
+.hero-visual {
+  animation: bo-fade-in-up 0.65s var(--bo-ease-spring) 0.12s both;
+}
+.values-strip {
+  animation: bo-fade-in-up 0.6s var(--bo-ease-spring) 0.22s both;
+}
+.category-section {
+  animation: bo-fade-in-up 0.6s var(--bo-ease-spring) 0.26s both;
+}
+.featured-section {
+  animation: bo-fade-in-up 0.6s var(--bo-ease-spring) 0.3s both;
+}
+
+/* Shop (catalog.php) Opening Stagger */
+.catalog-page .breadcrumbs {
+  animation: bo-fade-in-up 0.4s var(--bo-ease-spring) 0.04s both;
+}
+.catalog-page .page-intro {
+  animation: bo-fade-in-up 0.5s var(--bo-ease-spring) 0.08s both;
+}
+.catalog-toolbar {
+  animation: bo-fade-in-up 0.5s var(--bo-ease-spring) 0.14s both;
+}
+.catalog-sidebar {
+  animation: bo-fade-in-up 0.55s var(--bo-ease-spring) 0.18s both;
+}
+.catalog-results {
+  animation: bo-fade-in-up 0.55s var(--bo-ease-spring) 0.18s both;
+}
+
+/* Smooth Category Tabs & Navigation */
+.category-tabs button {
+  position: relative;
+  transition: color var(--bo-duration-normal) var(--bo-ease-spring),
+              border-color var(--bo-duration-normal) var(--bo-ease-spring),
+              transform var(--bo-duration-fast) var(--bo-ease-spring);
+}
+.category-tabs button:hover {
+  color: var(--brown, #4a2f23);
+  transform: translateY(-1px);
+}
+.primary-nav a {
+  transition: color var(--bo-duration-normal) var(--bo-ease-spring);
+}
+.primary-nav a:hover {
+  color: var(--accent, #c2603a);
+}
+
+/* The hierarchy arrives in a short sequence; content remains in normal flow. */
+.product-page .product-detail-copy,
+.customer-heading,
+.customer-auth-card,
+.workspace-page-heading,
+.maker-profile-hero,
+.story-page-heading {
+  animation: bo-fade-in-up var(--bo-duration-smooth) var(--bo-ease-spring) both;
+}
+
+.customer-page :is(.shipping-edit-form, .customer-issue-form):not([hidden]),
+.ui-field-error {
+  animation: bo-fade-in var(--bo-duration-normal) ease-out both;
+}
+
+body .ui-toast {
+  transition: opacity var(--bo-duration-fast) ease, transform var(--bo-duration-normal) var(--bo-ease-spring);
+}
+
+body .workspace-sidebar {
+  transition: transform var(--bo-duration-smooth) var(--bo-ease-spring);
+}
+
+@media (max-width: 800px) {
+  .primary-nav.is-open,
+  .customer-sidebar:not([hidden]) {
+    animation: bo-fade-in-up var(--bo-duration-normal) var(--bo-ease-spring) both;
+  }
+}
+
+/* Root request lifecycle controls visibility; this never creates synthetic waits. */
+.connection-status {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 13px;
+  border: 1px solid var(--line, #d9cbbb);
+  border-radius: 999px;
+  background: var(--surface, #fffdf9);
+  color: var(--ink, #2b2118);
+  box-shadow: 0 4px 16px #24180e12;
+  font: 11px/1.5 var(--sans, sans-serif);
+  pointer-events: none;
+  animation: bo-fade-in var(--bo-duration-fast) ease-out;
+}
+.connection-status[hidden] { display: none; }
+.connection-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--accent, #c2603a);
+}
+.connection-status[data-state="busy"]::before { animation: bo-request-pulse 1.2s ease-in-out infinite; }
+.connection-status[data-state="offline"]::before { background: var(--error, #9f4937); }
+@keyframes bo-request-pulse { 50% { opacity: 0.35; } }
+
+.connection-recovery {
+  width: min(36rem, calc(100% - 40px));
+  margin: clamp(40px, 12vh, 120px) auto;
+  padding: 28px;
+  border: 1px solid var(--line, #d9cbbb);
+  border-radius: 8px;
+  background: var(--surface, #fffdf9);
+  color: var(--ink, #2b2118);
+}
+.connection-recovery h1 { margin: 0 0 16px; font: 34px/1.2 var(--serif, Georgia, serif); }
+.connection-recovery p { margin: 0 0 22px; color: var(--muted, #786b60); font-size: 13px; line-height: 1.8; }
+.connection-recovery button { min-height: 44px; }
+
+/* Keep controls usable without entrance, bounce, or looping motion. */
+@media (prefers-reduced-motion: reduce) {
+  .bo-skeleton::after { display: none !important; }
+  .site-header, .hero-copy .eyebrow, .hero-copy h1, .hero-description,
+  .hero-copy .button-primary, .hero-footnote, .hero-visual, .values-strip,
+  .category-section, .featured-section, .catalog-page .breadcrumbs,
+  .catalog-page .page-intro, .catalog-toolbar, .catalog-sidebar, .catalog-results,
+  .product-grid > .product-card, .maker-directory-grid > .maker-directory-card,
+  .metric-card, .order-card, .count-badge.is-updated, .save-button.is-saved svg,
+  .drawer[open], dialog:not(.drawer)[open], dialog::backdrop,
+  .toast.show, .toast.visible, .toast.is-visible, .ui-toast.visible,
+  .bo-spinner, button.is-loading::after, .button.is-loading::after, .button-primary.is-loading::after,
+  .button-outline.is-loading::after, .connection-status, .connection-status::before,
+  .product-page .product-detail-copy, .customer-heading, .customer-auth-card,
+  .workspace-page-heading, .maker-profile-hero, .story-page-heading,
+  .customer-page :is(.shipping-edit-form, .customer-issue-form):not([hidden]),
+  .ui-field-error, .primary-nav.is-open, .customer-sidebar:not([hidden]) { animation: none !important; }
+  .button, .button-primary, .button-outline, .text-button, .quick-add,
+  .save-button, .cart-trigger, .icon-button, .product-card, .maker-directory-card,
+  .product-photo, .product-image img, .maker-product-image img,
+  .category-tabs button, .toast, .ui-toast, .workspace-sidebar { transition: none !important; }
+  .button:active, .button-primary:active, .button-outline:active, .quick-add:active,
+  .save-button:active, .cart-trigger:active, .icon-button:active,
+  .product-card:hover, .maker-directory-card:hover, .product-card:hover .product-photo,
+  .product-card:hover .product-image img, .maker-collection-card:hover .product-photo,
+  .maker-collection-card:hover img, .category-tabs button:hover { transform: none; }
+}

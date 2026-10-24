@@ -1,0 +1,10 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+process.env.APP_ENV = 'testing';
+process.env.DB_NAME = 'bagoliya_test_db';
+process.env.PORT = '4183';
+const php = process.env.PHP_BINARY || (existsSync('C:/xampp/php/php.exe') ? 'C:/xampp/php/php.exe' : 'php');
+const setup = spawnSync(php, ['scripts/setup.php'], { stdio: 'inherit', env: process.env, windowsHide: true });
+if (setup.error) throw setup.error;
+if (setup.status !== 0) process.exit(setup.status || 1);
+await import('./dev-server.mjs');
