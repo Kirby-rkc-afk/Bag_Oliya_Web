@@ -18,6 +18,30 @@ function app_fail(string $message, int $status = 422) { throw new AppError($mess
 function app_id(mixed $left, mixed $right): bool { return (string)$left === (string)$right; }
 function app_now(): string { return (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format(DATE_ATOM); }
 require_once __DIR__.'/security.php';
+
+function app_load_env(?string $path = null): void {
+    $path ??= dirname(__DIR__).'/.env';
+    if (!is_file($path) || !is_readable($path)) return;
+    $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) return;
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+        [$key, $value] = explode('=', $line, 2);
+        $key = trim($key);
+        $value = trim($value);
+        if ($key === '') continue;
+        if (strlen($value) >= 2 && (($value[0] === '"' && $value[-1] === '"') || ($value[0] === "'" && $value[-1] === "'"))) {
+            $value = substr($value, 1, -1);
+        }
+        if (getenv($key) === false) {
+            putenv("{$key}={$value}");
+            $_ENV[$key] = $value;
+            $_SERVER[$key] = $value;
+        }
+    }
+}
+app_load_env();
 // Apache reaches PHP entries directly; the router alone cannot enforce the gate.
 if (PHP_SAPI !== 'cli') app_share_guard();
 function app_config(): array {

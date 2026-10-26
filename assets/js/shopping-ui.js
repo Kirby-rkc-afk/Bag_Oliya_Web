@@ -192,8 +192,16 @@ async function placeOrder(event) {
   if (latest.signature !== acceptedSignature) { acceptedSignature = latest.signature; checkoutFeedback('A price or quantity changed. Your order summary is up to date. Review it, then choose “Place order” again.'); return; }
   placingOrder = true;
   const submit = checkoutForm.querySelector('[type="submit"]'); submit.disabled = true; submit.classList.add('is-loading'); submit.textContent = 'Saving your order…';
-  // Base36 time keeps the reference short (BO-2026-MH7K2Q9X) instead of a 13-digit barcode-like number.
-  const orderId = `BO-${new Date().getFullYear()}-${Date.now().toString(36).toUpperCase()}`;
+  const year = new Date().getFullYear();
+  const prefix = `BO-${year}-`;
+  let maxSeq = 1000;
+  for (const o of latest.state.orders || []) {
+    if (typeof o?.id === 'string' && o.id.startsWith(prefix)) {
+      const num = parseInt(o.id.slice(prefix.length), 10);
+      if (Number.isInteger(num) && num >= maxSeq && num < 999999) maxSeq = num;
+    }
+  }
+  const orderId = `${prefix}${maxSeq + 1}`;
   const order = { id: orderId, customerId: latest.state.profile.id, createdAt: new Date().toISOString(), date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), status: 'Pending', payment: customer.payment, total: latest.totals.total, customer: { name: customer.name, email: customer.email, phone: customer.phone, address: customer.address }, items: latest.totals.items.map(({ product, quantity }, index) => ({ id: `${orderId}-ITEM-${index + 1}`, productId: product.id, name: product.name, quantity, unitPrice: product.price, sellerId: product.sellerId, status: 'Pending', stockReserved: true, stockRestored: false })) };
   latest.state.orders.unshift(order);
   for (const item of order.items) { const product = latest.state.products.find((entry) => Number(entry.id) === item.productId); product.stock = Math.max(0, Number(product.stock) - item.quantity); }

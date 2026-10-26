@@ -28,8 +28,8 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
     <div class="header-actions">
       <a class="icon-button header-account" id="account-open" href="account.php" aria-label="My account"><svg class="icon"><use href="#i-user"/></svg></a>
       <a class="icon-button" id="saved-toggle" href="wishlist.php" aria-label="My wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="count-badge saved-count" data-saved-count>0</span></a>
-      <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
       <button class="icon-button cart-trigger" id="cart-open" aria-label="Open shopping bag"><svg class="icon"><use href="#i-bag"/></svg><span class="count-badge" data-cart-count>0</span></button>
+      <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
       <button class="icon-button menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
   </div>

@@ -270,7 +270,7 @@ function shopEditor() {
 }
 
 function orderTable(orders) {
-  return table(['Order', 'Customer', 'Your pieces', 'Original item value', 'Item status'], orders.map((order) => {
+  return table(['Order ID', 'Customer', 'Your pieces', 'Original item value', 'Item status'], orders.map((order) => {
     const items = ownItems(order);
     const statuses = [...new Set(items.map(itemStatus))];
     return el('tr', {}, el('td', {}, el('a', { class: 'seller-order-link', href: queryLink('orders', order.id), text: order.id }), el('small', { text: dateText(order.createdAt || order.date) })), el('td', { text: order.customer?.name || 'Customer' }), el('td', {}, el('ul', { class: 'seller-order-items' }, ...items.map((item) => el('li', { text: item.name + ' × ' + item.quantity })))), el('td', {}, el('strong', { text: money(ownOriginalValue(order)) }), hasOwnCancelledItem(order) ? el('small', { text: 'Remaining: ' + money(ownRemainingValue(order)) }) : null), el('td', {}, el('div', { class: 'seller-status-stack' }, ...statuses.map(badge)), el('a', { href: queryLink('orders', order.id), class: 'seller-detail-link', text: 'Manage your items →' })));

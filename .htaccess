@@ -9,7 +9,7 @@ RewriteRule ^(?:storage|config|includes|database|tests|scripts|artifacts|node_mo
 RewriteRule ^assets/(?!.*\.(?:css|js|svg|ttf|woff2?|png|jpe?g|webp|ico)$) - [F,L,NC]
 RewriteRule ^assets/(.+\.(?:css|js|svg|ttf|woff2?|png|jpe?g|webp|ico))$ api/assets.php?file=$1 [L,QSD,NC]
 RewriteRule ^(?:index|catalog|product|makers|maker|our-story|login|register|access-denied|ui-preview|account|delivery|settings|wishlist|orders|seller-application|cart|checkout|confirmation|seller|admin)\.html$ legacy.php [L,QSA]
-<FilesMatch "^(?:package(?:-lock)?\.json|README\.md|router\.php|\.gitignore)$">
+<FilesMatch "^(?:package(?:-lock)?\.json|README\.md|router\.php|\.gitignore|\.env(?:\..*)?)$">
   Require all denied
 </FilesMatch>
 

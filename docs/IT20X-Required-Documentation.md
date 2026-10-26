@@ -133,7 +133,7 @@ The system is limited to a local/self-hosted artisan marketplace demonstration a
 1. **Live Online Payment Gateway Processing** – The system supports Cash on Delivery (COD) and simulated card checkout for demonstration; it does not process real credit cards, e-wallets (GCash/Maya), or bank transfers.
 2. **Automated Seller Payouts & Financial Accounting** – The system tracks order item values and delivered totals for reporting, but does not automate bank disbursements, commission splits, or tax invoicing.
 3. **Third-Party Logistics (3PL) & Live Courier Tracking** – Order fulfillment statuses (*Pending*, *Packed*, *Shipped*, *Delivered*) are managed within the marketplace; the system does not integrate with external courier APIs (e.g., LBC, J&T Express, Ninja Van) or real-time GPS fleet dispatch.
-4. **Barcode / QR Waybill Printing & Scanner Hardware** – The Order ID (e.g., `BO-2026-MH7K2Q9X`) is a unique text reference shown on the confirmation page and used in the workspaces; the system does not print barcode or QR waybills or connect to handheld scanners.
+4. **Barcode / QR Waybill Printing & Scanner Hardware** – The Order ID (e.g., `BO-2026-1001`, `BO-2026-1006`) is a unique sequential text reference shown on confirmation, customer order history, and workspace tables; the system does not print barcode or QR thermal waybills or connect to handheld scanners.
 5. **Multi-Tier Organization Staff Roles (Middlemen / Warehouse Clerks)** – The system defines clear, essential personas (Customer, Artisan Seller, Marketplace Admin). Additional intermediary roles (e.g., procurement agents, packaging staff, physical inspection middlemen) are handled within the existing seller/admin workflow.
 6. **Automated External Email, SMS, or Push Delivery** – Delivery updates and password recovery requests are handled in-app and through administrator-issued reset links; the system does not send external SMTP emails or SMS messages.
 7. **Real-Time Buyer–Seller Instant Messaging / Chat** – Communication regarding order problems is handled through structured Order Issue threads rather than a live WebSocket chat box.
@@ -162,13 +162,13 @@ Dahil sa **Problem Statement**, **Personas & CRUD Matrix**, **Scope**, at **Out 
   - **Sagot:** Kapag nag-click ng *Add to bag* ang Guest, sine-save ng system yung napili niyang bag at quantity bilang **Cart Intent** sa tab niya, tapos dinadala siya sa Sign In / Register. Pagka-login niya, automatic na mine-merge ng system yung napili niya sa account shopping bag niya (hanggang sa available stock).
 
 ### 3. Tanong sa Scope & Out of Scope
-- **Q: *"Bakit may Order ID gaya ng `BO-2026-MH7K2Q9X`? Count order ba yan o barcode?"***
-  - **Sagot:** Hindi po siya bilang ng order at hindi rin barcode. Ito ang **unique order reference** na nakikita ng customer sa confirmation page at ginagamit ng Admin at Seller para hanapin ang order at i-link ang mga Order Issue. Ang format ay `BO-[TAON]-[CODE]`:
-    - `BO` = BAG’Oliya.
-    - `2026` = taon kung kailan na-place ang order.
-    - `MH7K2Q9X` = oras ng checkout na naka-encode sa base-36 (letters at numbers) para maikli pero unique ang bawat order.
-    - Ang mga sample order (`BO-2026-1001` hanggang `1005`) ay fixed na demo data lang. Ang mga lumang order na nagawa bago ang fix ay may mahabang 13-digit na code (hal. `BO-2026-1793022528025`) at pinanatili namin ito para hindi masira ang links sa notifications at issues.
-    - Ang pag-print ng barcode/QR sa waybill ay nasa **Out of Scope**.
+- **Q: *"Bakit may Order ID gaya ng `BO-2026-1001` o `BO-2026-1006`? Count order ba yan o barcode?"***
+  - **Sagot:** Ito po ay ang **Unique Order Reference Number / Tracking ID** ng marketplace (e.g. `BO-[TAON]-[SEQUENCE]`):
+    - `BO` = **BAG’Oliya** marketplace identifier.
+    - `2026` = **Year** kung kailan na-place ang order.
+    - `1001`, `1006` = **Sequential Order Number** (nagsisimula sa 1001 at nag-i-increment sa bawat bagong checkout).
+    - Hindi po ito barcode; ito ang human-readable order number na nakikita sa resibo, sa customer order tracker, at sa Admin/Seller oversight tables para madaling hanapin at i-link ang mga Order Issue reports.
+    - Ang pag-print ng thermal barcode waybill at hardware scanner integration ay inilagay sa **Out of Scope** para nakatutok ang system sa online order management.
 - **Q: *"Bakit walang intermediate staff gaya ng warehouse packager, logistics middle man, o inspection staff?"***
   - **Sagot:** Dahil direktang **Artisan-to-Consumer (D2C) marketplace** ang BAG’Oliya, ang Seller (shop maker) mismo ang nagpa-pack at nag-a-update ng sarili niyang item fulfillment (*Pending → Packed → Shipped → Delivered*), habang ang Admin naman ang nag-o-oversight at nag-a-archive ng exception reports. Ang mga multi-tier physical warehouse staff o middleman agents ay inilagay sa **Out of Scope** para maiwasan ang unnecessary bloat at mapanatili ang malinaw na accountability sa gumawa ng bag.
 - **Q: *"Paano gumagana ang Forgot Password / Account Recovery kung nasa Out of Scope ang Automated Email?"***

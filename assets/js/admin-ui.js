@@ -322,11 +322,11 @@ function renderOrders() {
     const date = localDate(order.date || order.createdAt);
     return (!getFilter('status') || (order.items || []).some((item) => itemStatus(item) === getFilter('status'))) && (!getFilter('from') || (date && date >= getFilter('from'))) && (!getFilter('to') || (date && date <= getFilter('to'))) && matchesSearch([order.id, order.customer?.name || '', order.customer?.email || '']);
   });
-  return [heading, controls, reportSummary(rows.length, 'matching orders'), el('section', { class: 'ui-card' }, table(['Order', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' order lines'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), rowButton('View order', () => orderDialog(order.id))]), 'No orders match these filters.'))];
+  return [heading, controls, reportSummary(rows.length, 'matching orders'), el('section', { class: 'ui-card' }, table(['Order ID', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' items'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), rowButton('View order', () => orderDialog(order.id))]), 'No orders match these filters.'))];
 }
 function orderDialog(id) {
   const order = collection('orders').find((item) => same(item.id, id)); if (!order) return;
-  const modal = dialog('Order details', order.id);
+  const modal = dialog('Order details', 'Order ID: ' + order.id);
   modal.append(details([['Customer', order.customer?.name], ['Email', order.customer?.email], ['Phone', order.customer?.phone], ['Placed', dateText(order.date || order.createdAt)], ['Delivery address', order.customer?.address, true], ['Payment method', order.payment || 'Cash on delivery']]));
   modal.append(table(['Item / shop', 'Quantity', 'Line value', 'Status'], (order.items || []).map((item) => [titleCell(item.name, shopName(item.sellerId)), String(item.quantity), money(Number(item.quantity || 0) * Number(item.unitPrice || 0)), statusPill(itemStatus(item))])));
   const originalTotal = (order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0);
