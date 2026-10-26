@@ -72,7 +72,7 @@ An unauthenticated visitor who can browse the storefront, filter the catalog, vi
 - **SHOPPING BAG & WISHLIST** – GUEST – **CR** *(Single tab-scoped bag intent merged upon sign-in)*
 
 - **ORDERS & ITEM FULFILLMENT** – ADMIN – **RU** *(Read all orders; status changes only via recorded Order Issue resolution)*
-- **ORDERS & ITEM FULFILLMENT** – SELLER – **RU** *(Read own order lines; update status: Pending → Packed → Shipped → Delivered)*
+- **ORDERS & ITEM FULFILLMENT** – SELLER – **CRU** *(Create orders as a buyer from other shops; Read own shop’s order lines; Update own item status: Pending → Packed → Shipped → Delivered)*
 - **ORDERS & ITEM FULFILLMENT** – CUSTOMER – **CRU** *(Create order at checkout, Read own orders, Update delivery address or Cancel while all items are Pending)*
 - **ORDERS & ITEM FULFILLMENT** – GUEST – **X**
 
@@ -91,8 +91,8 @@ An unauthenticated visitor who can browse the storefront, filter the catalog, vi
 - **PRODUCT REVIEWS** – CUSTOMER – **CRU** *(Create one review per delivered product, Read reviews, Update own review)*
 - **PRODUCT REVIEWS** – GUEST – **R** *(Read visible public reviews)*
 
-- **DELIVERY NOTIFICATIONS** – ADMIN – **X**
-- **DELIVERY NOTIFICATIONS** – SELLER – **X** *(Triggers notification automatically when updating a buyer’s order item status)*
+- **DELIVERY NOTIFICATIONS** – ADMIN – **X** *(The workspace bell shows live counts of pending applications, open issues, and recovery requests; these are not notification records)*
+- **DELIVERY NOTIFICATIONS** – SELLER – **RU** *(Read and mark as read own delivery updates for orders placed as a buyer; updating a buyer’s item status automatically creates the buyer’s notification)*
 - **DELIVERY NOTIFICATIONS** – CUSTOMER – **RU** *(Read own delivery notifications, Update read/unread status)*
 - **DELIVERY NOTIFICATIONS** – GUEST – **X**
 
@@ -118,7 +118,7 @@ The **BAG’Oliya** Web-Based Filipino Artisan Bag Marketplace System focuses on
 4. **Account Authentication, Password Visibility & Recovery** – Supports Customer registration, session-guarded sign-in with CSRF protection, independent show/hide password eye toggles, and administrator-verified 30-minute single-use password reset links.
 5. **Persistent Shopping Bag, Guest Cart Merge & Wishlist** – Allows signed-in shoppers to save wishlist items and cart quantities to the database, and preserves a guest’s selected bag and quantity across sign-in or registration.
 6. **Checkout, Order Tracking & In-App Delivery Notifications** – Validates Philippine mobile numbers and delivery addresses, reserves product stock upon checkout, displays a 4-step order progress tracker, and sends in-app notifications when items are *Packed*, *Shipped*, *Delivered*, or *Cancelled*.
-7. **Seller Studio Workspace** – Enables approved sellers to edit their shop profile, add/edit/remove their own products with validated image uploads, monitor low stock, and fulfill their own order items step-by-step.
+7. **Seller Studio Workspace** – Enables approved sellers to edit their shop profile, add/edit/remove their own products with validated image uploads, monitor low stock, and fulfill their own order items step-by-step. Both the Seller and Administrator workspaces include a notification bell that counts items needing action (orders to fulfill, open issues, pending applications, recovery requests).
 8. **Seller Application & Verification Workflow** – Allows customers to submit seller applications with sample craft photos and proof documents, withdraw pending applications, and reapply, while administrators review and approve or reject applications.
 9. **Order Issue Reporting, Edit History & Soft Archiving** – Lets buyers and sellers report item-level order issues, preserves edit history when customers update open reports, allows sellers to reply, and lets administrators resolve or archive issues with a required reason without destroying historical records.
 10. **Verified Product Reviews & Review Moderation** – Allows customers with a *Delivered* order item to publish and edit one star-rated review per product, while administrators can hide or restore reviews with a recorded moderation reason and snapshot.
@@ -133,7 +133,7 @@ The system is limited to a local/self-hosted artisan marketplace demonstration a
 1. **Live Online Payment Gateway Processing** – The system supports Cash on Delivery (COD) and simulated card checkout for demonstration; it does not process real credit cards, e-wallets (GCash/Maya), or bank transfers.
 2. **Automated Seller Payouts & Financial Accounting** – The system tracks order item values and delivered totals for reporting, but does not automate bank disbursements, commission splits, or tax invoicing.
 3. **Third-Party Logistics (3PL) & Live Courier Tracking** – Order fulfillment statuses (*Pending*, *Packed*, *Shipped*, *Delivered*) are managed within the marketplace; the system does not integrate with external courier APIs (e.g., LBC, J&T Express, Ninja Van) or real-time GPS fleet dispatch.
-4. **Physical Barcode / QR Scanner Hardware Integration** – The Order ID (e.g., `BO-2026-1001`) serves as a unique business key and human-readable invoice reference; automated warehouse handheld barcode scanners or printed thermal waybill generators are reserved for future warehouse scale.
+4. **Barcode / QR Waybill Printing & Scanner Hardware** – The Order ID (e.g., `BO-2026-MH7K2Q9X`) is a unique text reference shown on the confirmation page and used in the workspaces; the system does not print barcode or QR waybills or connect to handheld scanners.
 5. **Multi-Tier Organization Staff Roles (Middlemen / Warehouse Clerks)** – The system defines clear, essential personas (Customer, Artisan Seller, Marketplace Admin). Additional intermediary roles (e.g., procurement agents, packaging staff, physical inspection middlemen) are handled within the existing seller/admin workflow.
 6. **Automated External Email, SMS, or Push Delivery** – Delivery updates and password recovery requests are handled in-app and through administrator-issued reset links; the system does not send external SMTP emails or SMS messages.
 7. **Real-Time Buyer–Seller Instant Messaging / Chat** – Communication regarding order problems is handled through structured Order Issue threads rather than a live WebSocket chat box.
@@ -162,12 +162,13 @@ Dahil sa **Problem Statement**, **Personas & CRUD Matrix**, **Scope**, at **Out 
   - **Sagot:** Kapag nag-click ng *Add to bag* ang Guest, sine-save ng system yung napili niyang bag at quantity bilang **Cart Intent** sa tab niya, tapos dinadala siya sa Sign In / Register. Pagka-login niya, automatic na mine-merge ng system yung napili niya sa account shopping bag niya (hanggang sa available stock).
 
 ### 3. Tanong sa Scope & Out of Scope
-- **Q: *"Bakit may Order ID gaya ng `BO-2026-1001`? Count order ba yan o barcode, at bakit ganyan ang format?"***
-  - **Sagot:** Ang **Order ID** ay nagsisilbing **Unique Alphanumeric Reference Number / Tracking Number** para sa customer at administrator, hindi basta numeric counter. Ang format na `BO-[YEAR]-[SEQUENCE]` (e.g., `BO-2026-1001`):
-    - `BO` = **BAG’Oliya** marketplace identifier.
-    - `2026` = **Fiscal Year** kung kailan na-place ang order.
-    - `1001` = **Unique Order Number** para sa reference sa Customer Service, resibo, at Order Issues.
-    - Naka-design ito na madaling i-search ng customer sa resibo at ng Admin sa oversight table. Sa enterprise setting, ito rin ang ini-encode bilang **Code 128 barcode o QR code** sa waybill ng packaging; pero sa kasalukuyang scope ng project, software-level invoice reference muna ito at nasa **Out of Scope** pa ang physical thermal barcode hardware integration.
+- **Q: *"Bakit may Order ID gaya ng `BO-2026-MH7K2Q9X`? Count order ba yan o barcode?"***
+  - **Sagot:** Hindi po siya bilang ng order at hindi rin barcode. Ito ang **unique order reference** na nakikita ng customer sa confirmation page at ginagamit ng Admin at Seller para hanapin ang order at i-link ang mga Order Issue. Ang format ay `BO-[TAON]-[CODE]`:
+    - `BO` = BAG’Oliya.
+    - `2026` = taon kung kailan na-place ang order.
+    - `MH7K2Q9X` = oras ng checkout na naka-encode sa base-36 (letters at numbers) para maikli pero unique ang bawat order.
+    - Ang mga sample order (`BO-2026-1001` hanggang `1005`) ay fixed na demo data lang. Ang mga lumang order na nagawa bago ang fix ay may mahabang 13-digit na code (hal. `BO-2026-1793022528025`) at pinanatili namin ito para hindi masira ang links sa notifications at issues.
+    - Ang pag-print ng barcode/QR sa waybill ay nasa **Out of Scope**.
 - **Q: *"Bakit walang intermediate staff gaya ng warehouse packager, logistics middle man, o inspection staff?"***
   - **Sagot:** Dahil direktang **Artisan-to-Consumer (D2C) marketplace** ang BAG’Oliya, ang Seller (shop maker) mismo ang nagpa-pack at nag-a-update ng sarili niyang item fulfillment (*Pending → Packed → Shipped → Delivered*), habang ang Admin naman ang nag-o-oversight at nag-a-archive ng exception reports. Ang mga multi-tier physical warehouse staff o middleman agents ay inilagay sa **Out of Scope** para maiwasan ang unnecessary bloat at mapanatili ang malinaw na accountability sa gumawa ng bag.
 - **Q: *"Paano gumagana ang Forgot Password / Account Recovery kung nasa Out of Scope ang Automated Email?"***
