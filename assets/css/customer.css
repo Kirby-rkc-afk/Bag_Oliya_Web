@@ -147,3 +147,19 @@
   .customer-issue-card-heading { gap: 10px; }
   .customer-issue-replies { padding-left: 12px; }
 }
+
+.customer-detail-card + .customer-detail-card { margin-top: 25px; }
+.password-label { display: block; margin-bottom: 7px; }
+.password-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; border: 1px solid #cdbda9; border-radius: 5px; background: var(--field-surface, #fffdf9); }
+[data-theme="dark"] .password-control { border-color: var(--line); background: var(--field-surface); }
+.password-control:focus-within { outline: 2px solid #c2603a77; outline-offset: 2px; }
+[data-theme="dark"] .password-control:focus-within { outline-color: var(--accent); }
+.ui-field .password-control input:not([type="checkbox"]):not([type="radio"]) { min-width: 0; width: 100%; border: 0 !important; border-radius: 5px 0 0 5px; background: transparent !important; margin: 0 !important; box-shadow: none; }
+.ui-field .password-control input:focus { outline: none !important; box-shadow: none !important; }
+.password-control .password-visibility { display: grid; place-items: center; margin: 0; min-height: 44px; min-width: 46px; padding: 8px 12px; border: 0; border-left: 1px solid #cdbda9; border-radius: 0 4px 4px 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+[data-theme="dark"] .password-control .password-visibility { border-left-color: var(--line); }
+.password-visibility:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.password-control:has([aria-invalid=true]) { border-color: var(--error) !important; }
+.password-control .ui-field-error { grid-column: 1 / -1; padding: 0 12px 8px; }
+.password-control .password-visibility { order: 1; } .password-control .ui-field-error { order: 2; }
+.password-visibility svg { display: block; pointer-events: none; }

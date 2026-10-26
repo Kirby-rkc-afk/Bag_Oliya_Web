@@ -58,21 +58,50 @@ function app_session_expired(array $session, int $now): bool {
     return (isset($session['last_seen_at']) && $now - (int)$session['last_seen_at'] >= 1800)
         || (isset($session['auth_started_at']) && $now - (int)$session['auth_started_at'] >= 28800);
 }
-function app_reset_session(?int $userId = null): void {
+function app_reset_session(?int $userId = null, ?string $passwordHash = null): void {
     $_SESSION = [];
     session_regenerate_id(true);
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     if ($userId !== null) {
         $_SESSION['user_id'] = $userId;
+        if ($passwordHash !== null) $_SESSION['auth_fingerprint'] = hash('sha256', $passwordHash);
         $_SESSION['auth_started_at'] = $_SESSION['last_seen_at'] = time();
     }
 }
 function app_json_body(string $raw, string $contentType): array {
     if (strtolower(trim(explode(';', $contentType)[0])) !== 'application/json') app_fail('Send this request as application/json.', 415);
     if (strlen($raw) > 24000000) app_fail('The submitted files are too large.', 413);
-    $body = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
-    if (!is_array($body) || !str_starts_with(ltrim($raw), '{')) app_fail('Send a JSON object.', 400);
-    return $body;
+    // Associative decoding makes {} and {"0":...} indistinguishable from
+    // lists. Check the original JSON container types before converting them.
+    $shape = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
+    if (!$shape instanceof stdClass) app_fail('Send a JSON object.', 400);
+    foreach (['cart', 'savedIds'] as $key) {
+        if (property_exists($shape, $key) && !is_array($shape->$key)) app_fail('Send your bag and wishlist as complete lists.');
+    }
+    // Release the object graph before the second decode: even a maximum-size
+    // upload never holds both parsed documents in memory at the same time.
+    unset($shape);
+    return json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+}
+
+// Request text must remain text: casting arrays or booleans can turn invalid
+// input into a stored account/profile value or an unintended product ID.
+function app_request_text(mixed $value, string $label): string {
+    if (!is_string($value)) app_fail($label.' must be text.');
+    return $value;
+}
+// PHP 8.0 is supported by XAMPP; the native array_is_list starts at PHP 8.1.
+function app_array_is_list(mixed $value): bool {
+    if (!is_array($value)) return false;
+    $position = 0;
+    foreach ($value as $key => $_) if ($key !== $position++) return false;
+    return true;
+}
+function app_product_id(mixed $value): int {
+    if ((!is_int($value) && !is_string($value)) || !preg_match('/^[1-9]\d*$/D', (string)$value)) app_fail('Choose a valid product.');
+    $id = filter_var($value, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+    if ($id === false) app_fail('Choose a valid product.');
+    return $id;
 }
 
 // One bounded file per client, shared across sessions and protected by a lock.

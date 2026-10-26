@@ -63,7 +63,7 @@ export function setFieldError(field, message) {
   field.setAttribute('aria-invalid', 'true');
   const descriptions = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter((value) => value && !value.startsWith('ui-error-'));
   field.setAttribute('aria-describedby', [...descriptions, id].join(' '));
-  field.insertAdjacentElement('afterend', el('span', { class: 'ui-field-error', id, text: message }));
+  (field.closest('.password-control') || field).insertAdjacentElement('afterend', el('span', { class: 'ui-field-error', id, text: message }));
 }
 
 export const confirmAction = (message) => window.confirm(message);

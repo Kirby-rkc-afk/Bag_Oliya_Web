@@ -1,3 +1,4 @@
+import { finishLoading } from './loading.js';
 import './app.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { readLists, saveLists, flushLists, getSaveError } from './backend.js';
@@ -220,6 +221,7 @@ if (content) {
   if (page === 'cart') renderCartPage();
   else if (page === 'checkout') renderCheckoutPage();
   else if (page === 'confirmation') renderConfirmation();
+  finishLoading(content);
   window.addEventListener('bagoliya:cart-updated', refreshShopping);
   window.addEventListener('storage', (event) => { if (event.key === CART_KEY || event.key === 'bagoliya:workspace:v1' || event.key === null) refreshShopping(); });
   window.addEventListener('pageshow', (event) => { if (event.persisted) refreshShopping(); });

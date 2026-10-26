@@ -3,6 +3,39 @@ let pending = 0;
 let writes = 0;
 let timer;
 let status;
+let warning;
+
+export function clearConnectionWarning() {
+  warning?.remove();
+  warning = null;
+}
+
+// Keep already loaded content and unsaved form choices available while offline.
+export function showConnectionWarning(message, retry) {
+  if (typeof document === 'undefined' || !document.createElement || !document.body) return;
+  if (!warning?.isConnected) {
+    warning = document.createElement('aside');
+    warning.id = 'connection-warning';
+    warning.className = 'connection-warning';
+    warning.setAttribute('role', 'status');
+    warning.setAttribute('aria-live', 'polite');
+    const copy = document.createElement('p');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button button-outline';
+    button.textContent = 'Retry connection';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+      try { await retry(); }
+      catch { /* The failed refresh updates this same connection notice. */ }
+      finally { button.disabled = false; button.removeAttribute('aria-busy'); }
+    });
+    warning.append(copy, button);
+    document.body.append(warning);
+  }
+  warning.querySelector('p').textContent = `Updates paused. ${message}`;
+}
 function update() {
   if (typeof document === 'undefined' || !document.createElement || !document.body) return;
   if (!status?.isConnected) {

@@ -65,6 +65,24 @@ orders_reject(function () use ($state, $submitted, $seller) { app_order_command(
 $hidden = $state; $hidden['products'][0]['hidden'] = true;
 orders_reject(function () use ($hidden, $submitted, $buyer) { app_order_command($hidden, $submitted, $buyer, 'ORDER_CREATED'); }, 'Hidden products must not be purchased');
 
+$maximum = orders_fixture();
+$maximum['products'][0]['price'] = 999999999;
+$maximum['products'][0]['salePrice'] = null;
+$maximum['products'][0]['stock'] = 10;
+$maximum['products'][1]['price'] = 9.99;
+$maximum['products'][1]['stock'] = 1;
+$maximumSubmission = $maximum;
+$maximumSubmission['orders'][] = ['id'=>'BO-2026-MAXIMUM', 'payment'=>'Cash on delivery', 'customer'=>$maximum['orders'][0]['customer'], 'items'=>[['productId'=>1,'quantity'=>10],['productId'=>2,'quantity'=>1]]];
+$maximumCreated = app_order_command($maximum, $maximumSubmission, $buyer, 'ORDER_CREATED');
+orders_assert((int)round($maximumCreated['orders'][0]['total'] * 100), 999999999999, 'Maximum DECIMAL(12,2) order total must retain exact cents');
+orders_assert($maximumCreated['products'][0]['stock'], 0, 'Maximum-value order reserves first line stock');
+orders_assert($maximumCreated['products'][1]['stock'], 0, 'Maximum-value order reserves second line stock');
+$overMaximum = $maximum;
+$overMaximum['products'][1]['price'] = 10;
+$beforeOverflow = $overMaximum;
+orders_reject(fn()=>app_order_command($overMaximum, $maximumSubmission, $buyer, 'ORDER_CREATED'), 'One cent above storage precision must be rejected');
+orders_assert($overMaximum, $beforeOverflow, 'Rejected maximum-value checkout must retain input stock and orders');
+
 $submitted = $state; $submitted['orders'][0]['status'] = 'Cancelled';
 $cancelled = app_order_command($state, $submitted, $buyer, 'ORDER_CANCELLED');
 orders_assert($cancelled['products'][0]['stock'], 14, 'Buyer cancellation restores two reserved totes');

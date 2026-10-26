@@ -5,8 +5,9 @@ const rounded = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
 export function reportDate(value) {
   const input = String(value || '');
+  if (!input) return '';
   if (/^\d{4}-\d{2}-\d{2}$/.test(input)) return input;
-  const date = new Date(value);
+  const date = new Date(input);
   if (Number.isNaN(date.getTime())) return '';
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date).map(({ type, value }) => [type, value]));
   return `${parts.year}-${parts.month}-${parts.day}`;

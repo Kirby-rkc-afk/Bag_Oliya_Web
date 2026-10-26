@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = fileURLToPath(new URL('../storage/tmp/', import.meta.url));
 const host = '127.0.0.1';
-const port = 4183;
+const port = Number(process.env.BAGOLIYA_E2E_PORT || 4183);
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Use a valid browser test port between 1024 and 65535.');
 const origin = `http://${host}:${port}`;
 
 async function refuseOccupiedPort() {

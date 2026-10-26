@@ -9,4 +9,5 @@ config/local.php
 storage/*
 !storage/.htaccess
 debug.log
+*.zip
 

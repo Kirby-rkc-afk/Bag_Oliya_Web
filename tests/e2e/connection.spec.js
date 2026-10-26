@@ -99,3 +99,33 @@ test('a failed initial connection offers a real retry that restores the storefro
   await expect(recovery).toHaveCount(0);
   await expect(page.locator('#cart-open')).toBeVisible();
 });
+
+test('background connection failure preserves filters and recovers through an explicit retry', async ({ page, request }) => {
+  const response = await request.get('/api/index.php?action=state');
+  const fixture = await response.json();
+  let offline = false;
+  await page.route('**/api/index.php?action=state', async route => {
+    await route.fulfill(offline
+      ? { status: 503, json: { error: 'Connection interrupted. Please try again.' } }
+      : { status: 200, json: structuredClone(fixture) });
+  });
+  await page.goto('/catalog.php');
+  await expect(page.locator('#product-grid [data-product-id]')).toHaveCount(8);
+  await page.locator('#catalog-search').fill('Isla');
+  await expect(page.locator('#product-grid [data-product-id]')).toHaveCount(1);
+  offline = true;
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  const notice = page.locator('#connection-warning');
+  await expect(notice).toContainText('Updates paused. Connection interrupted.');
+  await expect(notice).toHaveAttribute('role', 'status');
+  await expect(page.locator('#catalog-search')).toHaveValue('Isla');
+  await expect(page.locator('#product-grid [data-product-id]')).toHaveCount(1);
+  await notice.getByRole('button', { name: 'Retry connection' }).click();
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('button', { name: 'Retry connection' })).toBeEnabled();
+  offline = false;
+  await notice.getByRole('button', { name: 'Retry connection' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.locator('#catalog-search')).toHaveValue('Isla');
+  await expect(page.locator('#product-grid [data-product-id]')).toHaveCount(1);
+});

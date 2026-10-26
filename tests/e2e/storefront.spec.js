@@ -9,6 +9,15 @@ async function capture(page, name) {
   await page.screenshot({ path: `artifacts/screenshots/${name}.png`, fullPage: true });
 }
 
+async function readyAuthForm(page, selector) {
+  const form = page.locator(selector);
+  // A visible static field can exist before its inert wrapper is released.
+  // Wait for the real handler boundary before attempting to type credentials.
+  await expect(form.locator('[type="submit"]')).toBeEnabled({ timeout: 45000 });
+  await expect(form.locator('..')).not.toHaveAttribute('inert', '');
+  return form;
+}
+
 // Each browser scenario uses only the isolated PHP server and database.
 test.beforeEach(async ({ request }) => {
   const health = await request.get('/api/index.php?action=health');
@@ -19,6 +28,7 @@ test.beforeEach(async ({ request }) => {
 
 async function signIn(page, email = 'maria@example.com') {
   await page.goto('/login.php');
+  await readyAuthForm(page, '#customer-login-form');
   await page.locator('#customer-login-form [name="email"]').fill(email);
   await page.locator('#customer-login-form [name="password"]').fill('BagOliya2026!');
   await expect(page.locator('#customer-login-form [type="submit"]')).toBeEnabled({ timeout: 45000 });
@@ -43,6 +53,14 @@ test('catalog filters and product links retain the PHP return route', async ({ p
 
 test('sign-in waits for its handler and never submits credentials in the URL', async ({ page }) => {
   let release;
+  let authPosts = 0;
+  let credentialUrlSeen = false;
+  const observeRequest = (request) => {
+    const url = new URL(request.url());
+    if (request.method() === 'POST' && (url.pathname.endsWith('/login.php') || (url.pathname.endsWith('/api/index.php') && url.searchParams.get('action') === 'login'))) authPosts += 1;
+    if (url.searchParams.has('email') || url.searchParams.has('password')) credentialUrlSeen = true;
+  };
+  page.on('request', observeRequest);
   const ready = new Promise((resolve) => { release = resolve; });
   await page.route('**/api/index.php?action=state', async (route) => {
     await ready;
@@ -52,22 +70,34 @@ test('sign-in waits for its handler and never submits credentials in the URL', a
     await page.goto('/login.php', { waitUntil: 'commit' });
     const form = page.locator('#customer-login-form');
     await expect(form).toHaveAttribute('method', 'post');
+    await expect(form).toBeHidden();
+    await expect(form.locator('..')).toHaveAttribute('inert', '');
+    await expect(page.locator('.loading-form-region .bo-skeleton').first()).toBeVisible();
+    await expect(form.locator('[type="submit"]')).toBeDisabled();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/login\.php$/);
+    expect(authPosts).toBe(0);
+    expect(credentialUrlSeen).toBe(false);
+    release();
+    await expect(form).toBeVisible();
+    await expect(form.locator('..')).not.toHaveAttribute('inert', '');
     await form.locator('[name="email"]').fill('maria@example.com');
     await form.locator('[name="password"]').fill('BagOliya2026!');
-    await expect(form.locator('[type="submit"]')).toBeDisabled();
-    await form.locator('[name="password"]').press('Enter');
-    await expect(page).toHaveURL(/\/login\.php$/);
-    release();
-    await expect(form.locator('[type="submit"]')).toBeEnabled();
     await expect(form.locator('[type="submit"]')).toBeEnabled({ timeout: 45000 });
-  await form.locator('[type="submit"]').click();
+    await form.locator('[type="submit"]').click();
     await expect(page).toHaveURL(/account\.php$/, { timeout: 45000 });
-  } finally { release(); }
+    expect(authPosts).toBe(1);
+    expect(credentialUrlSeen).toBe(false);
+  } finally {
+    release();
+    await page.unrouteAll({ behavior: 'wait' });
+    page.off('request', observeRequest);
+  }
 });
 
 test('registration preserves valid fields and creates a Customer account', async ({ page }) => {
   await page.goto('/register.php');
-  const form = page.locator('#customer-register-form');
+  const form = await readyAuthForm(page, '#customer-register-form');
   await form.locator('[name="name"]').fill('Browser Buyer');
   await form.locator('[name="email"]').fill('browser.buyer@example.com');
   await form.locator('[name="password"]').fill('BrowserBuyer2026!');
@@ -125,6 +155,7 @@ test('a guest selected quantity survives login and merges once with the existing
   await page.locator('[data-action="product-increase"]').click();
   await page.locator('#product-page-details [data-action="product-add"]').click();
   await expect(page).toHaveURL(/login\.php\?next=cart.php$/);
+  await readyAuthForm(page, '#customer-login-form');
   await page.locator('#customer-login-form [name="email"]').fill('maria@example.com');
   await page.locator('#customer-login-form [name="password"]').fill('BagOliya2026!');
   await expect(page.locator('#customer-login-form [type="submit"]')).toBeEnabled({ timeout: 45000 });
@@ -143,16 +174,21 @@ test('a guest selected quantity also survives switching from login to registrati
   await page.locator('#product-page-details [data-action="product-add"]').click();
   await expect(page).toHaveURL(/login\.php\?next=cart.php$/);
   await page.locator('.customer-auth-switch a[href="register.php"]').click();
-  const form = page.locator('#customer-register-form');
+  const form = await readyAuthForm(page, '#customer-register-form');
   await form.locator('[name="name"]').fill('Guest Choice Buyer');
   await form.locator('[name="email"]').fill('guest.choice@example.com');
   await form.locator('[name="password"]').fill('GuestChoice2026!');
   await form.locator('[name="confirmPassword"]').fill('GuestChoice2026!');
+  for (const [name, expected] of Object.entries({ name: 'Guest Choice Buyer', email: 'guest.choice@example.com', password: 'GuestChoice2026!', confirmPassword: 'GuestChoice2026!' })) {
+    await expect(form.locator(`[name="${name}"]`)).toHaveValue(expected);
+  }
   await expect(form.locator('[type="submit"]')).toBeEnabled({ timeout: 45000 });
   await form.locator('[type="submit"]').click();
   await expect(page).toHaveURL(/cart\.php$/, { timeout: 45000 });
   await expect(page.locator('[data-cart-count]')).toHaveText('2');
   const saved = await (await page.request.get('/api/index.php?action=state')).json();
+  expect(saved.state.session.role).toBe('Customer');
+  expect(saved.state.profile).toMatchObject({ name: 'Guest Choice Buyer', email: 'guest.choice@example.com' });
   expect(saved.lists.cart).toEqual([{ id: 2, quantity: 2 }]);
   await page.reload();
   await expect(page.locator('[data-cart-count]')).toHaveText('2');

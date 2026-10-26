@@ -9,7 +9,7 @@ mkdirSync(artifact, { recursive: true });
 const env = { ...process.env, APP_ENV: 'testing', DB_NAME: 'bagoliya_test_db', PLAYWRIGHT_CHANNEL: process.env.PLAYWRIGHT_CHANNEL || 'msedge' };
 const results = [];
 const steps = [
-  ['logic', ['--test', 'tests/frontend.test.mjs', 'tests/order-model.test.mjs', 'tests/backend-client.test.mjs', 'tests/share-launcher.test.mjs']],
+  ['logic', ['--test', 'tests/frontend.test.mjs', 'tests/order-model.test.mjs', 'tests/backend-client.test.mjs', 'tests/share-launcher.test.mjs', 'tests/loading.test.mjs']],
   ['backend', ['scripts/test-backend.mjs']],
   ['sharing', ['scripts/test-sharing.mjs']],
   ['browser', ['node_modules/playwright/cli.js', 'test']],

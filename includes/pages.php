@@ -10,10 +10,11 @@ function app_pages(): array {
         'index.php'=>null, 'catalog.php'=>null, 'product.php'=>null,
         'makers.php'=>null, 'maker.php'=>null, 'our-story.php'=>null,
         'login.php'=>null, 'register.php'=>null, 'access-denied.php'=>null,
+        'forgot-password.php'=>null, 'reset-password.php'=>null,
         'ui-preview.php'=>null,
         'account.php'=>'account', 'delivery.php'=>'account',
         'settings.php'=>'account', 'wishlist.php'=>'account',
-        'orders.php'=>'account', 'seller-application.php'=>'account',
+        'orders.php'=>'account', 'seller-application.php'=>'account', 'notifications.php'=>'account',
         'cart.php'=>'account', 'checkout.php'=>'account',
         'confirmation.php'=>'account', 'seller.php'=>'Seller',
         'admin.php'=>'Administrator',
@@ -40,7 +41,7 @@ function app_page_start(string $page): void {
         error_log((string)$error);
         http_response_code(503);
         header('Content-Type: text/plain; charset=utf-8');
-        echo 'BAG’Oliya setup is required. Run npm.cmd run setup from the project directory.';
+        echo 'BAG’Oliya is temporarily unavailable. Please try again shortly.';
         exit;
     }
 }

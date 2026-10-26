@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/reviews.php';
 
 /** Persistence only: callers authorize, validate, and own the transaction. */
 function app_repo_json(array $value): string
@@ -76,6 +77,14 @@ function app_load_state(PDO $db): array
         $payload = app_repo_payload($row);
         $state['issues'][$issueIndexes[$row['issue_id']]]['responses'][] = array_replace($payload, ['id' => $row['id'], 'sellerId' => $row['seller_id'], 'authorRole' => $row['author_role'], 'authorName' => $row['author_name'], 'message' => $row['message'], 'createdAt' => $payload['createdAt'] ?? app_repo_iso($row['created_at'])]);
     }
+    $state['reviews'] = array_map(static function (array $row): array {
+        return ['id'=>$row['id'], 'productId'=>(int)$row['product_id'], 'customerId'=>(int)$row['customer_id'], 'authorName'=>$row['author_name'], 'rating'=>(int)$row['rating'], 'comment'=>$row['comment'], 'createdAt'=>app_repo_iso($row['created_at']), 'updatedAt'=>app_repo_iso($row['updated_at'])];
+    }, app_repo_rows($db, 'reviews', 'created_at DESC, id DESC'));
+    $moderation = app_review_moderation_load($db);
+    foreach ($state['reviews'] as &$review) $review = array_merge($review, $moderation[$review['id']] ?? ['hidden'=>false]);
+    unset($review);
+    $state['reviewModerationHistory'] = app_review_moderation_history($db);
+    $state['accountRecoveryReferences'] = array_map(static fn($id) => ['userId'=>(int)$id], $db->query('SELECT DISTINCT user_id FROM password_recovery_requests')->fetchAll(PDO::FETCH_COLUMN));
     $state['logs'] = array_map(static function (array $row): array {
         $payload = app_repo_payload($row);
         unset($payload['actorId']);
@@ -90,13 +99,52 @@ function app_lock_revision(PDO $db): int
     return (int) $db->query('SELECT revision FROM app_revision WHERE id = 1 FOR UPDATE')->fetchColumn();
 }
 
+/** Compare SQL numeric representations without coercing text or NULL values. */
+function app_repo_numeric_value($value, bool $decimal): ?string
+{
+    if (is_float($value)) {
+        if (!$decimal || !is_finite($value) || round($value, 2) !== $value || abs($value) > 9999999999.99) return null;
+        $value = sprintf('%.2F', $value);
+    } elseif (is_int($value)) $value = (string) $value;
+    if (!is_string($value)) return null;
+    if (!$decimal) return preg_match('/^-?(?:0|[1-9][0-9]*)$/D', $value) ? ($value === '-0' ? '0' : $value) : null;
+    if (!preg_match('/^(-?)(0|[1-9][0-9]{0,9})(?:\.([0-9]{1,2}))?$/D', $value, $parts)) return null;
+    $fraction = str_pad($parts[3] ?? '', 2, '0');
+    return ($parts[2] === '0' && $fraction === '00' ? '' : $parts[1]).$parts[2].'.'.$fraction;
+}
+
+function app_repo_row_matches(string $table, array $stored, array $row, array $columns): bool
+{
+    static $integers = [
+        'creators'=>['user_id','active','hidden'],
+        'products'=>['creator_id','category_id','stock','active','hidden','removed','featured'],
+        'applications'=>['user_id'], 'orders'=>['customer_id'],
+        'order_items'=>['product_id','quantity','position'],
+        'issues'=>['customer_id','reported_by','resolved_by'],
+        'issue_replies'=>['position'], 'activity_logs'=>['actor_user_id','position'],
+    ];
+    static $decimals = ['products'=>['price','sale_price'], 'orders'=>['total'], 'order_items'=>['unit_price']];
+    foreach ($columns as $column) {
+        if (!array_key_exists($column, $stored) || !array_key_exists($column, $row)) return false;
+        $actual = $stored[$column]; $expected = $row[$column];
+        if ($actual === null || $expected === null) { if ($actual !== $expected) return false; continue; }
+        $decimal = in_array($column, $decimals[$table] ?? [], true);
+        if ($decimal || in_array($column, $integers[$table] ?? [], true)) {
+            $left = app_repo_numeric_value($actual, $decimal); $right = app_repo_numeric_value($expected, $decimal);
+            if ($left === null || $right === null || $left !== $right) return false;
+        } elseif ((string) $actual !== (string) $expected) return false;
+    }
+    return true;
+}
+
 /** Explicit INSERT/UPDATE avoids updating a different ID on a unique-key clash. */
 function app_repo_write(PDO $db, string $table, array $rows): void
 {
     if (!$rows) return;
-    $existing = array_fill_keys(array_map('strval', $db->query("SELECT id FROM `$table`")->fetchAll(PDO::FETCH_COLUMN)), true);
     $columns = array_keys($rows[0]);
     $names = '`' . implode('`, `', $columns) . '`';
+    $existing = [];
+    foreach ($db->query("SELECT $names FROM `$table`")->fetchAll(PDO::FETCH_ASSOC) as $stored) $existing[(string) $stored['id']] = $stored;
     $placeholders = implode(', ', array_fill(0, count($columns), '?'));
     $insert = $db->prepare("INSERT INTO `$table` ($names) VALUES ($placeholders)");
     $updates = array_values(array_filter($columns, static function (string $column): bool { return $column !== 'id'; }));
@@ -104,14 +152,17 @@ function app_repo_write(PDO $db, string $table, array $rows): void
     $update = $db->prepare("UPDATE `$table` SET $assignments WHERE id = ?");
     foreach ($rows as $row) {
         if (isset($existing[(string) $row['id']])) {
+            // Preserve all validation, ID/unique-key rules and transaction locks;
+            // avoid rewriting unrelated records on every account/order action.
+            if (app_repo_row_matches($table, $existing[(string) $row['id']], $row, $updates)) continue;
             $values = [];
             foreach ($updates as $column) $values[] = $row[$column];
             $values[] = $row['id'];
             $update->execute($values);
         } else {
             $insert->execute(array_values($row));
-            $existing[(string) $row['id']] = true;
         }
+        $existing[(string) $row['id']] = $row;
     }
 }
 
@@ -132,6 +183,8 @@ function app_save_state(PDO $db, array $state): void
     foreach (['users', 'categories', 'creators', 'products', 'applications', 'orders', 'issues', 'logs'] as $key) {
         if (!isset($state[$key]) || !is_array($state[$key])) throw new InvalidArgumentException("A complete $key array is required.");
     }
+    // Reviews are written only by the authenticated review action; a submitted
+    // account/order snapshot must never replace another customer's feedback.
     $rows = array_fill_keys(['users', 'categories', 'creators', 'products', 'applications', 'orders', 'order_items', 'issues', 'issue_replies', 'activity_logs'], []);
     $passwords = $db->query('SELECT id, password_hash FROM users')->fetchAll(PDO::FETCH_KEY_PAIR);
     $userIdsByName = [];

@@ -1,0 +1,26 @@
+.admin-review-help, .admin-review-count { color: var(--muted); font-size: 12px; line-height: 1.8; }
+.admin-review-filters { display: flex; gap: 20px; flex-wrap: wrap; margin: 22px 0 12px; }
+.admin-review-filters label { display: grid; gap: 7px; font-size: 12px; flex: 1 1 220px; }
+.admin-review-filters :is(input, select), .admin-review-reason-field textarea { width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface, #fff); color: var(--ink); font: inherit; }
+.admin-review-list { display: grid; gap: 20px; }
+.admin-review-card { border: 1px solid var(--line); border-radius: 10px; padding: 24px; background: var(--surface, #fff); overflow-wrap: anywhere; }
+.admin-review-card-heading { display: flex; justify-content: space-between; gap: 20px; align-items: start; }
+.admin-review-card-heading h2 { font-family: var(--serif); font-size: 24px; margin-bottom: 6px; }
+.admin-review-text { white-space: pre-wrap; line-height: 1.8; margin: 20px 0; }
+.admin-review-card .button { font-size: 12px; }
+.admin-review-current-reason { font-size: 12px; margin-top: 16px; line-height: 1.8; }
+.admin-review-card details { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+.admin-review-card summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+.admin-review-history { display: grid; gap: 20px; margin: 20px 0 0; padding-left: 20px; }
+.admin-review-history li > span { display: block; }
+.admin-review-history p { font-size: 12px; line-height: 1.8; }
+.admin-review-history blockquote { margin: 8px 0 0; padding-left: 12px; border-left: 2px solid var(--line); white-space: pre-wrap; font-size: 12px; color: var(--muted); }
+.admin-review-dialog { width: min(540px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; padding: 28px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface, #fff); }
+.admin-review-dialog::backdrop { background: #1c120c80; }
+.admin-review-dialog h2 { font-family: var(--serif); font-size: 28px; margin-bottom: 12px; }
+.admin-review-dialog p { line-height: 1.8; font-size: 12px; }
+.admin-review-reason-field { display: grid; gap: 8px; margin-top: 20px; font-size: 12px; }
+.admin-review-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
+.admin-review-error, .admin-review-dialog .ui-field-error { color: var(--error); }
+.admin-review-dialog :focus-visible, .admin-review-moderation :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 650px) { .admin-review-card { padding: 18px; } .admin-review-card-heading { flex-direction: column; gap: 12px; } .admin-review-dialog { padding: 22px 18px; } .admin-review-dialog-actions .button { flex: 1; } }

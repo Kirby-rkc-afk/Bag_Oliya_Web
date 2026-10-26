@@ -1,3 +1,4 @@
+import { finishLoading } from './loading.js';
 import { products as catalogProducts, filterProducts, cartTotals, paginateProducts } from './catalog-data.js';
 import { readLists, saveLists, flushLists, getSaveError } from './backend.js';
 import { mountSiteShell } from './site-shell.js';
@@ -267,7 +268,7 @@ function renderCatalog() {
   catalogSignature = signature;
   const listing = paginateProducts(visible, state.filters.page, state.filters.pageSize);
   state.filters.page = listing.page;
-  if (grid) grid.replaceChildren(...listing.items.map(productCard));
+  if (grid) { grid.replaceChildren(...listing.items.map(productCard)); finishLoading(grid); }
   const count = $('#result-count');
   if (count) count.textContent = listing.pageCount > 1 ? `Showing ${listing.from}–${listing.to} of ${listing.total} bags` : `${visible.length} ${visible.length === 1 ? 'bag' : 'bags'}`;
   const empty = $('#catalog-empty');
@@ -303,13 +304,17 @@ function renderPagination(listing) {
 
 function renderSecondaryGrids() {
   const featured = $('#featured-grid');
-  if (featured) featured.replaceChildren(...products.slice(0, 4).map(productCard));
+  if (featured) { featured.replaceChildren(...products.slice(0, 4).map(productCard)); finishLoading(featured); }
   const related = $('#related-grid');
   const current = productMap.get(state.selectedProduct);
   if (related && current) {
     const others = products.filter((product) => product.id !== current.id);
     const picks = [...others.filter((product) => product.category === current.category), ...others.filter((product) => product.category !== current.category)].slice(0, 3);
     related.replaceChildren(...picks.map(productCard));
+    finishLoading(related);
+  } else if (related) {
+    related.replaceChildren();
+    finishLoading(related);
   }
 }
 
@@ -509,6 +514,7 @@ function renderProductPage(preserveSelection = false) {
     $$('.product-image-dialog[open]').forEach(closeDialog);
     state.selectedProduct = null;
     details?.replaceChildren();
+    finishLoading(details);
     const name = $('#product-breadcrumb-name');
     if (name) name.textContent = 'Bag not found';
     document.title = 'Bag not found | BAG’Oliya';
@@ -523,6 +529,7 @@ function renderProductPage(preserveSelection = false) {
   }
   document.title = `${product.name} | BAG’Oliya`;
   renderProduct(product.id, preserveSelection);
+  finishLoading(details);
   renderSecondaryGrids();
 }
 
@@ -839,8 +846,6 @@ function refreshStorefront() {
 
 function init() {
   if (page === 'home') renderHomeSections();
-  const filterPanel = $('#catalog-filters');
-  if (filterPanel instanceof HTMLDetailsElement && window.matchMedia('(max-width: 650px)').matches) filterPanel.open = false;
   refreshFilterChoices();
   const controls = page === 'catalog' ? { '#catalog-search': ['search', 'input'], '#material-filter': ['material', 'change'], '#color-filter': ['color', 'change'], '#creator-filter': ['creator', 'change'], '#price-filter': ['maxPrice', 'input'], '#minimum-price': ['minPrice', 'input'], '#maximum-price': ['maxPrice', 'input'], '#sort-filter': ['sort', 'change'] } : {};
   for (const [selector, [key, eventName]] of Object.entries(controls)) $(selector)?.addEventListener(eventName, (event) => {
@@ -910,6 +915,7 @@ function init() {
   else if (resumedCart.status === 'full') toast('Your selected quantity is already in your bag.');
   else if (resumedCart.status === 'unavailable') toast('Your selected bag is unavailable for this account. Please choose another piece.');
   else if (resumedCart.status === 'failed') toast('You are signed in, but your selected bag could not be saved. Refresh this page to try again.');
+  if (page === 'catalog') $('#main').inert = false;
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

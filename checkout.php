@@ -1,9 +1,17 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4a2f23"><title>Checkout | BAG’Oliya</title><script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/shopping-ui.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/cart-intent.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -20,4 +28,4 @@ app_page_start(basename(__FILE__));
   <link rel="stylesheet" href="assets/css/uploads.css">
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
-<body data-page="checkout"><div id="site-header"></div><main id="main" class="shopping-page container"><nav class="shopping-breadcrumb" aria-label="Breadcrumb"><a href="index.php">Home</a><span aria-hidden="true">/</span><a href="cart.php">Your bag</a><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav><ol class="shopping-steps" aria-label="Shopping progress"><li class="is-complete"><a href="cart.php"><span>✓</span> Your bag</a></li><li aria-current="step"><span>02</span> Checkout</li><li><span>03</span> A new story</li></ol><header class="shopping-page-heading"><div><p class="eyebrow">JUST A FEW MORE DETAILS</p><h1>Where should your story go?</h1><p>Tell us where to send your thoughtfully chosen pieces.</p></div></header><div id="shopping-content"></div><noscript><p class="empty-state">Enable JavaScript to preview checkout.</p></noscript></main><div id="site-footer"></div><div id="site-dialogs"></div></body></html>
+<body data-page="checkout"><div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?><noscript><a href="index.php">Home</a> · <a href="catalog.php">Shop all bags</a> · <a href="login.php">Sign in</a></noscript></div><main id="main" class="shopping-page container"><nav class="shopping-breadcrumb" aria-label="Breadcrumb"><a href="index.php">Home</a><span aria-hidden="true">/</span><a href="cart.php">Your bag</a><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav><ol class="shopping-steps" aria-label="Shopping progress"><li class="is-complete"><a href="cart.php"><span>✓</span> Your bag</a></li><li aria-current="step"><span>02</span> Checkout</li><li><span>03</span> A new story</li></ol><header class="shopping-page-heading"><div><p class="eyebrow">JUST A FEW MORE DETAILS</p><h1>Where should your story go?</h1><p>Tell us where to send your thoughtfully chosen pieces.</p></div></header><div id="shopping-content" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('shopping', 'Loading checkout details…'); ?></div><noscript><p class="empty-state">Enable JavaScript to preview checkout.</p></noscript></main><div id="site-footer"></div><div id="site-dialogs"></div></body></html>

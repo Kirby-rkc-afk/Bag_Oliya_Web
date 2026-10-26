@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -11,6 +12,13 @@ app_page_start(basename(__FILE__));
   <meta name="description" content="Discover thoughtful bags, natural textures, and stories inspired by Filipino craftsmanship.">
   <title>BAG’Oliya — Carry a little heritage</title>
   <script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/app.js?v=4">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/cart-intent.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -20,16 +28,16 @@ app_page_start(basename(__FILE__));
   <link rel="icon" href="assets/images/favicon-32.png?v=2" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180">
-  <link rel="stylesheet" href="assets/css/motion.css">
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <script type="module" src="assets/js/app.js"></script>
-  <link rel="stylesheet" href="assets/css/public-shell.css">
-  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/motion.css?v=4">
+  <link rel="stylesheet" href="assets/css/styles.css?v=4">
+  <script type="module" src="assets/js/app.js?v=4"></script>
+  <link rel="stylesheet" href="assets/css/public-shell.css?v=4">
+  <link rel="stylesheet" href="assets/css/theme.css?v=4">
   <link rel="stylesheet" href="assets/css/uploads.css">
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body data-page="home">
-  <div id="site-header"><a href="index.php">BAG’Oliya</a> · <a href="catalog.php">Shop all bags</a></div>
+  <div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?><noscript><a href="index.php">Home</a> · <a href="catalog.php">Shop all bags</a> · <a href="login.php">Sign in</a></noscript></div>
   <main id="main" class="home-page">
 <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy"><p class="eyebrow"><span class="eyebrow-line"></span> WOVEN WITH PURPOSE</p><h1 id="hero-title">A little craft.<br>A lot of <em>character.</em></h1><p class="hero-description">Discover bags that carry more than your essentials. Thoughtful designs, natural textures, and stories of Filipino craftsmanship.</p><a class="button button-primary" href="catalog.php">Find your next favorite <svg class="icon"><use href="#i-arrow"/></svg></a><div class="hero-footnote"><span class="little-star" aria-hidden="true">✳</span><span>Made slowly. Carried for years.</span></div></div>
@@ -49,7 +57,7 @@ app_page_start(basename(__FILE__));
 
 <section class="featured-section container" aria-labelledby="featured-title">
   <div class="section-heading"><div><p class="eyebrow">YOUR NEXT FAVORITE IS WAITING</p><h2 id="featured-title">Fresh finds. Lasting favorites.</h2></div><a class="section-link" href="catalog.php">View all bags <svg class="icon"><use href="#i-arrow"/></svg></a></div>
-  <div id="featured-grid" class="product-grid home-product-grid"></div>
+  <div id="featured-grid" class="product-grid home-product-grid" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('cards', 'Loading featured bags…'); ?></div>
   <noscript><p>Enable JavaScript to see the sample collection.</p></noscript>
 </section>
 

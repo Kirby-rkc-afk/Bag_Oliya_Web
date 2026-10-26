@@ -1,12 +1,17 @@
 /* BAG’Oliya motion: brief entrances, real pending states, and device preferences. */
 
 :root {
-  --bo-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --bo-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --bo-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --bo-ease-out: cubic-bezier(0, 0, 0.2, 1);
   --bo-duration-fast: 140ms;
   --bo-duration-normal: 240ms;
   --bo-duration-smooth: 360ms;
+}
+
+@keyframes bo-skeleton-pulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.65; }
 }
 
 /* Movement uses transform and opacity; effects release their layers when done. */
@@ -79,7 +84,8 @@
   background-color: var(--surface-alt, #eee5d8);
   position: relative;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 6px;
+  animation: bo-skeleton-pulse 2s ease-in-out infinite;
 }
 
 .bo-skeleton::after {
@@ -90,10 +96,10 @@
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.55) 50%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: bo-shimmer 1.6s linear infinite;
+  animation: bo-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
 
@@ -124,6 +130,68 @@
   border-radius: 50% !important;
 }
 
+/* Placeholder geometry follows the content that replaces it, including narrow screens. */
+.skeleton-copy .skeleton-line { height: 12px; margin-bottom: 12px; width: 75%; }
+.skeleton-copy .skeleton-line:first-child { width: 36%; height: 9px; }
+.skeleton-copy .skeleton-line:nth-child(2) { width: 82%; height: 17px; }
+.skeleton-copy .skeleton-line:last-child { width: 30%; height: 16px; margin-bottom: 0; }
+.skeleton-panel { min-width: 0; padding: 24px; border: 1px solid var(--line, #d9cbbb); border-radius: 8px; background: var(--surface, #fffdf9); }
+.skeleton-panel > .skeleton-line, .skeleton-form > .skeleton-line { width: 65%; height: 14px; margin-bottom: 18px; }
+.skeleton-form > .skeleton-line:first-child { width: 46%; height: 28px; }
+.skeleton-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; margin: 30px 0; }
+.skeleton-field { display: block; height: 62px; }
+.skeleton-action { display: block; width: 160px; max-width: 70%; height: 44px; }
+.skeleton-shopping { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 28px; }
+.skeleton-summary { min-height: 190px; margin: 24px 0; }
+.skeleton-cover { min-height: 220px; border-radius: 8px; }
+.skeleton-maker > .skeleton-panel { margin-bottom: 28px; }
+.skeleton-workspace { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.skeleton-workspace-rail { padding: 38px 28px; background: var(--brown, #4a2f23); }
+.skeleton-workspace-rail .skeleton-line { height: 18px; margin-bottom: 28px; opacity: .3; }
+.skeleton-workspace-main { min-width: 0; }
+.skeleton-workspace-main > .skeleton-panel { margin: 36px 40px; }
+.skeleton-workspace-bar { min-height: 76px; padding: 28px 40px; border-bottom: 1px solid var(--line, #d9cbbb); }
+.skeleton-workspace-bar .skeleton-line { width: 150px; max-width: 80%; height: 15px; }
+.skeleton-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 30px 0; }
+.skeleton-metrics > span { height: 115px; }
+.skeleton-row td { padding: 18px 13px; }
+.skeleton-row .skeleton-line { min-width: 50px; height: 15px; }
+.skeleton-announcement > span { display: block; width: 250px; max-width: 90%; height: 16px; opacity: .3; }
+.skeleton-brand { width: 175px; height: 44px; flex-shrink: 0; }
+.skeleton-nav { width: 260px; height: 15px; }
+.skeleton-header-actions { width: 130px; height: 26px; flex-shrink: 0; }
+.skeleton-search { display: block; width: 62%; max-width: 690px; height: 44px; }
+.skeleton-header-note { width: 220px; height: 13px; }
+[data-loading-region] { position: relative; }
+[data-loading-region][aria-busy="true"] > [data-loading-content] { visibility: hidden; }
+[data-loading-placeholder] { position: absolute; inset: 24px; }
+.loading-form-region > [data-loading-placeholder] { inset: 0; overflow: hidden; }
+@media (max-width: 760px) {
+  .skeleton-nav, .skeleton-header-note { display: none; }
+  .skeleton-brand { width: 160px; height: 40px; }
+  .skeleton-header-actions { width: 120px; }
+  .skeleton-search { width: 100%; max-width: none; }
+  .skeleton-shopping, .skeleton-fields { grid-template-columns: minmax(0, 1fr); }
+  .skeleton-workspace { grid-template-columns: minmax(0, 1fr); }
+  .skeleton-workspace-rail { display: none; }
+  .skeleton-workspace-main > .skeleton-panel { margin: 22px 20px; padding: 20px; }
+  .skeleton-workspace-bar { padding-inline: 20px; }
+  .skeleton-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.page-skeleton {
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-page-content][hidden] {
+  display: none !important;
+}
+
+[data-page-content]:not([hidden]) {
+  animation: bo-fade-in 0.35s var(--bo-ease-spring) both;
+}
+
 /* Button & Control Micro-Interactions */
 .button,
 .button-primary,
@@ -146,7 +214,7 @@
 .save-button:active:not(:disabled),
 .cart-trigger:active:not(:disabled),
 .icon-button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 
 /* Button Loading State */
@@ -205,13 +273,15 @@ button.is-loading::after,
 /* Smooth Product Card Transitions */
 .product-card,
 .maker-directory-card {
-  transition: transform var(--bo-duration-normal) var(--bo-ease-spring);
+  transition: transform var(--bo-duration-normal) var(--bo-ease-spring),
+              box-shadow var(--bo-duration-normal) var(--bo-ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
 .product-card:hover,
 .maker-directory-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px -4px rgba(43, 33, 24, 0.08);
 }
 }
 
@@ -227,7 +297,7 @@ button.is-loading::after,
 .product-card:hover .product-image img,
 .maker-collection-card:hover .product-photo,
 .maker-collection-card:hover img {
-  transform: scale(1.03);
+  transform: scale(1.04);
 }
 }
 
@@ -245,9 +315,18 @@ button.is-loading::after,
 .product-grid > .product-card:nth-child(3),
 .maker-directory-grid > .maker-directory-card:nth-child(3),
 .metric-grid > :nth-child(3) { animation-delay: 70ms; }
-.product-grid > .product-card:nth-child(n + 4),
-.maker-directory-grid > .maker-directory-card:nth-child(n + 4),
-.metric-grid > :nth-child(n + 4) { animation-delay: 105ms; }
+.product-grid > .product-card:nth-child(4),
+.maker-directory-grid > .maker-directory-card:nth-child(4),
+.metric-grid > :nth-child(4) { animation-delay: 105ms; }
+.product-grid > .product-card:nth-child(5),
+.maker-directory-grid > .maker-directory-card:nth-child(5),
+.metric-grid > :nth-child(5) { animation-delay: 140ms; }
+.product-grid > .product-card:nth-child(6),
+.maker-directory-grid > .maker-directory-card:nth-child(6),
+.metric-grid > :nth-child(6) { animation-delay: 175ms; }
+.product-grid > .product-card:nth-child(n + 7),
+.maker-directory-grid > .maker-directory-card:nth-child(n + 7),
+.metric-grid > :nth-child(n + 7) { animation-delay: 210ms; }
 
 /* Wishlist and Cart Badge Feedback */
 .save-button.is-saved svg {
@@ -437,9 +516,30 @@ body .workspace-sidebar {
 .connection-recovery p { margin: 0 0 22px; color: var(--muted, #786b60); font-size: 13px; line-height: 1.8; }
 .connection-recovery button { min-height: 44px; }
 
+.connection-warning {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1199;
+  width: min(26rem, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line, #d9cbbb);
+  border-radius: 8px;
+  background: var(--surface, #fffdf9);
+  color: var(--ink, #2b2118);
+  box-shadow: 0 4px 16px #24180e12;
+}
+.connection-warning p { margin: 0 0 12px; font-size: 12px; line-height: 1.6; }
+.connection-warning button { min-height: 44px; }
+.connection-warning[hidden] { display: none; }
+@media (max-width: 600px) {
+  body:has(.connection-warning:not([hidden])) .connection-status { bottom: auto; top: 16px; }
+}
+
 /* Keep controls usable without entrance, bounce, or looping motion. */
 @media (prefers-reduced-motion: reduce) {
-  .bo-skeleton::after { display: none !important; }
+  .bo-skeleton, [data-page-content]:not([hidden]) { animation: none !important; }
+  .bo-skeleton::after { display: none !important; animation: none !important; }
   .site-header, .hero-copy .eyebrow, .hero-copy h1, .hero-description,
   .hero-copy .button-primary, .hero-footnote, .hero-visual, .values-strip,
   .category-section, .featured-section, .catalog-page .breadcrumbs,

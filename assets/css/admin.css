@@ -3,6 +3,24 @@
 @media(max-width:600px){.admin-section-heading{flex-direction:column;gap:14px}.admin-toolbar{gap:12px}.admin-toolbar .ui-field,.admin-toolbar .admin-search{flex-basis:100%;min-width:0}.admin-dialog{padding:22px;width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}.admin-dialog .ui-form-grid,.admin-detail-grid{grid-template-columns:1fr}.admin-detail-grid .admin-form-wide{grid-column:auto}.admin-dialog-actions{flex-wrap:wrap}.admin-dialog-actions .button{flex:1}.admin-heading-actions{width:100%}.admin-photo-strip img{width:90px;height:90px}.admin-dialog .admin-section-heading{flex-direction:row}.admin-review-actions .admin-row-actions .button{flex:1}}
 
 /* Marketplace oversight: real item records and actionable review queues. */
+.admin-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.admin-split>.ui-card{min-width:0;align-self:start}
+.admin-toolbar .ui-field{margin-bottom:0}
+.admin-toolbar>.text-button{min-height:44px;padding:10px 0;flex-shrink:0}
+.admin-toolbar :is(input,select):focus-visible{outline:2px solid var(--accent,#c2603a);outline-offset:3px}
+.admin-filter-summary{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px;padding:13px 16px;border:1px solid var(--line);border-radius:7px;background:var(--surface-alt,#f5efe5);color:var(--ink);font-size:12px;line-height:1.7}
+.admin-filter-summary>span{font-size:11px;color:var(--muted)}
+.admin-period-help{margin:0 0 22px}
+#admin-filter-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.admin-filter-refresh .metric-card{animation:none}
+.admin-filter-refresh>:is(.metric-grid,.admin-split,.ui-card){animation:admin-results-in .14s ease-out}
+@keyframes admin-results-in{from{opacity:.65}to{opacity:1}}
+.admin-report-data summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;list-style:none;text-decoration:none;font-weight:600}
+.admin-report-data summary::-webkit-details-marker{display:none}
+.admin-report-data summary::after{content:'+';font-size:18px;font-weight:400}
+.admin-report-data[open] summary::after{content:'−'}
+.admin-report-data summary:focus-visible{outline:2px solid var(--accent,#c2603a);outline-offset:3px;border-radius:3px}
+.admin-report-data[open] summary{border-bottom:1px solid var(--line)}
 .admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
 .admin-metric-link{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:171px;text-align:left;font:inherit;cursor:pointer;transition:border-color .16s,transform .16s}
 .admin-metric-link:hover{border-color:var(--accent,#c2603a);transform:translateY(-2px)}
@@ -30,7 +48,7 @@
 .admin-daily-column:hover .admin-daily-bar{opacity:1}
 .admin-daily-column>span{font-size:9px;color:var(--muted);white-space:nowrap}
 .admin-report-data{margin-top:18px}
-.admin-report-data summary{font-size:11px;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:4px;margin-bottom:12px}
+.admin-report-data summary{font-size:11px;color:var(--ink);cursor:pointer;margin-bottom:12px}
 .admin-report-data .ui-table{min-width:340px}
 .admin-order-statuses{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:120px}
 .admin-order-statuses>span{white-space:nowrap}
@@ -53,4 +71,5 @@
 [data-theme="dark"] .status-pill:is([data-status="Packed"],[data-status="Featured"]){background:var(--pending-surface);color:var(--pending-ink)}
 @media(max-width:1150px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-link strong{font-size:32px}}
 @media(max-width:600px){.admin-metrics{gap:12px}.admin-metric-link{min-height:155px;padding:16px}.admin-metric-link.is-attention{padding-top:14px}.admin-metric-link strong{font-size:28px}.admin-metric-link .admin-metric-label{font-size:10px}.admin-metric-link .admin-metric-arrow{right:12px;top:12px}.admin-status-row{grid-template-columns:72px minmax(20px,1fr) 24px;gap:8px}.admin-daily-chart{gap:5px}.admin-daily-column>span{font-size:8px}.admin-split>.ui-card{min-width:0}.admin-report-quote,.admin-issue-response{padding:14px}.admin-overview-link{align-items:flex-start}}
-@media(prefers-reduced-motion:reduce){.admin-metric-link{transition:none}.admin-metric-link:hover{transform:none}}
+@media(max-width:1050px){.admin-split{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.admin-metric-link{transition:none}.admin-metric-link:hover{transform:none}.admin-filter-refresh>:is(.metric-grid,.admin-split,.ui-card){animation:none}}

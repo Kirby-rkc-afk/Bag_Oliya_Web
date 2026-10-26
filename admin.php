@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -10,6 +11,12 @@ app_page_start(basename(__FILE__));
   <meta name="theme-color" content="#4a2f23">
   <title>Administration — BAG’Oliya</title>
   <script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/admin-ui.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/reporting.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -24,6 +31,8 @@ app_page_start(basename(__FILE__));
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/workspace.css">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/recovery.css">
+  <link rel="stylesheet" href="assets/css/review-moderation.css">
   <script type="module" src="assets/js/admin-ui.js"></script>
   <link rel="stylesheet" href="assets/css/public-shell.css">
   <link rel="stylesheet" href="assets/css/theme.css">
@@ -31,7 +40,7 @@ app_page_start(basename(__FILE__));
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body class="workspace-page" data-workspace="admin">
-  <div id="workspace-shell"><main class="container"><h1>Administration</h1><p>Loading your workspace…</p><a href="catalog.php">Back to the collection</a></main></div>
+  <div id="workspace-shell" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('workspace', 'Loading your administration workspace…'); ?></div>
   <noscript><p class="container">Enable JavaScript to use the administration preview. <a href="catalog.php">Explore the collection</a>.</p></noscript>
 </body>
 </html>

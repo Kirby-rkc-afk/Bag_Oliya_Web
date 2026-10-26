@@ -45,9 +45,26 @@ sec_check(app_session_expired(['user_id'=>1,'last_seen_at'=>1000,'auth_started_a
 sec_check(app_session_expired(['user_id'=>1,'last_seen_at'=>29799,'auth_started_at'=>1000], 29800), 'Absolute expiry missing.');
 sec_check(!app_session_expired(['csrf'=>'guest'], 50000), 'Anonymous session incorrectly expired.');
 sec_check(app_json_body('{"name":"value"}', 'application/json; charset=utf-8') === ['name'=>'value'], 'JSON object failed.');
+sec_check(app_json_body('{"cart":[],"savedIds":[]}', 'application/json') === ['cart'=>[], 'savedIds'=>[]], 'Empty JSON shopping arrays must remain valid.');
+sec_check(app_json_body('{"cart":[{"id":1,"quantity":1}],"savedIds":[1]}', 'application/json')['cart'][0]['id'] === 1, 'Nonempty JSON shopping arrays must remain valid.');
+foreach ([
+    '{"cart":{},"savedIds":[]}',
+    '{"cart":[],"savedIds":{}}',
+    '{"cart":{"0":{"id":1,"quantity":1}},"savedIds":[]}',
+    '{"cart":[],"savedIds":{"0":1}}',
+    '{"cart":[],"saved\\u0049ds":{}}',
+    '{"\\u0063art":{"0":{"id":1,"quantity":1}},"savedIds":[]}'
+] as $raw) sec_denied(fn()=>app_json_body($raw,'application/json'),422);
 sec_denied(fn()=>app_json_body('[]','application/json'),400);
 sec_denied(fn()=>app_json_body('{}','text/plain'),415);
 sec_denied(fn()=>app_json_body(str_repeat(' ',24000001),'application/json'),413);
+sec_check(app_request_text('Account name', 'Name') === 'Account name', 'Request text changed.');
+sec_check(app_array_is_list([]) && app_array_is_list([['id'=>1],['id'=>2]]), 'Valid PHP 8.0 list rejected.');
+foreach ([null, 'invalid', ['key'=>'value'], [1=>'gap']] as $invalid) sec_check(!app_array_is_list($invalid), 'Non-list request accepted.');
+foreach ([[], null, true, 123] as $invalid) sec_denied(fn()=>app_request_text($invalid, 'Name'),422);
+sec_check(app_product_id(1) === 1 && app_product_id('25') === 25, 'Valid product ID rejected.');
+foreach ([[], null, true, 1.5, '1wrong', '0', -1, '01', str_repeat('9',30)] as $invalid) sec_denied(fn()=>app_product_id($invalid),422);
+sec_denied(fn()=>app_password("Valid2026\0password"),422);
 $directory = sys_get_temp_dir().'/bagoliya-security-'.bin2hex(random_bytes(8));
 try {
     for ($i=0;$i<10;$i++) app_login_rate('fixture-client','SAME@example.com',false,null,1000,$directory);
@@ -70,4 +87,4 @@ try {
     foreach (glob($directory.'/*.json') ?: [] as $file) unlink($file);
     if (is_dir($directory)) rmdir($directory);
 }
-echo "Security fixtures passed (sharing guard, dummy hash, proxy trust, expiry, JSON boundaries, persistent throttling).\n";
+echo "Security fixtures passed (sharing guard, dummy hash, proxy trust, expiry, JSON and field boundaries, persistent throttling).\n";

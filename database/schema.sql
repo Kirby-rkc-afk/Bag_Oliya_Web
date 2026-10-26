@@ -175,9 +175,91 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
   CONSTRAINT wishlist_items_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS reviews (
+  id VARCHAR(96) NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
+  customer_id BIGINT UNSIGNED NOT NULL,
+  author_name VARCHAR(120) NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL,
+  comment VARCHAR(1000) NOT NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (id), UNIQUE KEY reviews_customer_product (customer_id, product_id),
+  KEY reviews_product (product_id),
+  CONSTRAINT reviews_customer_fk FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT reviews_product_fk FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
+  CONSTRAINT reviews_rating_check CHECK (rating BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS app_revision (
   id TINYINT UNSIGNED NOT NULL,
   revision BIGINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (id), CONSTRAINT app_revision_singleton CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 INSERT IGNORE INTO app_revision (id, revision) VALUES (1, 0);
+
+CREATE TABLE IF NOT EXISTS password_recovery_requests (
+  id VARCHAR(96) NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'Pending',
+  requested_at DATETIME NOT NULL,
+  issued_at DATETIME NULL,
+  expires_at DATETIME NULL,
+  used_at DATETIME NULL,
+  issued_by BIGINT UNSIGNED NULL,
+  token_hash CHAR(64) NULL,
+  PRIMARY KEY (id), UNIQUE KEY recovery_token_hash (token_hash),
+  KEY recovery_user (user_id, status), KEY recovery_requested (requested_at),
+  CONSTRAINT recovery_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT recovery_issuer_fk FOREIGN KEY (issued_by) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT recovery_status_check CHECK (status IN ('Pending', 'Issued', 'Completed', 'Superseded'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Additive review moderation records. Review text remains in reviews.
+CREATE TABLE IF NOT EXISTS review_moderation (
+  review_id VARCHAR(96) NOT NULL,
+  hidden TINYINT(1) NOT NULL DEFAULT 0,
+  reason VARCHAR(500) NOT NULL,
+  updated_by BIGINT UNSIGNED NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (review_id),
+  CONSTRAINT review_moderation_review_fk FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE RESTRICT,
+  CONSTRAINT review_moderation_actor_fk FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS review_moderation_history (
+  id VARCHAR(96) NOT NULL,
+  sequence BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  review_id VARCHAR(96) NOT NULL,
+  hidden TINYINT(1) NOT NULL,
+  reason VARCHAR(500) NOT NULL,
+  moderated_by BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL,
+  review_rating TINYINT UNSIGNED NOT NULL,
+  review_comment VARCHAR(1000) NOT NULL,
+  PRIMARY KEY (id), UNIQUE KEY review_moderation_history_sequence (sequence), KEY review_moderation_history_review (review_id, created_at),
+  CONSTRAINT review_moderation_history_review_fk FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE RESTRICT,
+  CONSTRAINT review_moderation_history_actor_fk FOREIGN KEY (moderated_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS user_notifications (
+  id VARCHAR(96) NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  order_id VARCHAR(96) NOT NULL,
+  item_id VARCHAR(96) NOT NULL,
+  status VARCHAR(24) NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(500) NOT NULL,
+  created_at DATETIME NOT NULL,
+  read_at DATETIME NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY notifications_transition (order_id, item_id, status),
+  KEY notifications_user_time (user_id, created_at),
+  CONSTRAINT notifications_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  CONSTRAINT notifications_order_customer_fk FOREIGN KEY (order_id, user_id) REFERENCES orders(id, customer_id) ON DELETE RESTRICT,
+  CONSTRAINT notifications_item_fk FOREIGN KEY (item_id) REFERENCES order_items(id) ON DELETE RESTRICT,
+  CONSTRAINT notifications_status_check CHECK (status IN ('Packed','Shipped','Delivered','Cancelled'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

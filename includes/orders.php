@@ -153,7 +153,11 @@ function app_order_create(array $state, array $submitted, array $actor): array
     if (!$requested) app_fail('Your shopping bag is empty.');
     $ownShop = app_order_creator($state, $actor);
     $items = [];
+    $reservations = [];
     $totalCents = 0;
+    // orders.total and order_items.unit_price use DECIMAL(12,2): ten whole
+    // digits and two cents digits. Keep every comparison exact in cents.
+    $maximumTotalCents = 999999999999;
     foreach ($requested as $productId => $quantity) {
         $productIndex = app_order_index($state['products'] ?? [], $productId);
         if ($productIndex < 0) app_fail('A product is no longer available. Review your shopping bag.');
@@ -169,11 +173,13 @@ function app_order_create(array $state, array $submitted, array $actor): array
         $unitCents = (int) round($price * 100);
         if ($unitCents <= 0 || $unitCents > intdiv(PHP_INT_MAX, max(1, $quantity))) app_fail('The order value is invalid.');
         $lineCents = $unitCents * $quantity;
-        if ($totalCents > PHP_INT_MAX - $lineCents) app_fail('The order value is invalid.');
+        if ($lineCents > $maximumTotalCents - $totalCents) app_fail('This order exceeds the supported total. Reduce the quantity before trying again.');
         $totalCents += $lineCents;
         $items[] = ['id' => $orderId . '-ITEM-' . (count($items) + 1), 'productId' => $product['id'], 'sellerId' => $product['sellerId'], 'name' => $product['name'], 'quantity' => $quantity, 'unitPrice' => $unitCents / 100, 'status' => 'Pending', 'stockReserved' => true, 'stockRestored' => false];
-        $state['products'][$productIndex]['stock'] = $stock - $quantity;
+        $reservations[$productIndex] = $quantity;
     }
+    // Reserve only after every line and the complete total have been validated.
+    foreach ($reservations as $productIndex => $quantity) $state['products'][$productIndex]['stock'] -= $quantity;
     $now = app_now();
     $order = ['id' => $orderId, 'customerId' => $actor['id'], 'date' => (new DateTimeImmutable($now))->setTimezone(new DateTimeZone('Asia/Shanghai'))->format('Y-m-d'), 'createdAt' => $now, 'status' => 'Pending', 'payment' => $payment, 'total' => $totalCents / 100, 'customer' => $customer, 'items' => $items];
     $state['orders'] = app_order_rows($state['orders'] ?? []);

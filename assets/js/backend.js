@@ -1,4 +1,4 @@
-import { trackRequest } from './connection.js';
+import { trackRequest, showConnectionWarning, clearConnectionWarning } from './connection.js';
 // Server records are kept in memory for rendering; PHP remains authoritative.
 export const backendEnabled = typeof window !== 'undefined' && typeof document !== 'undefined';
 let snapshot = null;
@@ -14,7 +14,7 @@ let requestSequence = 0;
 let acceptedSequence = 0;
 let initialized = false;
 let authGeneration = 0;
-const sessionActions = new Set(['login', 'logout', 'register', 'password']);
+const sessionActions = new Set(['login', 'logout', 'register', 'password', 'recovery-reset']);
 let authQueue = null;
 function notifyTabs() {
   if (typeof BroadcastChannel !== 'function') return;
@@ -40,7 +40,17 @@ function accept(result, requestListVersion, sequence) {
   }
 }
 export function requestApi(action, payload = null, options) {
-  const execute = () => performRequest(action, payload, options);
+  const execute = async () => {
+    try { return await performRequest(action, payload, options); }
+    catch (error) {
+      // An expired/replaced session can leave an open login form holding its
+      // previous CSRF token. The server rejects that request before any login
+      // work, so fetch the current session and retry this sign-in exactly once.
+      if (action !== 'login' || error.status !== 403 || error.message !== 'Your session changed. Refresh the page and try again.') throw error;
+      await performRequest('state');
+      return performRequest(action, payload, options);
+    }
+  };
   if (!sessionActions.has(action)) return execute();
   // Capture generation, CSRF, and the deadline when this auth operation starts,
   // after the preceding operation has installed its rotated session state.
@@ -129,9 +139,16 @@ export function refreshBackend() {
   if (!refreshInFlight) {
     const before = snapshot?.session;
     refreshInFlight = requestApi('state').then((result) => {
+      clearConnectionWarning();
       const after = snapshot?.session;
       if (initialized && (String(before?.userId || '') !== String(after?.userId || '') || before?.role !== after?.role)) window.location.reload();
       return result;
+    }).catch((error) => {
+      if (initialized) showConnectionWarning(error.message, async () => {
+        await refreshBackend();
+        window.dispatchEvent(new StorageEvent('storage', { key: 'bagoliya:workspace:v1' }));
+      });
+      throw error;
     }).finally(() => { refreshInFlight = null; });
   }
   return refreshInFlight;
@@ -140,7 +157,7 @@ if (backendEnabled) {
   try {
     await refreshBackend();
     const page = document.body.dataset.page || document.body.dataset.workspace;
-    const privatePages = ['account','delivery','settings','wishlist','orders','seller-application','cart','checkout','confirmation','seller','admin'];
+    const privatePages = ['account','delivery','settings','wishlist','orders','notifications','seller-application','cart','checkout','confirmation','seller','admin'];
     if (privatePages.includes(page) && !snapshot.session) { window.location.replace('login.php'); throw new Error('Please sign in to continue.'); }
     if ((page === 'admin' && snapshot.session?.role !== 'Administrator') || (page === 'seller' && snapshot.session?.role !== 'Seller')) { window.location.replace('access-denied.php'); throw new Error('This workspace requires the appropriate account role.'); }
     initialized = true;

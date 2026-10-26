@@ -1,4 +1,5 @@
 import { signIn } from './session.mjs';
+import { measureCommit } from './measure-request.mjs';
 import { test, expect } from 'playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -28,7 +29,7 @@ async function capture(page, name) {
   await page.screenshot({ path: `artifacts/screenshots/${name}.png`, fullPage: true });
 }
 
-test('Seller edits an owned piece and packs its order line without changing historical prices', async ({ page }) => {
+test('Seller edits an owned piece and packs its order line without changing historical prices', async ({ page }, testInfo) => {
   test.setTimeout(180000);
   await signIn(page, 'lina@example.com', /seller\.php$/);
   await page.getByRole('link', { name: 'My products', exact: true }).click();
@@ -46,8 +47,8 @@ test('Seller edits an owned piece and packs its order line without changing hist
   await expect(form.locator('[name="name"]')).toHaveValue('Isla Abaca Tote Browser Edition');
   await expect(form.locator('[name="stock"]')).toHaveValue('14');
   await form.locator('[name="price"]').fill('1300');
-  await form.getByRole('button', { name: 'Save changes', exact: true }).click();
-  await expect(page).toHaveURL(/seller\.php\?view=products&notice=saved$/);
+  await measureCommit(page, testInfo, 'Seller saves product changes', () => form.getByRole('button', { name: 'Save changes', exact: true }).click());
+  await expect(page).toHaveURL(/seller\.php\?view=products&notice=saved$/, { timeout: 45_000 });
   await expect(page.locator('#seller-products-table')).toContainText('Isla Abaca Tote Browser Edition');
 
   await page.getByRole('link', { name: 'Orders & fulfillment', exact: true }).click();
@@ -57,7 +58,7 @@ test('Seller edits an owned piece and packs its order line without changing hist
   await expect(items).toContainText('Isla Abaca Tote');
   await expect(items).not.toContainText('Sinta Rattan Crossbody');
   await expect(items.locator('[data-status="Pending"]')).toBeVisible();
-  await page.getByRole('button', { name: 'Mark packed: Isla Abaca Tote', exact: true }).click();
+  await measureCommit(page, testInfo, 'Seller packs an owned order item', () => page.getByRole('button', { name: 'Mark packed: Isla Abaca Tote', exact: true }).click());
   await expect(items.locator('[data-status="Packed"]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mark shipped: Isla Abaca Tote', exact: true })).toBeVisible();
 
@@ -81,13 +82,13 @@ test('Seller edits an owned piece and packs its order line without changing hist
   await capture(page, 'seller-dashboard-mobile');
 });
 
-test('Seller replies to a customer issue and reports a different owned order item', async ({ page }) => {
+test('Seller replies to a customer issue and reports a different owned order item', async ({ page }, testInfo) => {
   await signIn(page, 'lina@example.com', /seller\.php$/);
   await page.getByRole('link', { name: 'Order issues', exact: true }).click();
   const customerIssue = page.locator('.seller-issue-card').filter({ hasText: 'ISSUE-1001' });
   await expect(customerIssue).toContainText('Reported by customer');
   await customerIssue.locator('[name="message"]').fill('Your packed bag is ready. Pickup is scheduled for tomorrow morning.');
-  await customerIssue.getByRole('button', { name: 'Send reply', exact: true }).click();
+  await measureCommit(page, testInfo, 'Seller replies to a customer issue', () => customerIssue.getByRole('button', { name: 'Send reply', exact: true }).click());
   await expect(customerIssue.locator('[name="message"]')).toHaveValue('', { timeout: 45_000 });
   await expect(customerIssue.locator('.seller-issue-thread')).toContainText('Your packed bag is ready. Pickup is scheduled for tomorrow morning.');
 
@@ -97,7 +98,7 @@ test('Seller replies to a customer issue and reports a different owned order ite
   await expect(report.locator('[name="itemId"]')).toHaveValue('BO-2026-1001-item-1');
   await report.locator('[name="type"]').selectOption('Other');
   await report.locator('[name="description"]').fill('The delivery pickup requires administrator confirmation before packing.');
-  await report.getByRole('button', { name: 'Report issue', exact: true }).click();
+  await measureCommit(page, testInfo, 'Seller reports an owned order item', () => report.getByRole('button', { name: 'Report issue', exact: true }).click());
   await expect(page).toHaveURL(/seller\.php\?view=issues&id=ISSUE-/);
   await expect(page.locator('.seller-issue-card')).toHaveCount(1);
   await expect(page.locator('.seller-issue-card')).toContainText('Reported by seller');
@@ -117,7 +118,7 @@ test('Seller replies to a customer issue and reports a different owned order ite
   await capture(page, 'seller-order-issue-desktop');
 });
 
-test('Admin reviews a seller application and requires a note before resolving a reported item', async ({ page }) => {
+test('Admin reviews a seller application and requires a note before resolving a reported item', async ({ page }, testInfo) => {
   test.setTimeout(180000);
   await signIn(page, 'admin@example.com', /admin\.php$/);
   await page.getByRole('link', { name: 'Seller applications', exact: true }).click();
@@ -130,7 +131,7 @@ test('Admin reviews a seller application and requires a note before resolving a 
   await expect(review.getByRole('img')).toHaveCount(3);
   await review.locator('[name="reason"]').fill('Sample pieces and shop details reviewed for the local demonstration.');
   page.once('dialog', (dialog) => dialog.accept());
-  await review.getByRole('button', { name: 'Approve seller', exact: true }).click();
+  await measureCommit(page, testInfo, 'Admin approves a seller application', () => review.getByRole('button', { name: 'Approve seller', exact: true }).click());
   await expect(review).not.toBeVisible();
   await expect(application.locator('[data-status="Approved"]')).toBeVisible();
 
@@ -147,7 +148,7 @@ test('Admin reviews a seller application and requires a note before resolving a 
   await expect(issue).toBeVisible();
   await resolution.locator('[name="note"]').fill('Customer and seller confirmed cancellation before shipping. Restore the reserved piece to available stock.');
   page.once('dialog', (dialog) => dialog.accept());
-  await resolution.getByRole('button', { name: 'Resolve issue', exact: true }).click();
+  await measureCommit(page, testInfo, 'Admin resolves an order issue', () => resolution.getByRole('button', { name: 'Resolve issue', exact: true }).click());
   await expect(issue).not.toBeVisible({ timeout: 45_000 });
   await expect(issueRow.locator('[data-status="Resolved"]')).toBeVisible();
 

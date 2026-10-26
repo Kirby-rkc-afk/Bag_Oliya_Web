@@ -53,7 +53,11 @@
 
 /* Preserve the warm brand and the original photographs while changing UI surfaces. */
 [data-theme="dark"] body, [data-theme="dark"] .workspace-body { background: var(--cream); color: var(--ink); }
-[data-theme="dark"] .site-header { background: #181613f5; }
+[data-theme="dark"] .site-header {
+  background: rgba(24, 22, 19, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
 [data-theme="dark"] .announcement { background: #30231b; color: #efdfcd; }
 [data-theme="dark"] .announcement-note { color: #d1bba5; }
 [data-theme="dark"] .brand img { filter: brightness(0) invert(1); opacity: .85; }

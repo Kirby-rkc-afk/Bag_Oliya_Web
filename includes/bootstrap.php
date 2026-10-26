@@ -65,7 +65,14 @@ function app_session(): void {
 }
 function app_actor(array $state): ?array {
     $id = $_SESSION['user_id'] ?? null;
-    foreach ($state['users'] as $user) if (app_id($user['id'], $id) && ($user['status'] ?? '') === 'Active') return $user;
+    foreach ($state['users'] as $user) {
+        if (!app_id($user['id'], $id) || ($user['status'] ?? '') !== 'Active') continue;
+        $fingerprint = hash('sha256', $user['passwordHash'] ?? '');
+        if (isset($_SESSION['auth_fingerprint'])) {
+            if (!hash_equals($fingerprint, (string)$_SESSION['auth_fingerprint'])) return null;
+        } elseif (!empty($user['passwordResetAt'])) return null;
+        return $user;
+    }
     return null;
 }
 function app_require_actor(array $state): array { return app_actor($state) ?? app_fail('Please sign in to continue.', 401); }
@@ -73,6 +80,7 @@ function app_log(array &$state, array $actor, string $action, string $details): 
     array_unshift($state['logs'], ['id'=>'LOG-'.bin2hex(random_bytes(10)), 'time'=>app_now(), 'user'=>$actor['name'], 'userId'=>$actor['id'], 'action'=>$action, 'details'=>$details]);
 }
 function app_password(string $password): string {
+    if (str_contains($password, "\0")) app_fail('Passwords cannot contain a null character.');
     if (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[a-zA-Z]/', $password) || !preg_match('/[0-9]/', $password)) app_fail('Use a password with 8–72 bytes, a letter, and a number.');
     return password_hash($password, PASSWORD_DEFAULT);
 }
@@ -102,7 +110,7 @@ function app_project(array $state, ?array $actor): array {
     unset($order);
     $issues = $admin ? $state['issues'] : array_values(array_filter($state['issues'], fn($issue)=>$actor && (app_id($issue['customerId'], $actor['id']) || ($seller && app_id($issue['sellerId'], $seller)))));
     $users = $admin ? $state['users'] : ($actor ? [$actor] : []);
-    foreach ($users as &$user) { unset($user['passwordHash'], $user['password']); } unset($user);
+    foreach ($users as &$user) { unset($user['passwordHash'], $user['password'], $user['passwordResetAt']); } unset($user);
     $applications = $admin ? $state['applications'] : array_values(array_filter($state['applications'], fn($application)=>$actor && app_id($application['userId'], $actor['id'])));
     $publicCreatorKeys = array_flip(['id','sellerId','name','shopName','tagline','location','story','process','memberSince','profilePhoto','coverPhoto','active','hidden']);
     $creators = array_map(fn($creator)=>$admin || ($actor && app_id($creator['userId'] ?? '', $actor['id'])) ? $creator : array_intersect_key($creator, $publicCreatorKeys), $state['creators']);
@@ -116,5 +124,27 @@ function app_project(array $state, ?array $actor): array {
     }));
     $productKeys=array_flip(['id','name','price','salePrice','stock','category','categoryId','material','color','creator','creatorId','sellerId','location','image','images','imagePosition','details','description','story','featured','badge','active','hidden','removed','createdAt']);
     $products=array_map(fn($product)=>$admin || ($seller && app_id($product['sellerId'],$seller)) ? $product : array_intersect_key($product,$productKeys),$products);
-    return ['version'=>1,'revision'=>$state['revision'], 'products'=>$products,'creators'=>$creators,'categories'=>$state['categories'],'users'=>$users,'applications'=>$applications,'orders'=>$orders,'issues'=>$issues,'logs'=>$admin ? array_slice($state['logs'],0,300) : [],'profile'=>$actor ? app_profile($actor) : [],'session'=>$actor ? ['role'=>$actor['role'],'userId'=>$actor['id']] : null,'sellerApplication'=>app_latest_application($applications,$actor['id'] ?? null)];
+    $productIds = array_column($products, 'id');
+    $reviews = []; $reviewSummaries = [];
+    foreach ($state['reviews'] ?? [] as $review) {
+        if (!in_array($review['productId'], $productIds, true)) continue;
+        $own = $actor !== null && app_id($review['customerId'], $actor['id']);
+        $hidden = !empty($review['hidden']);
+        if ($hidden && !$admin && !$own) continue;
+        $publicReview = array_intersect_key($review, array_flip(['id','productId','authorName','rating','comment','createdAt','updatedAt']));
+        $publicReview['isOwn'] = $own;
+        if ($admin || ($own && $hidden)) {
+            $publicReview['hidden'] = $hidden;
+            $publicReview['moderationReason'] = $review['moderationReason'] ?? '';
+            if ($admin) { $publicReview['moderatedBy'] = $review['moderatedBy'] ?? null; $publicReview['moderatedAt'] = $review['moderatedAt'] ?? null; }
+        }
+        $publicReview['verifiedPurchase'] = true;
+        $reviews[] = $publicReview;
+        if ($hidden) continue;
+        $key = (string)$review['productId'];
+        $reviewSummaries[$key] ??= ['count'=>0, 'average'=>0, 'total'=>0];
+        $reviewSummaries[$key]['count']++; $reviewSummaries[$key]['total'] += $review['rating'];
+    }
+    foreach ($reviewSummaries as &$summary) { $summary['average'] = round($summary['total'] / $summary['count'], 1); unset($summary['total']); } unset($summary);
+    return ['version'=>1,'revision'=>$state['revision'], 'products'=>$products,'creators'=>$creators,'categories'=>$state['categories'],'users'=>$users,'applications'=>$applications,'orders'=>$orders,'issues'=>$issues,'reviews'=>$reviews,'reviewSummaries'=>(object)$reviewSummaries,'reviewModerationHistory'=>$admin ? ($state['reviewModerationHistory'] ?? []) : [],'logs'=>$admin ? array_slice($state['logs'],0,300) : [],'profile'=>$actor ? app_profile($actor) : [],'session'=>$actor ? ['role'=>$actor['role'],'userId'=>$actor['id']] : null,'sellerApplication'=>app_latest_application($applications,$actor['id'] ?? null)];
 }

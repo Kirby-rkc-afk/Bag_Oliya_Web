@@ -6,6 +6,7 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
     <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -38,6 +39,7 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
       <input id="catalog-search" name="q" type="search" placeholder="Search bags, materials, or makers…" autocomplete="off">
       <button class="search-submit" type="submit" aria-label="Search catalog"><svg class="icon"><use href="#i-arrow"/></svg></button>
     </form>
+    <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
     <span class="header-search-note"><svg class="icon"><use href="#i-leaf"/></svg> Thoughtfully chosen. Locally inspired.</span>
   </div>
 </header>`;
@@ -49,16 +51,10 @@ const dialogsMarkup = `<dialog id="cart-dialog" class="drawer" aria-labelledby="
   <dialog id="privacy-dialog" class="small-dialog" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">About BAG’Oliya</h2><button class="icon-button" data-close-dialog aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>BAG’Oliya is a student project in development. Products, prices, photos, and maker profiles are illustrative. The hero image is AI generated.</p><p>Your shopping bag, wishlist, and orders are saved to your account. Cash on delivery and simulated card payment are available; no live card payment is processed.</p></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>`;
 
-export function mountSiteShell() {
-  const page = document.body.dataset.page;
-  for (const [id, markup] of [['site-header', headerMarkup], ['site-footer', footerMarkup], ['site-dialogs', dialogsMarkup]]) {
-    const placeholder = document.getElementById(id);
-    if (!placeholder) continue;
-    if (id === 'site-footer' && page !== 'home') placeholder.remove();
-    else placeholder.outerHTML = markup;
-  }
+function finishShellHydration(page) {
   const account = document.getElementById('account-open');
   const session = getDemoState().session;
+  syncNotificationBadge();
   if (account) {
     account.href = session ? 'account.php' : 'login.php';
     account.setAttribute('aria-label', session ? 'My account' : 'Sign in');
@@ -85,4 +81,32 @@ export function mountSiteShell() {
       document.getElementById('maker-directory-grid')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     });
   }
+}
+
+function syncNotificationBadge() {
+  const state = getDemoState();
+  const link = document.getElementById('notifications-open');
+  const badge = document.getElementById('notifications-count');
+  if (!link || !badge) return;
+  link.hidden = !state.session;
+  const unread = (state.notifications || []).filter(item => !item.readAt).length;
+  badge.textContent = String(unread);
+  badge.hidden = unread === 0;
+  link.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
+}
+window.addEventListener('storage', event => { if (event.key === 'bagoliya:workspace:v1') syncNotificationBadge(); });
+
+export function mountSiteShell() {
+  const page = document.body.dataset.page;
+  const mount = () => {
+    for (const [id, markup] of [['site-header', headerMarkup], ['site-footer', footerMarkup], ['site-dialogs', dialogsMarkup]]) {
+      const placeholder = document.getElementById(id);
+      if (!placeholder) continue;
+      if (id === 'site-footer' && page !== 'home') placeholder.remove();
+      else placeholder.outerHTML = markup;
+    }
+    finishShellHydration(page);
+    window.dispatchEvent(new CustomEvent('bagoliya:shell-mounted', { detail: { page } }));
+  };
+  mount();
 }

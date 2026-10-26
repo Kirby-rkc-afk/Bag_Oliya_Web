@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -10,6 +11,13 @@ app_page_start(basename(__FILE__));
   <meta name="theme-color" content="#4a2f23">
   <title>Explore the UI — BAG’Oliya</title>
   <script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/app.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/cart-intent.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -29,7 +37,7 @@ app_page_start(basename(__FILE__));
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body data-page="ui-preview">
-  <div id="site-header"></div>
+  <div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?><noscript><a href="index.php">Home</a> · <a href="catalog.php">Shop all bags</a> · <a href="login.php">Sign in</a></noscript></div>
   <main id="main" class="preview-hub container">
     <div class="page-intro"><p class="eyebrow">THE BAG’OLIYA EXPERIENCE</p><h1>One craft. Three perspectives.</h1><p>Explore the customer journey, seller studio, and administrator workspace. These screens use shared database records. Sign in with the appropriate account to open a workspace.</p></div>
     <div class="preview-role-grid">

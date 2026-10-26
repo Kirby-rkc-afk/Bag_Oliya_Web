@@ -204,6 +204,9 @@ test('seller and reporting date filters retain only matching historical order li
   assert.equal(period.totals.units, 4);
   assert.equal(period.totals.orderValue, 5900);
   assert.equal(reportDate('2026-10-17T17:00:00Z'), '2026-10-18');
+  assert.equal(reportDate(null), '');
+  assert.equal(reportDate(undefined), '');
+  assert.equal(reportDate(''), '');
 });
 
 test('Seller publishing cannot override Admin moderation of a product or shop', () => {

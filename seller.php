@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -10,6 +11,11 @@ app_page_start(basename(__FILE__));
   <meta name="theme-color" content="#4a2f23">
   <title>Seller workspace | BAG’Oliya</title>
   <script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/seller-ui.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -31,7 +37,7 @@ app_page_start(basename(__FILE__));
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body data-page="seller">
-  <div id="workspace-shell"></div>
+  <div id="workspace-shell" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('workspace', 'Loading your seller workspace…'); ?></div>
   <noscript><p class="container">Enable JavaScript to use the seller workspace.</p></noscript>
 </body>
 </html>

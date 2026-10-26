@@ -1,4 +1,5 @@
 import { signIn } from './session.mjs';
+import { measureCommit } from './measure-request.mjs';
 import { test, expect } from 'playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -26,7 +27,7 @@ async function capture(page, name) {
   await page.screenshot({ path: `artifacts/screenshots/${name}.png`, fullPage: true });
 }
 
-test('Customer edits Pending delivery, cancels once, and reports a Cancelled item with validation', async ({ page }) => {
+test('Customer edits Pending delivery, cancels once, and reports a Cancelled item with validation', async ({ page }, testInfo) => {
   test.setTimeout(180000);
   await signIn(page, 'maria@example.com', /account\.php$/);
   await page.locator('#customer-nav').getByRole('link', { name: 'My orders', exact: true }).click();
@@ -39,7 +40,7 @@ test('Customer edits Pending delivery, cancels once, and reports a Cancelled ite
   await shipping.locator('[name="name"]').fill('Maria Santos Test Delivery');
   await shipping.locator('[name="phone"]').fill('09173334444');
   await shipping.locator('[name="address"]').fill('45 Test Delivery Street, Barangay Dos, Quezon City, Metro Manila 1100');
-  await shipping.getByRole('button', { name: 'Save delivery details', exact: true }).click();
+  await measureCommit(page, testInfo, 'Customer updates Pending delivery details', () => shipping.getByRole('button', { name: 'Save delivery details', exact: true }).click());
   await expect(shipping).toBeHidden({ timeout: 45_000 });
   await expect(page.locator('.customer-order-delivery')).toContainText('Maria Santos Test Delivery');
   await expect(page.locator('.customer-order-delivery')).toContainText('45 Test Delivery Street, Barangay Dos, Quezon City, Metro Manila 1100');
@@ -50,7 +51,7 @@ test('Customer edits Pending delivery, cancels once, and reports a Cancelled ite
   });
 
   page.once('dialog', (dialog) => dialog.accept());
-  await row.getByRole('button', { name: 'Cancel order', exact: true }).click();
+  await measureCommit(page, testInfo, 'Customer cancels a Pending order', () => row.getByRole('button', { name: 'Cancel order', exact: true }).click());
   await expect(row.locator('[data-status="Cancelled"]')).toBeVisible();
   await expect(row.getByRole('button', { name: 'Cancel order', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Edit delivery details', exact: true })).toHaveCount(0);
@@ -77,7 +78,7 @@ test('Customer edits Pending delivery, cancels once, and reports a Cancelled ite
   await expect(report.locator('[name="type"]')).toHaveValue('Other');
   await expect(report.locator('[name="itemId"]')).toHaveValue('BO-2026-1001-item-1');
   await report.locator('[name="description"]').fill('Please confirm that the cancelled tote no longer needs delivery.');
-  await report.getByRole('button', { name: 'Submit issue', exact: true }).click();
+  await measureCommit(page, testInfo, 'Customer reports a Cancelled order item', () => report.getByRole('button', { name: 'Submit issue', exact: true }).click());
   await expect(page.locator('.customer-issue-card')).toHaveCount(1);
   await expect(page.locator('.customer-issue-description')).toHaveText('Please confirm that the cancelled tote no longer needs delivery.');
   await expect(page.locator('.customer-issue-card [data-status="Open"]')).toBeVisible();

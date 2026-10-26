@@ -451,6 +451,7 @@ function app_management_command(array $state, array $submitted, array $actor, st
             $old = $target['old'];
             if (app_mgmt_admin_protected($state, $old, $actor)) app_fail('The current or last active Administrator cannot be deleted.');
             foreach (['creators' => 'userId', 'applications' => 'userId', 'orders' => 'customerId'] as $key => $field) foreach (app_mgmt_rows($state, $key) as $record) if (app_id($record[$field] ?? null, $old['id'])) app_fail('This account has shop, application, or order records. Disable it instead of deleting it.');
+            foreach (['reviews'=>'customerId', 'reviewModerationHistory'=>'moderatedBy', 'accountRecoveryReferences'=>'userId'] as $key => $field) foreach (app_mgmt_rows($state,$key) as $record) if (app_id($record[$field] ?? null,$old['id'])) app_fail('This account has review or recovery history. Disable it instead of deleting it.');
             array_splice($state['users'], $target['index'], 1);
             return $state;
         }
@@ -469,7 +470,10 @@ function app_management_command(array $state, array $submitted, array $actor, st
             if (!in_array($row['role'], ['Customer', 'Seller', 'Administrator'], true)) app_fail('Choose a valid user role.');
             if ((!$target && $row['role'] === 'Seller') || ($target && $row['role'] !== ($old['role'] ?? '') && ($row['role'] === 'Seller' || ($old['role'] ?? '') === 'Seller'))) app_fail('Seller access is assigned only through an approved seller application.');
             $password = $incoming['newPassword'] ?? $incoming['password'] ?? '';
-            if (!$target || $password !== '') $row['passwordHash'] = app_mgmt_password($password);
+            if (!$target || $password !== '') {
+                $row['passwordHash'] = app_mgmt_password($password);
+                if ($target) $row['passwordResetAt'] = app_now();
+            }
         }
         if (!in_array($row['status'], ['Active', 'Disabled'], true)) app_fail('Choose Active or Disabled account status.');
         if ($target && app_mgmt_admin_protected($state, $old, $actor) && ($row['status'] !== 'Active' || $row['role'] !== 'Administrator')) app_fail('Keep the current and last active Administrator enabled as an Administrator.');

@@ -1,7 +1,9 @@
 import { getDemoState, CURRENT_SELLER_ID, CURRENT_ADMIN_ID } from './demo-store.js';
+import { finishLoading } from './loading.js';
 
 const sellerLinks = [['dashboard', 'Overview'], ['products', 'My products'], ['product-form', 'Add product'], ['shop', 'Shop profile'], ['orders', 'Orders & fulfillment'], ['issues', 'Order issues']];
-const adminLinks = [['dashboard', 'Overview'], ['sellers', 'Seller applications'], ['orders', 'Order oversight'], ['issues', 'Order issues'], ['products', 'Product moderation'], ['categories', 'Categories'], ['creators', 'Shop moderation'], ['users', 'Users'], ['logs', 'Activity logs']];
+const adminLinks = [['dashboard', 'Overview'], ['sellers', 'Seller applications'], ['orders', 'Order oversight'], ['issues', 'Order issues'], ['products', 'Product moderation'], ['categories', 'Categories'], ['creators', 'Shop moderation'], ['users', 'Users'], ['reviews', 'Review moderation'], ['recovery', 'Password recovery'], ['logs', 'Activity logs']];
+let navigationListeners;
 
 export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overview', description = '' }) {
   const admin = role === 'Administrator' || role === 'Admin';
@@ -9,13 +11,16 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
   const links = admin ? adminLinks : sellerLinks;
   const placeholder = document.getElementById('workspace-shell');
   if (!placeholder) return;
+  navigationListeners?.abort();
+  navigationListeners = new AbortController();
+  const { signal } = navigationListeners;
   document.body.classList.add('workspace-body');
   placeholder.innerHTML = `<a class="skip-link" href="#workspace-content">Skip to content</a>
     <aside class="workspace-sidebar">
       <button class="workspace-sidebar-close" type="button" aria-label="Close workspace navigation">×</button>
       <a class="workspace-brand" href="index.php"><img src="assets/images/brand-mark.svg" alt="" width="30" height="36"><span>BAG’Oliya<small>${admin ? 'ADMINISTRATOR' : 'SELLER STUDIO'}</small></span></a>
       <p class="sidebar-eyebrow">YOUR WORKSPACE</p>
-      <nav id="workspace-nav" aria-label="${admin ? 'Administrator' : 'Seller'} navigation">${links.map(([key, label]) => `<a href="${page}?view=${key}"${key === active ? ' class="active" aria-current="page"' : ''}><span class="sidebar-nav-mark" aria-hidden="true">${{ dashboard: '◫', products: '▣', 'product-form': '+', shop: '⌂', orders: '≡', issues: '!', sellers: '◇', categories: '⊞', creators: '◉', users: '♙', logs: '◷' }[key]}</span>${label}</a>`).join('')}</nav>
+      <nav id="workspace-nav" aria-label="${admin ? 'Administrator' : 'Seller'} navigation">${links.map(([key, label]) => `<a href="${page}?view=${key}"${key === active ? ' class="active" aria-current="page"' : ''}><span class="sidebar-nav-mark" aria-hidden="true">${{ dashboard: '◫', products: '▣', 'product-form': '+', shop: '⌂', orders: '≡', issues: '!', sellers: '◇', categories: '⊞', creators: '◉', users: '♙', reviews: '★', recovery: '↻', logs: '◷' }[key]}</span>${label}</a>`).join('')}</nav>
       <div class="workspace-sidebar-bottom"><p>Inspired by craft.<br>Made for your everyday.</p><a href="settings.php">Account settings</a><a href="index.php">← Back to storefront</a></div>
     </aside>
     <div class="workspace-main">
@@ -56,8 +61,9 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
-  });
-  mobile.addEventListener('change', () => setNavigation(false));
+  }, { signal });
+  mobile.addEventListener('change', () => setNavigation(false), { signal });
   setNavigation(false);
+  finishLoading(placeholder);
 }
 

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -7,6 +8,13 @@ app_page_start(basename(__FILE__));
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4a2f23">
   <title>Account settings — BAG’Oliya</title><script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/customer-ui.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/cart-intent.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -27,7 +35,7 @@ app_page_start(basename(__FILE__));
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body data-page="settings">
-  <div id="site-header"></div>
+  <div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?><noscript><a href="index.php">Home</a> · <a href="catalog.php">Shop all bags</a> · <a href="login.php">Sign in</a></noscript></div>
   <main id="main" class="container customer-page">
     <nav id="customer-nav" aria-label="Account"></nav>
     <div class="customer-heading"><div><p class="eyebrow">MY ACCOUNT</p><h1>Settings.</h1><p>Make yourself at home.</p></div></div>
@@ -44,12 +52,12 @@ app_page_start(basename(__FILE__));
     </section>
     <section class="ui-card customer-detail-card" aria-labelledby="password-title">
       <h2 id="password-title">Change password</h2>
-      <form id="password-form" method="post" novalidate>
+      <div class="loading-form-region" data-loading-region aria-busy="true"><div data-loading-placeholder><?php echo app_loading_skeleton('form', 'Preparing your account settings…'); ?></div><div data-loading-content inert><form id="password-form" method="post" novalidate>
         <label class="ui-field">Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
         <label class="ui-field">New password<input name="password" type="password" autocomplete="new-password" required minlength="8"><span class="customer-help">At least 8 characters with a letter and a number.</span></label>
         <label class="ui-field">Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" required></label>
         <div class="customer-form-actions"><button class="button button-primary" type="submit" disabled data-handler-pending>Save password</button><p id="password-feedback" class="customer-form-feedback" role="status"></p></div>
-      </form>
+      </form></div></div>
     </section>
   </main>
   <div id="site-footer"></div><div id="site-dialogs"></div>

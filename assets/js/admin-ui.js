@@ -4,6 +4,8 @@ import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction } 
 import { mountWorkspaceShell } from './workspace-shell.js';
 import { ITEM_STATUSES, resolveOrderIssue, archiveIssue } from './order-model.js';
 import { buildReport, reportDate } from './reporting.js';
+import { renderRecovery } from './admin-recovery.js';
+import { renderReviewModeration } from './admin-reviews.js';
 
 const views = {
   dashboard: ['Dashboard', 'Marketplace oversight, seller reviews, and order insights.'],
@@ -15,21 +17,49 @@ const views = {
   creators: ['Shop moderation', 'Review public shops and manage their visibility. Sellers own their shop profiles.'],
   users: ['Community', 'Manage the people in your community.'],
   logs: ['Activity log', 'A read-only record of marketplace activity.'],
+  recovery: ['Password recovery', 'Verify account ownership and issue secure, short-lived reset links.'],
+  reviews: ['Review moderation', 'Manage review visibility while retaining feedback and moderation history.'],
 };
 const filters = {};
+const filterKeys = ['status', 'stock', 'visibility', 'search', 'from', 'to', 'date', 'category', 'role', 'user', 'action'];
 let state = getDemoState();
 let view = viewFromUrl();
 let savePending = false;
-for (const key of ['status', 'stock', 'visibility', 'search', 'from', 'to']) {
-  const initial = new URLSearchParams(location.search).get(key);
-  if (initial) (filters[view] ||= {})[key] = initial;
-}
+restoreFilters();
 
 function viewFromUrl() { const value = new URLSearchParams(location.search).get('view'); return Object.hasOwn(views, value) ? value : 'dashboard'; }
+function validFilterDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 1) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function restoreFilters() {
+  const parameters = new URLSearchParams(location.search);
+  filters[view] = {};
+  for (const key of filterKeys) {
+    const value = parameters.get(key);
+    if (value && (!['from', 'to', 'date'].includes(key) || validFilterDate(value))) filters[view][key] = value;
+  }
+}
+function syncFilterUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set('view', view);
+  for (const key of filterKeys) {
+    const value = getFilter(key);
+    if (value) url.searchParams.set(key, value); else url.searchParams.delete(key);
+  }
+  history.replaceState({}, '', url);
+}
 function collection(key) { return Array.isArray(state[key]) ? state[key] : (state[key] = []); }
 function same(a, b) { return String(a) === String(b); }
 function titleCase(value) { return String(value || '').replace(/^./, (letter) => letter.toUpperCase()); }
-function dateText(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? String(value || '—') : date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai' }); }
+function dateText(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
+  return date.toLocaleString('en-PH', dateOnly ? { dateStyle: 'medium', timeZone: 'UTC' } : { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai' });
+}
 function localDate(value) { return reportDate(value); }
 function idFor(key) {
   const existing = collection(key).map((item) => Number(item.id) || 0);
@@ -54,15 +84,31 @@ function filterField(label, name, options) {
   const dateControl = ['date', 'from', 'to'].includes(name);
   const control = options ? el('select', { 'data-admin-filter': name, 'aria-label': label }, ...options.map((option) => el('option', { value: typeof option === 'string' ? option : option.value }, typeof option === 'string' ? option : option.label))) : el('input', { type: dateControl ? 'date' : 'search', placeholder: label, 'data-admin-filter': name, 'aria-label': label });
   control.value = getFilter(name);
-  control.addEventListener(options || dateControl ? 'change' : 'input', () => {
+  const update = () => {
+    if (dateControl && (control.validity.badInput || (control.value && !validFilterDate(control.value)))) return;
+    if (control.value === getFilter(name)) return;
     filters[view] ||= {};
     filters[view][name] = control.value;
-    renderContent();
-  });
+    syncFilterUrl();
+    renderContent({ preserveToolbar: true, announce: true });
+  };
+  control.addEventListener(options ? 'change' : 'input', update);
+  if (dateControl) control.addEventListener('change', update);
   return el('label', { class: `ui-field${name === 'search' ? ' admin-search' : ''}` }, el('span', {}, label), control);
 }
 function allOption(label) { return { value: '', label }; }
-function toolbar(...fields) { return el('div', { class: 'admin-toolbar' }, ...fields, rowButton('Reset filters', () => { filters[view] = {}; renderContent(); })); }
+function toolbar(...fields) { return el('div', { class: 'admin-toolbar', role: 'group', 'aria-label': 'Filter results' }, ...fields, rowButton('Reset filters', () => { filters[view] = {}; syncFilterUrl(); renderContent({ preserveToolbar: true, announce: true }); })); }
+function rangeError() { return getFilter('from') && getFilter('to') && getFilter('from') > getFilter('to') ? 'Choose a start date on or before the end date.' : ''; }
+function rangeLabel() {
+  const format = (value) => new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`));
+  const from = getFilter('from'); const to = getFilter('to');
+  if (from && to) return from === to ? format(from) : `${format(from)} – ${format(to)}`;
+  if (from) return `From ${format(from)}`;
+  if (to) return `Through ${format(to)}`;
+  return 'All dates';
+}
+function reportSummary(count, subject = 'orders') { return el('p', { class: 'admin-filter-summary', 'data-admin-summary': '' }, el('strong', {}, rangeLabel()), el('span', {}, `${count} ${subject} · Dates apply automatically.`)); }
+function dateErrorNote() { return el('p', { id: 'admin-date-error', class: 'ui-note', role: 'alert' }, rangeError()); }
 function matchesSearch(values) { const query = getFilter('search').trim().toLowerCase(); return !query || values.join(' ').toLowerCase().includes(query); }
 async function commit(action, details, message = 'Changes saved.') {
   if (savePending) return false;
@@ -92,7 +138,11 @@ async function commit(action, details, message = 'Changes saved.') {
   }
 }
 function navigate(next, criteria = {}) { view = next; filters[next] = { ...criteria }; const url = new URL(location.href); url.search = ''; url.searchParams.set('view', next); Object.entries(criteria).forEach(([key, value]) => { if (value) url.searchParams.set(key, value); }); history.pushState({}, '', url); mount(); document.getElementById('workspace-title')?.focus({ preventScroll: true }); }
-function mount() { mountWorkspaceShell({ role: 'Administrator', active: view, title: views[view][0], description: views[view][1] }); renderContent(); }
+function mount() {
+  mountWorkspaceShell({ role: 'Administrator', active: view, title: views[view][0], description: views[view][1] });
+  document.getElementById('workspace-content')?.after(el('p', { id: 'admin-filter-announcement', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }));
+  renderContent();
+}
 function dialog(title, description = '') {
   const trigger = document.activeElement;
   const element = el('dialog', { class: 'ui-dialog admin-dialog', 'aria-label': title });
@@ -124,8 +174,8 @@ function editForm(modal, name, saveLabel = 'Save changes') {
 }
 function value(field) { return String(field.value || '').trim(); }
 function invalid(form) { const first = form.querySelector('[aria-invalid="true"]'); first?.focus(); return Boolean(first); }
-function validEmail(text) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text); }
-function validPhone(text) { return /^(?:0|\+?63)9\d{9}$/.test(text.replace(/[\s()-]/g, '')); }
+function validEmail(text) { return text.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text); }
+function validPhone(text) { return text.length <= 30 && /^(?:0|\+?63)9\d{9}$/.test(text.replace(/[\s()-]/g, '')); }
 function validatePhoto(field) { const file = field.files?.[0]; if (!file) return; if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) setFieldError(field, 'Choose a JPG, PNG or WEBP photo.'); else if (file.size > 2097152) setFieldError(field, 'Choose a photo of 2 MB or smaller.'); }
 function photoData(field) { const file = field.files?.[0]; return file ? new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('The photo could not be read. Choose it again.')); reader.readAsDataURL(file); }) : Promise.resolve(null); }
 function safePhoto(source) { return typeof source === 'string' && /^(?:assets\/images\/[\w./-]+|api\/media\.php\?file=[a-f0-9]{40}\.(?:jpg|png|webp)|data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(source) ? bundledImageUrl(source) : ''; }
@@ -141,7 +191,7 @@ function dashboardMetric(label, amount, hint, next, criteria = {}, attention = f
 function renderDashboard() {
   const period = toolbar(filterField('From date', 'from'), filterField('To date', 'to'));
   const heading = section('Marketplace overview', 'Resolve what needs attention, then review marketplace activity.');
-  if (getFilter('from') && getFilter('to') && getFilter('from') > getFilter('to')) return [heading, period, el('p', { class: 'ui-note', role: 'alert' }, 'Choose a start date on or before the end date.')];
+  if (rangeError()) return [heading, period, dateErrorNote()];
   const report = buildReport(state, { from: getFilter('from'), to: getFilter('to') });
   const pending = collection('applications').filter((application) => !application.deletedAt && application.status === 'Pending');
   const issues = collection('issues').filter((issue) => !issue.deletedAt && issue.status === 'Open');
@@ -177,7 +227,7 @@ function renderDashboard() {
       chart.append(el('div', { class: 'admin-daily-column', role: 'listitem', 'aria-label': day.date + ': ' + money(day.value) + ', ' + day.units + ' units', title: day.date + ' · ' + money(day.value) }, el('div', { class: 'admin-daily-track' }, bar), el('span', { 'aria-hidden': 'true' }, day.date.slice(5))));
     });
     dailySection.append(chart);
-    const data = el('details', { class: 'admin-report-data' }, el('summary', {}, 'View daily figures'), table(['Date', 'Units', 'Order value'], report.days.map((day) => [day.date, String(day.units), money(day.value)])));
+    const data = el('details', { class: 'admin-report-data', 'data-admin-disclosure': 'daily-figures' }, el('summary', {}, 'View daily figures'), table(['Date', 'Units', 'Order value'], report.days.map((day) => [day.date, String(day.units), money(day.value)])));
     dailySection.append(data, el('p', { class: 'admin-muted admin-report-note' }, 'Chart shows the latest ' + days.length + ' dates with activity. The table contains all dates in the period.'));
   } else dailySection.append(el('p', { class: 'admin-muted' }, 'No order activity in this period.'));
   const sellerSection = el('section', { class: 'ui-card admin-subsection' }, section('Seller performance', 'Order figures follow the date range. Product counts reflect current inventory.'), table(['Shop', 'Products', 'Units', 'Non-cancelled order value', 'Cancelled lines'], report.sellers.map((seller) => [titleCell(seller.creator.shopName || seller.creator.name, seller.creator.name), String(seller.productCount), String(seller.units), money(seller.orderValue), String(seller.cancelledLines)]), 'No sellers to show.'));
@@ -185,7 +235,7 @@ function renderDashboard() {
   const activity = el('section', { class: 'ui-card' }, section('Recent activity', '', rowButton('View log', () => navigate('logs'))));
   if (!collection('logs').length) activity.append(el('p', { class: 'admin-muted' }, 'Workspace activity will appear here.'));
   collection('logs').slice(0, 4).forEach((log) => activity.append(el('div', { class: 'admin-activity' }, el('strong', {}, titleCase(String(log.action || '').replaceAll('_', ' ').toLowerCase())), el('p', {}, log.details), el('time', {}, dateText(log.time)))));
-  return [heading, period, metricGrid, el('div', { class: 'admin-split admin-subsection' }, review, attention), el('div', { class: 'admin-split' }, statusSection, dailySection), sellerSection, el('div', { class: 'admin-split' }, inventory, activity)];
+  return [heading, period, reportSummary(report.totals.orderCount), el('p', { class: 'admin-muted admin-period-help' }, 'Order values, fulfillment and seller figures follow these dates. Review queues and inventory show their current state.'), metricGrid, el('div', { class: 'admin-split admin-subsection' }, review, attention), el('div', { class: 'admin-split' }, statusSection, dailySection), sellerSection, el('div', { class: 'admin-split' }, inventory, activity)];
 }
 
 function applicantName(application) { return application.name || collection('users').find((user) => same(user.id, application.userId))?.name || (same(state.profile?.id, application.userId) ? state.profile?.name : '') || 'Applicant'; }
@@ -265,8 +315,14 @@ function orderStatusSummary(order) {
   return el('div', { class: 'admin-order-statuses' }, ...Array.from(counts, ([status, count]) => el('span', {}, statusPill(status), el('small', {}, ' × ' + count))));
 }
 function renderOrders() {
-  const rows = collection('orders').filter((order) => (!getFilter('status') || (order.items || []).some((item) => itemStatus(item) === getFilter('status'))) && (!getFilter('from') || localDate(order.date || order.createdAt) >= getFilter('from')) && (!getFilter('to') || localDate(order.date || order.createdAt) <= getFilter('to')) && matchesSearch([order.id, order.customer?.name || '', order.customer?.email || '']));
-  return [section('Order oversight', 'Review item statuses and delivery details. Each seller fulfills their own items.'), toolbar(filterField('Search order or customer', 'search'), filterField('Item status', 'status', [allOption('All statuses'), ...ITEM_STATUSES]), filterField('From date', 'from'), filterField('To date', 'to')), el('section', { class: 'ui-card' }, table(['Order', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' order lines'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), rowButton('View order', () => orderDialog(order.id))]), 'No orders match these filters.'))];
+  const heading = section('Order oversight', 'Review item statuses and delivery details. Each seller fulfills their own items.');
+  const controls = toolbar(filterField('Search order or customer', 'search'), filterField('Item status', 'status', [allOption('All statuses'), ...ITEM_STATUSES]), filterField('From date', 'from'), filterField('To date', 'to'));
+  if (rangeError()) return [heading, controls, dateErrorNote()];
+  const rows = collection('orders').filter((order) => {
+    const date = localDate(order.date || order.createdAt);
+    return (!getFilter('status') || (order.items || []).some((item) => itemStatus(item) === getFilter('status'))) && (!getFilter('from') || (date && date >= getFilter('from'))) && (!getFilter('to') || (date && date <= getFilter('to'))) && matchesSearch([order.id, order.customer?.name || '', order.customer?.email || '']);
+  });
+  return [heading, controls, reportSummary(rows.length, 'matching orders'), el('section', { class: 'ui-card' }, table(['Order', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' order lines'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), rowButton('View order', () => orderDialog(order.id))]), 'No orders match these filters.'))];
 }
 function orderDialog(id) {
   const order = collection('orders').find((item) => same(item.id, id)); if (!order) return;
@@ -459,6 +515,7 @@ function userForm(id) {
   const name = formField(form, 'Full name', 'name', user?.name || '', { required: true });
   const email = formField(form, 'Email address', 'email', user?.email || '', { type: 'email', required: true });
   const phone = formField(form, 'Philippine mobile number (optional)', 'phone', user?.phone || '', { type: 'tel' });
+  name.maxLength = 120; email.maxLength = 254; phone.maxLength = 30;
   const password = formField(form, user ? 'New password (optional)' : 'Password', 'password', '', { type: 'password', required: !user });
   password.autocomplete = 'new-password'; password.minLength = 8; password.maxLength = 72;
   password.parentElement.append(el('small', { class: 'admin-muted' }, user ? 'Leave blank to keep the existing password. Use at least 8 characters, a letter, and a number.' : 'Use at least 8 characters, a letter, and a number.'));
@@ -472,7 +529,8 @@ function userForm(id) {
     if (!validEmail(value(email))) setFieldError(email, 'Enter a valid email address.');
     else if (collection('users').some((item) => !same(item.id, id) && item.email.toLowerCase() === value(email).toLowerCase())) setFieldError(email, 'This email address is already in use.');
     if (value(phone) && !validPhone(value(phone))) setFieldError(phone, 'Enter 09XXXXXXXXX or +639XXXXXXXXX.');
-    if ((!user || password.value) && !/^(?=.*[A-Za-z])(?=.*\d).{8,72}$/.test(password.value)) setFieldError(password, 'Use 8–72 characters with at least one letter and one number.');
+    const passwordBytes = new TextEncoder().encode(password.value).length;
+    if ((!user || password.value) && (passwordBytes < 8 || passwordBytes > 72 || password.value.includes('\0') || !/[A-Za-z]/.test(password.value) || !/\d/.test(password.value))) setFieldError(password, 'Use 8–72 bytes with at least one letter and one number.');
     if (user?.role === 'Administrator' && user.status === 'Active' && (role.value !== 'Administrator' || status.value !== 'Active') && activeAdminCount() <= 1) setFieldError(role, 'Keep at least one active administrator.');
     if (user && same(user.id, CURRENT_ADMIN_ID) && (role.value !== 'Administrator' || status.value !== 'Active')) setFieldError(role, 'Keep the current administrator active.');
     if (invalid(form)) return;
@@ -492,19 +550,47 @@ function renderLogs() {
   return [section('A thoughtful record of every update.', 'Activity records are read-only in this workspace.'), toolbar(filterField('Search activity', 'search'), filterField('Person', 'user', [allOption('All people'), ...users]), filterField('Action', 'action', [allOption('All actions'), ...actions]), filterField('Date', 'date')), el('section', { class: 'ui-card' }, table(['When', 'Person', 'Action', 'Details'], rows.map((log) => [dateText(log.time), log.user || 'Account', titleCase(String(log.action || '').replaceAll('_', ' ').toLowerCase()), el('div', { class: 'admin-log-details' }, log.details || '—')]), 'No activity matches these filters.'))];
 }
 
-function renderContent() {
+function renderContent({ preserveToolbar = false, announce = false } = {}) {
   const target = document.getElementById('workspace-content'); if (!target) return;
   const active = document.activeElement;
   const focusedFilter = active?.dataset?.adminFilter;
   let selection = null; try { selection = active?.selectionStart; } catch { /* Select controls have no text cursor. */ }
-  const renderers = { dashboard: renderDashboard, sellers: renderSellers, orders: renderOrders, issues: renderIssues, products: renderProducts, categories: renderCategories, creators: renderCreators, users: renderUsers, logs: renderLogs };
-  target.replaceChildren(...renderers[view]());
-  if (focusedFilter) {
+  const openDisclosures = new Set([...target.querySelectorAll('[data-admin-disclosure][open]')].map((node) => node.dataset.adminDisclosure));
+  const renderers = { dashboard: renderDashboard, sellers: renderSellers, orders: renderOrders, issues: renderIssues, products: renderProducts, categories: renderCategories, creators: renderCreators, users: renderUsers, logs: renderLogs, recovery: () => [renderRecovery(state, next => { state = next; })], reviews: () => [renderReviewModeration(state, next => { state = next; })] };
+  const children = renderers[view]();
+  const previousToolbar = target.querySelector(':scope > .admin-toolbar');
+  const toolbarIndex = children.findIndex((node) => node.classList.contains('admin-toolbar'));
+  // The native date picker and search cursor must stay connected while results change.
+  if (preserveToolbar && previousToolbar && toolbarIndex >= 0) {
+    for (const child of [...target.childNodes]) if (child !== previousToolbar) child.remove();
+    previousToolbar.before(...children.slice(0, toolbarIndex));
+    previousToolbar.after(...children.slice(toolbarIndex + 1));
+    previousToolbar.querySelectorAll('[data-admin-filter]').forEach((control) => {
+      const value = getFilter(control.dataset.adminFilter);
+      if (control.value !== value) control.value = value;
+    });
+  } else target.replaceChildren(...children);
+  target.classList.toggle('admin-filter-refresh', preserveToolbar);
+  target.querySelectorAll('[data-admin-disclosure]').forEach((node) => { node.open = openDisclosures.has(node.dataset.adminDisclosure); });
+  const invalidRange = Boolean(rangeError());
+  target.querySelectorAll('[data-admin-filter="from"], [data-admin-filter="to"]').forEach((control) => {
+    if (invalidRange) { control.setAttribute('aria-invalid', 'true'); control.setAttribute('aria-describedby', 'admin-date-error'); }
+    else { control.removeAttribute('aria-invalid'); control.removeAttribute('aria-describedby'); }
+    const bound = control.dataset.adminFilter === 'from' ? 'max' : 'min';
+    const limit = getFilter(control.dataset.adminFilter === 'from' ? 'to' : 'from');
+    if (limit) control.setAttribute(bound, limit); else control.removeAttribute(bound);
+  });
+  if (announce) {
+    const announcement = document.getElementById('admin-filter-announcement');
+    const summary = target.querySelector('[data-admin-summary]');
+    if (announcement) announcement.textContent = rangeError() || (summary ? `${rangeLabel()}. ${summary.lastElementChild.textContent}` : 'Filters updated.');
+  }
+  if (focusedFilter && !active?.isConnected) {
     const replacement = target.querySelector(`[data-admin-filter="${focusedFilter}"]`); replacement?.focus({ preventScroll: true });
     if (selection != null && replacement?.setSelectionRange) { try { replacement.setSelectionRange(selection, selection); } catch { /* A date input has no selectable text range. */ } }
   }
 }
 
-window.addEventListener('popstate', () => { view = viewFromUrl(); state = getDemoState(); mount(); });
+window.addEventListener('popstate', () => { view = viewFromUrl(); restoreFilters(); state = getDemoState(); mount(); });
 window.addEventListener('storage', () => { state = getDemoState(); renderContent(); });
 mount();

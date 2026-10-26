@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/includes/pages.php';
+require_once __DIR__.'/includes/loading.php';
 app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
@@ -7,6 +8,13 @@ app_page_start(basename(__FILE__));
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4a2f23">
   <title>Wishlist — BAG’Oliya</title><script src="assets/js/theme.js"></script>
+  <link rel="modulepreload" href="assets/js/customer-ui.js">
+  <link rel="modulepreload" href="assets/js/uploads.js">
+  <link rel="modulepreload" href="assets/js/loading.js">
+  <link rel="modulepreload" href="assets/js/image-assets.js">
+  <link rel="modulepreload" href="assets/js/cart-intent.js">
+  <link rel="modulepreload" href="assets/js/motion.js">
+  <link rel="modulepreload" href="assets/js/connection.js">
   <link rel="modulepreload" href="assets/js/backend.js">
   <link rel="modulepreload" href="assets/js/demo-store.js">
   <link rel="modulepreload" href="assets/js/catalog-data.js">
@@ -27,11 +35,11 @@ app_page_start(basename(__FILE__));
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
 <body data-page="wishlist">
-  <div id="site-header"></div>
+  <div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?><noscript><a href="index.php">Home</a> · <a href="catalog.php">Shop all bags</a> · <a href="login.php">Sign in</a></noscript></div>
   <main id="main" class="container customer-page">
     <nav id="customer-nav" aria-label="Account"></nav>
     <div class="customer-heading"><div><p class="eyebrow">MY ACCOUNT</p><h1>Your wishlist.</h1><p>Pieces you’ve kept close for another day.</p></div><span id="wishlist-count" class="customer-list-count" aria-live="polite">0 saved bags</span></div>
-    <div id="wishlist-grid" class="customer-wishlist-grid"></div>
+    <div id="wishlist-grid" class="customer-wishlist-grid" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('cards', 'Loading your saved bags…'); ?></div>
     <section id="wishlist-empty" class="ui-card empty-state customer-wishlist-empty" hidden><h2 id="wishlist-empty-title" tabindex="-1">A little room for a favorite.</h2><p>Save a bag with the heart icon and find it here.</p><a href="catalog.php" class="button button-primary">Explore bags</a></section>
   </main>
   <div id="site-footer"></div><div id="site-dialogs"></div>

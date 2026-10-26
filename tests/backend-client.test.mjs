@@ -38,6 +38,7 @@ async function client(t) {
       body: options.body ? JSON.parse(options.body) : null,
       headers: { ...options.headers },
       respond(lists, state = {}, csrf = 'client-test-token') { resolve({ ok: true, status: 200, json: async () => ({ ...reply(lists), state: { ...reply(lists).state, ...state }, csrf }) }); },
+      httpError(status, error) { resolve({ ok: false, status, json: async () => ({ error }) }); },
       reject(message) { reject(new Error(message)); },
     });
     return promise;
@@ -80,6 +81,53 @@ test('overlapping refresh triggers share one server read', async (t) => {
   assert.equal(requests.length, 1);
   requests[0].respond(empty);
   await Promise.all([first, second]);
+});
+
+test('sign-in recovers an expired form session once using a fresh CSRF token', async (t) => {
+  const { adapter, requests } = await client(t);
+  const login = adapter.requestApi('login', { email: 'buyer@example.com', password: 'Fixture2026!' });
+  const outcome = login.then(result => ({ result }), error => ({ error }));
+  requests[0].httpError(403, 'Your session changed. Refresh the page and try again.');
+  await tick();
+  assert.equal(requests[1]?.action, 'state');
+  requests[1].respond(empty, { session: null }, 'fresh-form-token');
+  await tick();
+  assert.equal(requests[2].action, 'login');
+  assert.equal(requests[2].headers['X-CSRF-Token'], 'fresh-form-token');
+  assert.deepEqual(requests[2].body, { email: 'buyer@example.com', password: 'Fixture2026!' });
+  requests[2].respond(empty, { revision: 2, session: { role: 'Customer', userId: 7 } }, 'signed-in-token');
+  assert.equal((await outcome).error, undefined);
+  assert.deepEqual(adapter.backendState().session, { role: 'Customer', userId: 7 });
+  assert.equal(requests.length, 3);
+});
+
+test('sign-in does not retry incorrect credentials or a disabled account', async (t) => {
+  const { adapter, requests } = await client(t);
+  const wrongPassword = adapter.requestApi('login', { email: 'buyer@example.com', password: 'Wrong2026!' });
+  const wrongOutcome = assert.rejects(wrongPassword, /Email or password is incorrect/);
+  requests[0].httpError(401, 'Email or password is incorrect.');
+  await wrongOutcome;
+  const disabled = adapter.requestApi('login', { email: 'buyer@example.com', password: 'Fixture2026!' });
+  const disabledOutcome = assert.rejects(disabled, /account is disabled/);
+  await tick();
+  requests[1].httpError(403, 'This account is disabled. Please contact the administrator.');
+  await disabledOutcome;
+  assert.equal(requests.length, 2);
+});
+
+test('sign-in stops if session recovery is rejected a second time', async (t) => {
+  const { adapter, requests } = await client(t);
+  const login = adapter.requestApi('login', { email: 'buyer@example.com', password: 'Fixture2026!' });
+  const outcome = login.then(result => ({ result }), error => ({ error }));
+  requests[0].httpError(403, 'Your session changed. Refresh the page and try again.');
+  await tick();
+  assert.equal(requests[1]?.action, 'state');
+  requests[1].respond(empty, { session: null }, 'fresh-form-token');
+  await tick();
+  requests[2].httpError(403, 'Your session changed. Refresh the page and try again.');
+  assert.equal((await outcome).error.status, 403);
+  await tick();
+  assert.equal(requests.length, 3);
 });
 
 test('a delayed older state cannot replace a confirmed newer revision', async (t) => {

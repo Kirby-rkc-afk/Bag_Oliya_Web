@@ -1,3 +1,4 @@
+import { finishLoading } from './loading.js';
 import './app.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { getDemoState, isProductVisible } from './demo-store.js';
@@ -58,6 +59,7 @@ function renderDirectory() {
   else if (filters.sort === 'newest') results.sort((a, b) => String(b.memberSince || '').localeCompare(String(a.memberSince || '')) || b.id - a.id);
   else results.sort((a, b) => (a.shopName || a.name).localeCompare(b.shopName || b.name));
   $('#maker-directory-grid')?.replaceChildren(...results.map((creator) => makerCard(creator, state)));
+  finishLoading($('#maker-directory-grid'));
   const count = $('#maker-result-count');
   if (count) count.textContent = `${results.length} ${results.length === 1 ? 'maker' : 'makers'}${filters.search.trim() ? ` matching “${filters.search.trim()}”` : ' to discover'}`;
   if ($('#makers-clear-search')) $('#makers-clear-search').hidden = !filters.search.trim();
@@ -98,7 +100,7 @@ function renderMakerProfile() {
   const missing = $('#maker-not-found'); const target = $('#maker-profile-content');
   if (missing) missing.hidden = Boolean(creator);
   if (!target) return;
-  if (!creator) { target.replaceChildren(); document.title = 'Maker not found | BAG’Oliya'; return; }
+  if (!creator) { target.replaceChildren(); finishLoading(target); document.title = 'Maker not found | BAG’Oliya'; return; }
   currentCreator = creator;
   document.title = `${creator.shopName || creator.name} | BAG’Oliya`;
   $('#maker-breadcrumb-name').textContent = creator.shopName || creator.name;
@@ -118,23 +120,52 @@ function renderMakerProfile() {
     el('div', { class: 'maker-story-layout' }, el('section', { class: 'maker-story-copy' }, el('p', { class: 'eyebrow', text: 'GET TO KNOW THE MAKER' }), el('h2', { text: 'A story in every stitch.' }), ...textParagraphs(creator.story || 'Every piece in this studio begins with a love for local craft and the everyday things we carry.')), el('aside', { class: 'maker-process-card' }, el('p', { class: 'eyebrow', text: 'FROM MATERIAL TO MEANING' }), el('h2', { text: 'Made with intention.' }), ...textParagraphs(creator.process || 'Prepared with care, brought together by hand, and finished one piece at a time.'), el('div', { class: 'maker-materials' }, ...materials.map((value) => el('span', { text: value }))))),
     el('section', { class: 'maker-collection', 'aria-labelledby': 'maker-collection-title' }, el('div', { class: 'section-heading' }, el('div', {}, el('p', { class: 'eyebrow', text: 'FROM THIS MAKER’S HANDS' }), el('h2', { id: 'maker-collection-title', text: 'Find your next companion.' })), el('a', { href: 'catalog.php', class: 'text-button', text: 'Explore all bags ↗' })), el('div', { class: 'maker-shop-filters' }, material, category, sort), el('p', { id: 'maker-product-count', class: 'maker-product-count', role: 'status', 'aria-live': 'polite' }), el('div', { id: 'maker-product-grid', class: 'maker-product-grid' }), el('div', { id: 'maker-products-empty', class: 'empty-state', hidden: true }, el('h3', { text: 'More good things are on their way.' }), el('p', { text: 'Try another filter, or explore the other makers in our community.' }), el('a', { href: 'makers.php', class: 'button button-outline', text: 'Meet another maker' }))),
     el('p', { class: 'maker-illustrative-note', text: 'Initial maker profiles and catalog images are illustrative. Checkout uses cash on delivery or simulated payment.' }));
+  finishLoading(target);
   material.addEventListener('change', () => { filters.material = material.value; renderMakerCollection(); });
   category.addEventListener('change', () => { filters.category = category.value; renderMakerCollection(); });
   sort.addEventListener('change', () => { filters.sort = sort.value; renderMakerCollection(); });
   renderMakerCollection();
 }
 
+function bindControls() {
+  const search = $('#catalog-search');
+  const location = $('#maker-location');
+  const sort = $('#maker-sort');
+  if (search) {
+    search.value = filters.search;
+    search.oninput = () => { filters.search = search.value; renderDirectory(); };
+  }
+  if (location) {
+    location.onchange = () => { filters.location = location.value; renderDirectory(); };
+  }
+  if (sort) {
+    if (['name', 'products', 'newest'].includes(filters.sort)) sort.value = filters.sort; else filters.sort = 'name';
+    sort.onchange = () => { filters.sort = sort.value; renderDirectory(); };
+  }
+  const form = $('#maker-directory-filters');
+  if (form) form.onsubmit = (event) => { event.preventDefault(); renderDirectory(); };
+  const resetBtn = $('#makers-reset');
+  if (resetBtn) resetBtn.onclick = () => {
+    Object.assign(filters, { search: '', location: 'All', sort: 'name' });
+    const s = $('#catalog-search'); if (s) s.value = '';
+    const l = $('#maker-location'); if (l) l.value = 'All';
+    const so = $('#maker-sort'); if (so) so.value = 'name';
+    renderDirectory();
+    s?.focus();
+  };
+  const clearBtn = $('#makers-clear-search');
+  if (clearBtn) clearBtn.onclick = () => {
+    filters.search = '';
+    const s = $('#catalog-search'); if (s) s.value = '';
+    renderDirectory();
+    s?.focus();
+  };
+}
+
 if (page === 'makers') {
-  const search = $('#catalog-search'); const location = $('#maker-location'); const sort = $('#maker-sort');
-  search.value = filters.search;
-  if (['name', 'products', 'newest'].includes(filters.sort)) sort.value = filters.sort; else filters.sort = 'name';
-  search.addEventListener('input', () => { filters.search = search.value; renderDirectory(); });
-  location.addEventListener('change', () => { filters.location = location.value; renderDirectory(); });
-  sort.addEventListener('change', () => { filters.sort = sort.value; renderDirectory(); });
-  $('#maker-directory-filters').addEventListener('submit', (event) => { event.preventDefault(); renderDirectory(); });
-  $('#makers-reset').addEventListener('click', () => { Object.assign(filters, { search: '', location: 'All', sort: 'name' }); search.value = ''; location.value = 'All'; sort.value = 'name'; renderDirectory(); search.focus(); });
-  $('#makers-clear-search').addEventListener('click', () => { filters.search = ''; search.value = ''; renderDirectory(); search.focus(); });
+  bindControls();
   renderDirectory();
+  window.addEventListener('bagoliya:shell-mounted', bindControls);
 } else if (page === 'maker') renderMakerProfile();
 
 window.addEventListener('storage', (event) => {

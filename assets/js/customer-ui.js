@@ -1,3 +1,4 @@
+import { finishPageLoading } from './loading.js';
 import './app.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { requestApi, readLists, getSaveError } from './backend.js';
@@ -5,15 +6,20 @@ import { getDemoState, saveDemoState, logActivity, isProductVisible } from './de
 import { allItemsPending, canCancelOrder, cancelCustomerOrder, createOrderIssue, canEditCustomerIssue, updateCustomerIssue, ISSUE_TYPES } from './order-model.js';
 import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy } from './ui-utils.js';
 import { readCartIntent } from './cart-intent.js';
+import { initPasswordVisibility } from './password-visibility.js';
+import { authReturnPath } from './auth-return.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const page = document.body.dataset.page;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
-const emailValid = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const phoneValid = (value) => /^(?:0|\+?63)9\d{9}$/.test(value.replace(/[\s()-]/g, ''));
-const passwordValid = (value) => /^(?=.*[A-Za-z])(?=.*\d).{8,72}$/.test(value);
+const emailValid = (value) => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const phoneValid = (value) => value.length <= 30 && /^(?:0|\+?63)9\d{9}$/.test(value.replace(/[\s()-]/g, ''));
+const passwordValid = (value) => {
+  const bytes = new TextEncoder().encode(value).length;
+  return bytes >= 8 && bytes <= 72 && !value.includes('\0') && /[A-Za-z]/.test(value) && /\d/.test(value);
+};
 let draftPhotos = [];
 let draftProof = null;
 let preparingPhotos = false;
@@ -81,7 +87,7 @@ function customerNav() {
   const nav = $('#customer-nav');
   if (!nav) return;
   const state = getDemoState();
-  const links = [['account.php', 'Profile', 'account'], ['delivery.php', 'Delivery details', 'delivery'], ['orders.php', 'My orders', 'orders'], ['wishlist.php', 'Wishlist', 'wishlist'], ['seller-application.php', 'Seller application', 'seller-application'], ['settings.php', 'Settings', 'settings']];
+  const links = [['account.php', 'Profile', 'account'], ['delivery.php', 'Delivery details', 'delivery'], ['orders.php', 'My orders', 'orders'], ['wishlist.php', 'Wishlist', 'wishlist'], ['seller-application.php', 'Seller application', 'seller-application'], ['notifications.php', 'Notifications', 'notifications'], ['settings.php', 'Settings', 'settings']];
   if (state.session?.role === 'Seller') links[4] = ['seller.php', 'Seller studio', 'seller'];
   else if (state.session?.role === 'Administrator') links[4] = ['admin.php', 'Administration', 'admin'];
   nav.className = 'customer-sidebar';
@@ -117,13 +123,14 @@ function customerNav() {
 
 function initProfile() {
   const form = $('#profile-form');
+  for (const [key, maximum] of Object.entries({name:100,email:254,phone:30})) field(form, key).maxLength = maximum;
   const state = getDemoState();
   const profile = state.profile || {};
   for (const key of ['name', 'email', 'phone']) field(form, key).value = profile[key] || '';
   $('#profile-initials').textContent = String(profile.name || 'You').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('profile-feedback', '');
-    if (value(form, 'name').length < 2) setFieldError(field(form, 'name'), 'Enter your full name.');
+    if (value(form, 'name').length < 2 || value(form, 'name').length > 100) setFieldError(field(form, 'name'), 'Enter your full name in 2–100 characters.');
     if (!emailValid(value(form, 'email'))) setFieldError(field(form, 'email'), 'Enter a valid email address.');
     if (!phoneValid(value(form, 'phone'))) setFieldError(field(form, 'phone'), 'Use 09XXXXXXXXX or +639XXXXXXXXX.');
     const next = getDemoState();
@@ -634,6 +641,8 @@ function initApplication() {
 
 function initLogin() {
   const form = $('#customer-login-form');
+  field(form, 'email').maxLength = 254;
+  field(form, 'password').maxLength = 72;
   if (readCartIntent()) setFeedback('login-feedback', 'Sign in to keep your selected bag and quantity. You can also create an account below.');
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('login-feedback', '');
@@ -645,40 +654,38 @@ function initLogin() {
       const result = await withButtonBusy(submit, () => requestApi('login', { email: value(form, 'email'), password: field(form, 'password').value }), 'Signing in');
       field(form, 'password').value = '';
       const role = result.state.session.role;
-      let next = new URLSearchParams(location.search).get('next');
-      // Older login bookmarks may still name an HTML entry. The allowlist below
-      // limits the migrated destination to a known account or shopping page.
-      if (next?.endsWith('.html')) next = `${next.slice(0, -5)}.php`;
-      const allowed = ['account.php','delivery.php','orders.php','wishlist.php','settings.php','seller-application.php','cart.php','checkout.php'];
-      window.location.assign(readCartIntent() ? 'cart.php' : allowed.includes(next) ? next : role === 'Administrator' ? 'admin.php' : role === 'Seller' ? 'seller.php' : 'account.php');
+      const next = authReturnPath(new URLSearchParams(location.search).get('next'));
+      window.location.assign(readCartIntent() ? 'cart.php' : next || (role === 'Administrator' ? 'admin.php' : role === 'Seller' ? 'seller.php' : 'account.php'));
     } catch (error) { setFeedback('login-feedback', error.message, true); }
   });
 }
 function initRegistration() {
   const form = $('#customer-register-form');
+  for (const [key, maximum] of Object.entries({name:100,email:254,password:72,confirmPassword:72})) field(form, key).maxLength = maximum;
   if (readCartIntent()) setFeedback('register-feedback', 'Create your account to keep your selected bag and quantity.');
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('register-feedback', '');
-    if (value(form, 'name').length < 2) setFieldError(field(form, 'name'), 'Enter your full name.');
+    if (value(form, 'name').length < 2 || value(form, 'name').length > 100) setFieldError(field(form, 'name'), 'Enter your full name in 2–100 characters.');
     if (!emailValid(value(form, 'email'))) setFieldError(field(form, 'email'), 'Enter a valid email address.');
-    if (!passwordValid(field(form, 'password').value)) setFieldError(field(form, 'password'), 'Use at least 8 characters with a letter and a number.');
+    if (!passwordValid(field(form, 'password').value)) setFieldError(field(form, 'password'), 'Use 8–72 bytes with a letter and a number.');
     if (field(form, 'confirmPassword').value !== field(form, 'password').value) setFieldError(field(form, 'confirmPassword'), 'Enter the same password in both fields.');
     if (firstError(form)) return;
     const submit = form.querySelector('[type="submit"]');
     try {
       await withButtonBusy(submit, () => requestApi('register', { name: value(form, 'name'), email: value(form, 'email'), password: field(form, 'password').value }), 'Creating your account');
       field(form, 'password').value = ''; field(form, 'confirmPassword').value = '';
-      window.location.assign(readCartIntent() ? 'cart.php' : 'account.php');
+      window.location.assign(readCartIntent() ? 'cart.php' : authReturnPath(new URLSearchParams(location.search).get('next')) || 'account.php');
     } catch (error) { setFeedback('register-feedback', error.message, true); }
   });
 }
 
 function initPassword() {
   const form = $('#password-form'); if (!form) return;
+  for (const key of ['currentPassword','password','confirmPassword']) field(form, key).maxLength = 72;
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('password-feedback', '');
     if (!value(form, 'currentPassword')) setFieldError(field(form, 'currentPassword'), 'Enter your current password.');
-    if (!passwordValid(field(form, 'password').value)) setFieldError(field(form, 'password'), 'Use at least 8 characters with a letter and a number.');
+    if (!passwordValid(field(form, 'password').value)) setFieldError(field(form, 'password'), 'Use 8–72 bytes with a letter and a number.');
     if (field(form, 'password').value !== field(form, 'confirmPassword').value) setFieldError(field(form, 'confirmPassword'), 'Enter the same new password in both fields.');
     if (firstError(form)) return;
     const submit = form.querySelector('[type="submit"]');
@@ -687,6 +694,12 @@ function initPassword() {
   });
 }
 
+initPasswordVisibility();
+const authNext = authReturnPath(new URLSearchParams(location.search).get('next'));
+if (authNext && ['login', 'register'].includes(page)) {
+  const switchLink = $('.customer-auth-switch a');
+  if (switchLink) switchLink.href = `${page === 'login' ? 'register.php' : 'login.php'}?next=${encodeURIComponent(authNext)}`;
+}
 customerNav();
 if (page === 'account') initProfile();
 else if (page === 'delivery') initDelivery();
@@ -696,6 +709,8 @@ else if (page === 'orders') initOrders();
 else if (page === 'seller-application') initApplication();
 else if (page === 'login') initLogin();
 else if (page === 'register') initRegistration();
+
+finishPageLoading();
 
 // Static account forms can appear before the API-backed module finishes loading.
 // Enable submission only after the page's handlers have been attached.
