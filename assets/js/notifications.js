@@ -1,11 +1,49 @@
 import './app.js';
 import { backendState, requestApi } from './backend.js';
-import { el, withButtonBusy } from './ui-utils.js';
+import { el, showToast, withButtonBusy } from './ui-utils.js';
 import { finishLoading } from './loading.js';
 
 const region = document.getElementById('notifications-content');
 const feedback = document.getElementById('notifications-feedback');
 let saving = false;
+
+function mountNotificationsNav() {
+  const nav = document.getElementById('customer-nav');
+  if (!nav || nav.classList.contains('customer-sidebar')) return;
+  const state = backendState() || {};
+  const links = [['account.php', 'Profile', 'account'], ['delivery.php', 'Delivery details', 'delivery'], ['orders.php', 'My orders', 'orders'], ['wishlist.php', 'Wishlist', 'wishlist'], ['seller-application.php', 'Seller application', 'seller-application'], ['notifications.php', 'Notifications', 'notifications'], ['settings.php', 'Settings', 'settings']];
+  if (state.session?.role === 'Seller') links[4] = ['seller.php', 'Seller studio', 'seller'];
+  else if (state.session?.role === 'Administrator') links[4] = ['admin.php', 'Administration', 'admin'];
+  nav.className = 'customer-sidebar';
+  nav.setAttribute('aria-label', 'Account');
+  nav.replaceChildren(el('div', { class: 'customer-sidebar-heading' }, el('p', { class: 'eyebrow' }, 'MY ACCOUNT'), el('p', { id: 'account-nav-name', class: 'customer-sidebar-name' }, state.profile?.name || 'Your account')), el('div', { class: 'customer-sidebar-links' }, ...links.map(([href, label, key]) => el('a', { href, ...(key === 'notifications' ? { 'aria-current': 'page' } : {}) }, label))));
+  const signout = el('button', { type: 'button', class: 'customer-signout' }, 'Log out');
+  signout.addEventListener('click', async () => {
+    signout.disabled = true;
+    try { await requestApi('logout', {}); window.location.assign('login.php'); }
+    catch (error) { showToast(error.message, 'error'); signout.disabled = false; }
+  });
+  nav.append(signout);
+  const main = nav.closest('main');
+  const content = el('div', { class: 'customer-account-content' }, ...[...main.children].filter((child) => child !== nav));
+  const toggle = el('button', { type: 'button', class: 'customer-menu-toggle', 'aria-controls': 'customer-nav', 'aria-expanded': 'false' }, el('span', {}, 'Account menu'), el('span', { class: 'customer-menu-indicator', 'aria-hidden': 'true' }, '+'));
+  const mobile = window.matchMedia('(max-width: 800px)');
+  let expanded = false;
+  const syncMenu = () => {
+    toggle.hidden = !mobile.matches;
+    nav.hidden = mobile.matches && !expanded;
+    toggle.setAttribute('aria-expanded', String(mobile.matches && expanded));
+    toggle.querySelector('.customer-menu-indicator').textContent = expanded ? '−' : '+';
+  };
+  toggle.addEventListener('click', () => { expanded = !expanded; syncMenu(); });
+  nav.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobile.matches && expanded) { expanded = false; syncMenu(); toggle.focus(); }
+  });
+  mobile.addEventListener('change', syncMenu);
+  main.classList.add('customer-account-page');
+  main.replaceChildren(toggle, el('div', { class: 'customer-account-layout' }, nav, content));
+  syncMenu();
+}
 
 function dateLabel(value) {
   const date = new Date(value);
@@ -18,7 +56,8 @@ async function markRead(button, body) {
   feedback.hidden = true;
   try {
     await withButtonBusy(button, () => requestApi('notifications-read', body), 'Marking updates as read');
-    renderNotifications();
+    mountNotificationsNav();
+renderNotifications();
     feedback.textContent = body.all ? 'All your delivery updates are marked as read.' : 'Delivery update marked as read.';
     feedback.classList.remove('is-error');
     feedback.hidden = false;
@@ -66,5 +105,7 @@ export function renderNotifications() {
   finishLoading(region);
 }
 
+mountNotificationsNav();
 renderNotifications();
-window.addEventListener('storage', event => { if (event.key === 'bagoliya:workspace:v1') renderNotifications(); });
+window.addEventListener('storage', event => { if (event.key === 'bagoliya:workspace:v1') mountNotificationsNav();
+renderNotifications(); });

@@ -26,8 +26,9 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
       <a href="our-story.php" data-nav-page="story">Our Story</a>
     </nav>
     <div class="header-actions">
-      <a class="icon-button" id="account-open" href="account.php" aria-label="My account"><svg class="icon"><use href="#i-user"/></svg></a>
+      <a class="icon-button header-account" id="account-open" href="account.php" aria-label="My account"><svg class="icon"><use href="#i-user"/></svg></a>
       <a class="icon-button" id="saved-toggle" href="wishlist.php" aria-label="My wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="count-badge saved-count" data-saved-count>0</span></a>
+      <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
       <button class="icon-button cart-trigger" id="cart-open" aria-label="Open shopping bag"><svg class="icon"><use href="#i-bag"/></svg><span class="count-badge" data-cart-count>0</span></button>
       <button class="icon-button menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
@@ -39,7 +40,6 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
       <input id="catalog-search" name="q" type="search" placeholder="Search bags, materials, or makers…" autocomplete="off">
       <button class="search-submit" type="submit" aria-label="Search catalog"><svg class="icon"><use href="#i-arrow"/></svg></button>
     </form>
-    <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
     <span class="header-search-note"><svg class="icon"><use href="#i-leaf"/></svg> Thoughtfully chosen. Locally inspired.</span>
   </div>
 </header>`;
@@ -53,11 +53,22 @@ const dialogsMarkup = `<dialog id="cart-dialog" class="drawer" aria-labelledby="
 
 function finishShellHydration(page) {
   const account = document.getElementById('account-open');
-  const session = getDemoState().session;
+  const state = getDemoState();
+  const session = state.session;
   syncNotificationBadge();
   if (account) {
     account.href = session ? 'account.php' : 'login.php';
-    account.setAttribute('aria-label', session ? 'My account' : 'Sign in');
+    const profileName = state.profile?.name || session?.name;
+    if (session && profileName) {
+      const initials = profileName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'U';
+      account.innerHTML = `<span class="header-avatar" aria-hidden="true">${initials}</span>`;
+      account.setAttribute('aria-label', `${profileName} — My account`);
+      account.classList.add('has-avatar');
+    } else {
+      account.innerHTML = '<svg class="icon"><use href="#i-user"/></svg>';
+      account.setAttribute('aria-label', session ? 'My account' : 'Sign in');
+      account.classList.remove('has-avatar');
+    }
   }
   const navPage = page === 'product' ? 'catalog' : (page === 'maker' ? 'makers' : page);
   const active = document.querySelector('[data-nav-page="' + navPage + '"]');

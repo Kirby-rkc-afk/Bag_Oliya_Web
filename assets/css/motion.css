@@ -32,7 +32,7 @@
 @keyframes bo-fade-in-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: none;
   }
   to {
     opacity: 1;
@@ -156,7 +156,7 @@
 .skeleton-metrics > span { height: 115px; }
 .skeleton-row td { padding: 18px 13px; }
 .skeleton-row .skeleton-line { min-width: 50px; height: 15px; }
-.skeleton-announcement > span { display: block; width: 250px; max-width: 90%; height: 16px; opacity: .3; }
+.skeleton-announcement > span { display: block; width: 250px; max-width: 90%; height: 15px; opacity: .3; }
 .skeleton-brand { width: 175px; height: 44px; flex-shrink: 0; }
 .skeleton-nav { width: 260px; height: 15px; }
 .skeleton-header-actions { width: 130px; height: 26px; flex-shrink: 0; }
@@ -166,6 +166,103 @@
 [data-loading-region][aria-busy="true"] > [data-loading-content] { visibility: hidden; }
 [data-loading-placeholder] { position: absolute; inset: 24px; }
 .loading-form-region > [data-loading-placeholder] { inset: 0; overflow: hidden; }
+.loading-form-region .skeleton-form > .skeleton-line { display: none; }
+.loading-form-region .skeleton-fields { margin: 0 0 24px; gap: 19px; }
+.loading-form-region .skeleton-field { height: 68px; border-radius: 5px; }
+.customer-auth-card .skeleton-fields,
+[aria-labelledby="password-title"] .skeleton-fields { grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; }
+.customer-auth-card .skeleton-action { width: 100%; max-width: none; height: 43px; }
+[data-page="login"] .loading-form-region .skeleton-field:nth-child(n + 3),
+[data-page="recovery-reset"] .loading-form-region .skeleton-field:nth-child(n + 3) { display: none; }
+[data-page="recovery-request"] .loading-form-region .skeleton-field:nth-child(n + 2) { display: none; }
+[data-page="account"] .loading-form-region .skeleton-field:nth-child(n + 4),
+[data-page="settings"] .loading-form-region .skeleton-field:nth-child(n + 4) { display: none; }
+[data-page="delivery"] .loading-form-region .skeleton-field:first-child { grid-column: 1 / -1; height: 96px; }
+#maker-directory-grid .skeleton-card { border: 1px solid var(--line, #e2d8cb); border-radius: 8px; background: var(--surface, #fffcf8); overflow: hidden; padding: 0; }
+#maker-directory-grid .skeleton-card .product-image { aspect-ratio: auto; height: 145px; margin-bottom: 0; border-radius: 0; }
+#maker-directory-grid .skeleton-card .product-info { padding: 24px 24px 22px; position: relative; }
+#maker-directory-grid .skeleton-card .product-info::before { content: ''; display: block; width: 65px; height: 65px; border-radius: 50%; border: 4px solid var(--surface, #fffcf8); background: var(--surface-alt, #eee5d8); margin-top: -57px; margin-bottom: 14px; }
+
+/* In-place section wireframe masking during initial page hydration (zero layout shift). */
+body:has(#site-header[aria-busy="true"]) main :is(
+  h1, h2, h3, .eyebrow, .hero-description, .hero-footnote, .hero-badge, .demo-tag,
+  .section-link, .back-link, .breadcrumbs, .maker-breadcrumb, .shopping-breadcrumb,
+  .shopping-steps li, .category-tabs button, .catalog-toolbar > *, .catalog-sidebar summary,
+  .catalog-sidebar .filter-field, .maker-directory-filters .maker-filter-field,
+  .maker-results-heading > *, .values-strip article > *, .home-category,
+  .story-section p, .story-quote, .story-visual, .hero-card-visual, .maker-card,
+  .story-page-heading > p, .story-principle-grid article > *,
+  .customer-heading p, .customer-demo-label, .customer-list-count,
+  .customer-card-heading > *, .customer-muted, .customer-help,
+  .customer-auth-switch, .customer-demo-note, .customer-back-home,
+  .appearance-setting-row, .application-steps li, .customer-denied-card > *,
+  .preview-role-card > *, #customer-nav
+) {
+  color: transparent !important;
+  background-color: var(--surface-alt, #eee5d8) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none !important;
+  user-select: none;
+  animation: bo-skeleton-pulse 2s ease-in-out infinite;
+}
+body:has(#site-header[aria-busy="true"]) main :is(
+  h1, h2, h3, .eyebrow, .hero-description, .hero-footnote, .hero-badge, .demo-tag,
+  .section-link, .back-link, .breadcrumbs, .maker-breadcrumb, .shopping-breadcrumb,
+  .shopping-steps li, .category-tabs button, .catalog-toolbar > *, .catalog-sidebar summary,
+  .catalog-sidebar .filter-field, .maker-directory-filters .maker-filter-field,
+  .maker-results-heading > *, .values-strip article > *, .home-category,
+  .story-section p, .story-quote, .story-visual, .hero-card-visual, .maker-card,
+  .story-page-heading > p, .story-principle-grid article > *,
+  .customer-heading p, .customer-demo-label, .customer-list-count,
+  .customer-card-heading > *, .customer-muted, .customer-help,
+  .customer-auth-switch, .customer-demo-note, .customer-back-home,
+  .appearance-setting-row, .application-steps li, .customer-denied-card > *,
+  .preview-role-card > *, #customer-nav
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: bo-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+[data-theme="dark"] body:has(#site-header[aria-busy="true"]) main :is(
+  h1, h2, h3, .eyebrow, .hero-description, .hero-footnote, .hero-badge, .demo-tag,
+  .section-link, .back-link, .breadcrumbs, .maker-breadcrumb, .shopping-breadcrumb,
+  .shopping-steps li, .category-tabs button, .catalog-toolbar > *, .catalog-sidebar summary,
+  .catalog-sidebar .filter-field, .maker-directory-filters .maker-filter-field,
+  .maker-results-heading > *, .values-strip article > *, .home-category,
+  .story-section p, .story-quote, .story-visual, .hero-card-visual, .maker-card,
+  .story-page-heading > p, .story-principle-grid article > *,
+  .customer-heading p, .customer-demo-label, .customer-list-count,
+  .customer-card-heading > *, .customer-muted, .customer-help,
+  .customer-auth-switch, .customer-demo-note, .customer-back-home,
+  .appearance-setting-row, .application-steps li, .customer-denied-card > *,
+  .preview-role-card > *, #customer-nav
+)::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
+}
+body:has(#site-header[aria-busy="true"]) main :is(
+  h1, h2, h3, .eyebrow, .hero-description, .hero-footnote, .hero-badge,
+  .section-link, .back-link, .breadcrumbs, .maker-breadcrumb, .shopping-breadcrumb,
+  .shopping-steps li, .category-tabs button, .catalog-sidebar .filter-field,
+  .maker-directory-filters .maker-filter-field, .values-strip article > *,
+  .home-category, .story-visual, .hero-card-visual, .maker-card,
+  .customer-card-heading > *, .customer-muted, .customer-auth-switch,
+  .customer-demo-note, .appearance-setting-row, .application-steps li,
+  .customer-denied-card > *, .preview-role-card > *, #customer-nav
+) * {
+  color: transparent !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
 @media (max-width: 760px) {
   .skeleton-nav, .skeleton-header-note { display: none; }
   .skeleton-brand { width: 160px; height: 40px; }
@@ -538,8 +635,8 @@ body .workspace-sidebar {
 
 /* Keep controls usable without entrance, bounce, or looping motion. */
 @media (prefers-reduced-motion: reduce) {
-  .bo-skeleton, [data-page-content]:not([hidden]) { animation: none !important; }
-  .bo-skeleton::after { display: none !important; animation: none !important; }
+  .bo-skeleton, [data-page-content]:not([hidden]), body:has(#site-header[aria-busy="true"]) main * { animation: none !important; }
+  .bo-skeleton::after, body:has(#site-header[aria-busy="true"]) main *::after { display: none !important; animation: none !important; }
   .site-header, .hero-copy .eyebrow, .hero-copy h1, .hero-description,
   .hero-copy .button-primary, .hero-footnote, .hero-visual, .values-strip,
   .category-section, .featured-section, .catalog-page .breadcrumbs,

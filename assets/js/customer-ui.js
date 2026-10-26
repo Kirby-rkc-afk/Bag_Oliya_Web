@@ -697,7 +697,7 @@ function initPassword() {
 initPasswordVisibility();
 const authNext = authReturnPath(new URLSearchParams(location.search).get('next'));
 if (authNext && ['login', 'register'].includes(page)) {
-  const switchLink = $('.customer-auth-switch a');
+  const switchLink = $(page === 'login' ? '.customer-auth-switch a[href="register.php"]' : '.customer-auth-switch a[href="login.php"]');
   if (switchLink) switchLink.href = `${page === 'login' ? 'register.php' : 'login.php'}?next=${encodeURIComponent(authNext)}`;
 }
 customerNav();

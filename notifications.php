@@ -18,7 +18,7 @@ app_page_start(basename(__FILE__));
     <nav id="customer-nav" class="customer-nav" aria-label="Account navigation"></nav>
     <div class="customer-heading"><div><p class="eyebrow">FOLLOW YOUR BAG’S JOURNEY</p><h1>Delivery updates.</h1><p>New milestones, saved in one place.</p></div><span id="notifications-unread" class="customer-list-count" aria-live="polite">Loading updates…</span></div>
     <p id="notifications-feedback" class="notifications-feedback" role="status" aria-live="polite" hidden></p>
-    <section id="notifications-content" class="ui-card notifications-card" data-loading-region aria-busy="true" aria-label="Your delivery updates"><?php echo app_loading_skeleton('rows', 'Loading your delivery updates…'); ?></section>
+    <section id="notifications-content" class="ui-card notifications-card" data-loading-region aria-busy="true" aria-label="Your delivery updates"><?php echo app_loading_skeleton('form', 'Loading your delivery updates…'); ?></section>
     <noscript><p>Enable JavaScript to view your account’s delivery updates.</p></noscript>
   </main>
   <div id="site-footer"></div><div id="site-dialogs"></div>
