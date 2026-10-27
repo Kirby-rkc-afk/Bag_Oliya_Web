@@ -699,144 +699,701 @@ export function getLiveNotifications(state, { roleOverride = '', sellerIdOverrid
 }
 
 const PH_LOCATIONS = [
-  ['Metro Manila', 'Quezon City', '1100', '123 Mabini Street, Barangay Uno'],
-  ['Metro Manila', 'Caloocan City', '1403', '88 Rizal Avenue Ext., Grace Park East'],
-  ['Metro Manila', 'Manila', '1000', '45 Taft Avenue, Barangay Ermita'],
-  ['Metro Manila', 'Makati City', '1200', '102 Ayala Avenue, Barangay Bel-Air'],
-  ['Metro Manila', 'Taguig City', '1630', '5th Avenue, Bonifacio Global City, Brgy. Fort Bonifacio'],
-  ['Metro Manila', 'Pasig City', '1600', '24 Shaw Boulevard, Barangay Kapitolyo'],
-  ['Metro Manila', 'Mandaluyong City', '1550', '18 EDSA Greenfield District, Brgy. Highway Hills'],
-  ['Metro Manila', 'Marikina City', '1800', '32 Shoe Avenue, Barangay San Roque'],
-  ['Metro Manila', 'Pasay City', '1300', 'Seaside Boulevard, Barangay 76'],
-  ['Metro Manila', 'Parañaque City', '1700', '40 Aguirre Avenue, Barangay BF Homes'],
-  ['Metro Manila', 'Las Piñas City', '1740', 'Alabang-Zapote Road, Barangay Almanza Uno'],
-  ['Metro Manila', 'Muntinlupa City', '1770', 'Commerce Avenue, Barangay Ayala Alabang'],
-  ['Metro Manila', 'Valenzuela City', '1440', 'McArthur Highway, Barangay Karuhatan'],
-  ['Metro Manila', 'San Juan City', '1500', 'Ortigas Avenue, Barangay Greenhills'],
-  ['Albay', 'Legazpi City', '4500', '18 Rizal Street, Barangay Cabangan'],
-  ['Albay', 'Daraga', '4501', '21 National Road, Barangay Sagpon'],
-  ['Cebu', 'Cebu City', '6000', '56 Osmeña Boulevard, Barangay Capitol Site'],
-  ['Cebu', 'Mandaue City', '6014', 'A.S. Fortuna Street, Barangay Bakilid'],
-  ['Cebu', 'Lapu-Lapu City', '6015', 'M.L. Quezon National Highway, Barangay Pusok'],
-  ['Laguna', 'Calamba City', '4027', 'National Highway, Barangay Real'],
-  ['Laguna', 'Santa Rosa City', '4026', ' Paseo de Santa Rosa, Barangay Don Jose'],
-  ['Laguna', 'San Pablo City', '4000', 'Rizal Avenue, Barangay Poblacion'],
-  ['Cavite', 'Bacoor City', '4102', 'Aguinaldo Highway, Barangay Talaba'],
-  ['Cavite', 'Imus City', '4103', 'Nueno Avenue, Barangay Poblacion'],
-  ['Cavite', 'Dasmariñas City', '4114', 'Governor’s Drive, Barangay Sampaloc'],
-  ['Cavite', 'Tagaytay City', '4120', 'Tagaytay-Nasugbu Highway, Barangay Kaybagal South'],
-  ['Bulacan', 'Malolos City', '3000', 'Paseo del Congreso, Barangay Catmon'],
-  ['Bulacan', 'Meycauayan City', '3020', 'McArthur Highway, Barangay Calvario'],
-  ['Rizal', 'Antipolo City', '1870', 'Sumulong Highway, Barangay Dela Paz'],
-  ['Rizal', 'Cainta', '1900', 'Ortigas Avenue Extension, Barangay Santo Domingo'],
-  ['Pampanga', 'San Fernando City', '2000', 'Jose Abad Santos Avenue, Barangay Dolores'],
-  ['Pampanga', 'Angeles City', '2009', 'McArthur Highway, Barangay Balibago'],
-  ['Batangas', 'Batangas City', '4200', 'P. Burgos Street, Barangay Poblacion'],
-  ['Batangas', 'Lipa City', '4217', 'J.P. Laurel Highway, Barangay Tambo'],
-  ['Benguet', 'Baguio City', '2600', 'Session Road, Barangay Kabayanihan'],
-  ['Ilocos Sur', 'Vigan City', '2700', '45 Crisologo Street, Barangay Poblacion'],
-  ['Iloilo', 'Iloilo City', '5000', 'Benigno Aquino Ave., Barangay Mandurriao'],
-  ['Davao del Sur', 'Davao City', '8000', 'J.P. Laurel Avenue, Barangay Bajada'],
+  // NCR — Metro Manila
+  ['NCR', 'Metro Manila', 'Caloocan City', '1400'],
+  ['NCR', 'Metro Manila', 'Las Piñas City', '1740'],
+  ['NCR', 'Metro Manila', 'Makati City', '1200'],
+  ['NCR', 'Metro Manila', 'Malabon City', '1470'],
+  ['NCR', 'Metro Manila', 'Mandaluyong City', '1550'],
+  ['NCR', 'Metro Manila', 'Manila', '1000'],
+  ['NCR', 'Metro Manila', 'Marikina City', '1800'],
+  ['NCR', 'Metro Manila', 'Muntinlupa City', '1770'],
+  ['NCR', 'Metro Manila', 'Navotas City', '1485'],
+  ['NCR', 'Metro Manila', 'Parañaque City', '1700'],
+  ['NCR', 'Metro Manila', 'Pasay City', '1300'],
+  ['NCR', 'Metro Manila', 'Pasig City', '1600'],
+  ['NCR', 'Metro Manila', 'Pateros', '1620'],
+  ['NCR', 'Metro Manila', 'Quezon City', '1100'],
+  ['NCR', 'Metro Manila', 'San Juan City', '1500'],
+  ['NCR', 'Metro Manila', 'Taguig City', '1630'],
+  ['NCR', 'Metro Manila', 'Valenzuela City', '1440'],
+  // Luzon
+  ['Luzon', 'Albay', 'Legazpi City', '4500'],
+  ['Luzon', 'Albay', 'Daraga', '4501'],
+  ['Luzon', 'Albay', 'Tabaco City', '4511'],
+  ['Luzon', 'Albay', 'Ligao City', '4504'],
+  ['Luzon', 'Batangas', 'Batangas City', '4200'],
+  ['Luzon', 'Batangas', 'Lipa City', '4217'],
+  ['Luzon', 'Batangas', 'Tanauan City', '4232'],
+  ['Luzon', 'Batangas', 'Sto. Tomas City', '4234'],
+  ['Luzon', 'Benguet', 'Baguio City', '2600'],
+  ['Luzon', 'Benguet', 'La Trinidad', '2601'],
+  ['Luzon', 'Bulacan', 'Malolos City', '3000'],
+  ['Luzon', 'Bulacan', 'Meycauayan City', '3020'],
+  ['Luzon', 'Bulacan', 'San Jose del Monte City', '3023'],
+  ['Luzon', 'Bulacan', 'Marilao', '3019'],
+  ['Luzon', 'Bulacan', 'Bocaue', '3018'],
+  ['Luzon', 'Camarines Sur', 'Naga City', '4400'],
+  ['Luzon', 'Camarines Sur', 'Iriga City', '4431'],
+  ['Luzon', 'Camarines Sur', 'Pili', '4418'],
+  ['Luzon', 'Cavite', 'Bacoor City', '4102'],
+  ['Luzon', 'Cavite', 'Cavite City', '4100'],
+  ['Luzon', 'Cavite', 'Dasmariñas City', '4114'],
+  ['Luzon', 'Cavite', 'General Trias City', '4107'],
+  ['Luzon', 'Cavite', 'Imus City', '4103'],
+  ['Luzon', 'Cavite', 'Tagaytay City', '4120'],
+  ['Luzon', 'Cavite', 'Silang', '4118'],
+  ['Luzon', 'Ilocos Norte', 'Laoag City', '2900'],
+  ['Luzon', 'Ilocos Norte', 'Batac City', '2906'],
+  ['Luzon', 'Ilocos Sur', 'Vigan City', '2700'],
+  ['Luzon', 'Ilocos Sur', 'Candon City', '2710'],
+  ['Luzon', 'La Union', 'San Fernando City', '2500'],
+  ['Luzon', 'La Union', 'Bauang', '2501'],
+  ['Luzon', 'Laguna', 'Biñan City', '4024'],
+  ['Luzon', 'Laguna', 'Cabuyao City', '4025'],
+  ['Luzon', 'Laguna', 'Calamba City', '4027'],
+  ['Luzon', 'Laguna', 'San Pablo City', '4000'],
+  ['Luzon', 'Laguna', 'San Pedro City', '4023'],
+  ['Luzon', 'Laguna', 'Santa Rosa City', '4026'],
+  ['Luzon', 'Laguna', 'Los Baños', '4030'],
+  ['Luzon', 'Nueva Ecija', 'Cabanatuan City', '3100'],
+  ['Luzon', 'Nueva Ecija', 'Gapan City', '3105'],
+  ['Luzon', 'Pampanga', 'Angeles City', '2009'],
+  ['Luzon', 'Pampanga', 'San Fernando City', '2000'],
+  ['Luzon', 'Pampanga', 'Mabalacat City', '2010'],
+  ['Luzon', 'Pangasinan', 'Dagupan City', '2400'],
+  ['Luzon', 'Pangasinan', 'San Carlos City', '2420'],
+  ['Luzon', 'Pangasinan', 'Urdaneta City', '2428'],
+  ['Luzon', 'Quezon', 'Lucena City', '4301'],
+  ['Luzon', 'Quezon', 'Tayabas City', '4327'],
+  ['Luzon', 'Rizal', 'Antipolo City', '1870'],
+  ['Luzon', 'Rizal', 'Cainta', '1900'],
+  ['Luzon', 'Rizal', 'Taytay', '1920'],
+  ['Luzon', 'Rizal', 'Binangonan', '1940'],
+  ['Luzon', 'Tarlac', 'Tarlac City', '2300'],
+  ['Luzon', 'Zambales', 'Olongapo City', '2200'],
+  ['Luzon', 'Zambales', 'Subic', '2209'],
+  // Visayas
+  ['Visayas', 'Aklan', 'Kalibo', '5600'],
+  ['Visayas', 'Aklan', 'Malay (Boracay)', '5608'],
+  ['Visayas', 'Bohol', 'Tagbilaran City', '6300'],
+  ['Visayas', 'Bohol', 'Panglao', '6340'],
+  ['Visayas', 'Capiz', 'Roxas City', '5800'],
+  ['Visayas', 'Cebu', 'Cebu City', '6000'],
+  ['Visayas', 'Cebu', 'Lapu-Lapu City', '6015'],
+  ['Visayas', 'Cebu', 'Mandaue City', '6014'],
+  ['Visayas', 'Cebu', 'Talisay City', '6045'],
+  ['Visayas', 'Iloilo', 'Iloilo City', '5000'],
+  ['Visayas', 'Iloilo', 'Oton', '5020'],
+  ['Visayas', 'Iloilo', 'Pavia', '5001'],
+  ['Visayas', 'Leyte', 'Tacloban City', '6500'],
+  ['Visayas', 'Leyte', 'Ormoc City', '6541'],
+  ['Visayas', 'Negros Occidental', 'Bacolod City', '6100'],
+  ['Visayas', 'Negros Occidental', 'Silay City', '6116'],
+  ['Visayas', 'Negros Occidental', 'Talisay City', '6115'],
+  ['Visayas', 'Negros Oriental', 'Dumaguete City', '6200'],
+  // Mindanao
+  ['Mindanao', 'Agusan del Norte', 'Butuan City', '8600'],
+  ['Mindanao', 'Bukidnon', 'Malaybalay City', '8700'],
+  ['Mindanao', 'Bukidnon', 'Valencia City', '8709'],
+  ['Mindanao', 'Davao del Norte', 'Tagum City', '8100'],
+  ['Mindanao', 'Davao del Norte', 'Panabo City', '8105'],
+  ['Mindanao', 'Davao del Sur', 'Davao City', '8000'],
+  ['Mindanao', 'Davao del Sur', 'Digos City', '8002'],
+  ['Mindanao', 'Misamis Oriental', 'Cagayan de Oro City', '9000'],
+  ['Mindanao', 'South Cotabato', 'General Santos City', '9500'],
+  ['Mindanao', 'South Cotabato', 'Koronadal City', '9506'],
+  ['Mindanao', 'Zamboanga del Sur', 'Zamboanga City', '7000'],
+  ['Mindanao', 'Zamboanga del Sur', 'Pagadian City', '7016'],
 ];
+
+export function extractPhSubscriber10(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.startsWith('6309')) digits = digits.slice(3);
+  else if (digits.startsWith('639')) digits = digits.slice(2);
+  else if (digits.startsWith('09')) digits = digits.slice(1);
+  else if (digits.startsWith('0') && digits.length > 1) digits = digits.slice(1);
+  return digits.slice(0, 10);
+}
+
+export function formatGcashInput(raw) {
+  const sub = extractPhSubscriber10(raw);
+  if (sub.length <= 3) return sub;
+  if (sub.length <= 6) return `${sub.slice(0, 3)} ${sub.slice(3)}`;
+  return `${sub.slice(0, 3)} ${sub.slice(3, 6)} ${sub.slice(6, 10)}`;
+}
+
+export function formatPhMobileInput(raw) {
+  const sub = extractPhSubscriber10(raw);
+  return sub ? `0${sub}` : '';
+}
+
+export function formatPhMobileDisplay(raw) {
+  const sub = extractPhSubscriber10(raw);
+  if (!sub) return '';
+  return `+63 ${formatGcashInput(sub)}`;
+}
+
+export function validatePhMobile(raw) {
+  const sub = extractPhSubscriber10(raw);
+  if (!sub) return { valid: false, message: 'Enter your 10-digit mobile number after +63 (e.g. 917 123 4567).' };
+  if (!sub.startsWith('9')) return { valid: false, message: 'Philippine mobile numbers must start with 9 after +63 (e.g. +63 917 123 4567).' };
+  if (sub.length >= 3) {
+    const prefix = Number(sub.slice(0, 3));
+    if (prefix < 905 || prefix > 999) {
+      return { valid: false, message: `Invalid PH mobile prefix (+63 ${sub.slice(0, 3)}). Use 905–999.` };
+    }
+  }
+  if (sub.length < 10) {
+    return { valid: false, incomplete: true, message: `Enter ${10 - sub.length} more digit${10 - sub.length === 1 ? '' : 's'} (${sub.length}/10 digits)` };
+  }
+  if (/^9(\d)\1{8}$/.test(sub)) {
+    return { valid: false, message: 'Enter a real Philippine mobile number (repeating digits are not valid).' };
+  }
+  const formatted = `+63 ${formatGcashInput(sub)}`;
+  return { valid: true, normalized: `0${sub}`, e164: `+63${sub}`, formatted, message: `✓ Valid PH Mobile · ${formatted}` };
+}
+
+export function resetFormValidationHints(form) {
+  if (!form) return;
+  form.querySelectorAll('[data-bo-live-hint]').forEach((node) => { node.hidden = true; });
+  form.querySelectorAll('[data-bo-otp-box]').forEach((node) => { node.hidden = true; });
+}
+
+export function enhancePhoneField(form) {
+  if (!form || form.dataset.phoneEnhanced === '1') return;
+  const phoneInput = form.elements?.namedItem('phone');
+  if (!phoneInput || phoneInput.tagName !== 'INPUT') return;
+  form.dataset.phoneEnhanced = '1';
+  phoneInput.setAttribute('inputmode', 'numeric');
+  phoneInput.setAttribute('autocomplete', 'shipping tel-national');
+  phoneInput.setAttribute('placeholder', '917 123 4567');
+  phoneInput.setAttribute('maxlength', '13');
+
+  // Wrap input in a GCash-style "+63 |" prefix box
+  const parent = phoneInput.parentElement;
+  const isShoppingField = Boolean(parent?.classList.contains('shopping-field'));
+  const gcashWrap = el('div', {
+    class: 'bo-gcash-phone-wrap',
+    style: `position:relative;display:flex;align-items:center;width:100%;margin-top:${isShoppingField ? '0' : '7px'};`,
+  });
+  const prefixBadge = el('span', {
+    class: 'bo-gcash-prefix',
+    'aria-hidden': 'true',
+    style: 'position:absolute;left:1px;top:1px;bottom:1px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;font-size:12px;font-weight:600;color:var(--ink,inherit);opacity:0.85;background:transparent;border-right:1px solid rgba(160,140,120,0.3);pointer-events:none;user-select:none;z-index:1;',
+    text: '+63',
+  });
+  phoneInput.style.setProperty('margin-top', '0', 'important');
+  phoneInput.style.setProperty('padding-left', '56px', 'important');
+  phoneInput.style.fontWeight = '500';
+  phoneInput.style.letterSpacing = '0.4px';
+  phoneInput.replaceWith(gcashWrap);
+  gcashWrap.append(prefixBadge, phoneInput);
+
+  // Format initial value silently without showing the green hint until touched
+  if (phoneInput.value) {
+    phoneInput.value = formatGcashInput(phoneInput.value);
+  }
+
+  const hintText = el('small', {
+    class: 'bo-ph-phone-hint',
+    style: 'font-size:10.5px;font-weight:500;color:var(--muted,#786b5e);margin:0;',
+  });
+  const hintRow = el('div', {
+    'data-bo-live-hint': 'phone',
+    hidden: true,
+    style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;',
+  }, hintText);
+
+  const syncPhone = (showHint = true, isBlur = false) => {
+    const raw = phoneInput.value;
+    const formatted10 = formatGcashInput(raw);
+    if (raw !== formatted10 && raw.length > 0) {
+      phoneInput.value = formatted10;
+    }
+    const check = validatePhMobile(phoneInput.value);
+    if (!showHint) {
+      hintRow.hidden = true;
+      return;
+    }
+    hintRow.hidden = false;
+    if (!phoneInput.value.trim()) {
+      hintText.textContent = 'Enter 10 digits starting with 9 (e.g. +63 917 123 4567)';
+      hintText.style.color = 'var(--muted, #786b5e)';
+      return;
+    }
+    if (check.valid) {
+      hintText.textContent = check.message;
+      hintText.style.color = 'var(--green, #2e6b3e)';
+      phoneInput.removeAttribute('aria-invalid');
+      parent?.querySelector('.ui-field-error')?.remove();
+    } else if (check.incomplete && !isBlur) {
+      hintText.textContent = `+63 ${formatted10} · ${check.message}`;
+      hintText.style.color = 'var(--muted, #786b5e)';
+    } else {
+      hintText.textContent = `⚠ ${check.message}`;
+      hintText.style.color = 'var(--error, #b43c2f)';
+      if (isBlur) setFieldError(phoneInput, check.message);
+    }
+  };
+
+  phoneInput.addEventListener('input', () => syncPhone(true, false));
+  phoneInput.addEventListener('blur', () => {
+    const check = validatePhMobile(phoneInput.value);
+    if (!check.valid && phoneInput.value.trim()) {
+      syncPhone(true, true);
+    }
+  });
+  form.addEventListener('submit', () => {
+    setTimeout(() => {
+      const check = validatePhMobile(phoneInput.value);
+      if (check.valid) hintRow.hidden = true;
+    }, 150);
+  });
+  parent?.append(hintRow);
+}
+
+export function verifyPhoneOtpModal(rawPhone, expectedCode = '123456') {
+  const check = validatePhMobile(rawPhone);
+  const formattedPhone = check.formatted || `+63 ${formatGcashInput(rawPhone)}`;
+  const activeCode = String(expectedCode || '123456').trim();
+  return new Promise((resolve) => {
+    if (typeof document === 'undefined' || typeof HTMLDialogElement === 'undefined') {
+      return resolve(true);
+    }
+    const dialog = el('dialog', {
+      class: 'ui-dialog ui-confirm-dialog',
+      'aria-labelledby': 'otp-dialog-title',
+      style: 'max-width:400px;width:calc(100% - 32px);padding:24px;border-radius:12px;',
+    });
+    const closeBtn = el('button', { type: 'button', class: 'ui-close', 'aria-label': 'Close dialog', text: '×' });
+    const header = el('div', { class: 'ui-dialog-header' }, el('h2', { id: 'otp-dialog-title', text: 'Verify your mobile number' }), closeBtn);
+    const intro = el('p', {
+      class: 'ui-confirm-message',
+      style: 'margin:8px 0 14px;font-size:13px;line-height:1.5;',
+      text: `We sent a 6-digit verification code via SMS to ${formattedPhone}. Enter the code below to confirm your mobile number.`,
+    });
+
+    const otpInput = el('input', {
+      type: 'text',
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      maxlength: '6',
+      placeholder: '••••••',
+      'aria-label': '6-digit verification code',
+      style: 'width:100%;min-height:46px;padding:8px 12px;font-size:19px;font-weight:700;letter-spacing:8px;text-align:center;border:1px solid var(--line,#d5c4b0);border-radius:8px;background:var(--surface,#fffdf9);color:var(--text,#2b211a);',
+    });
+
+    const statusMsg = el('small', {
+      style: 'font-size:11px;font-weight:500;color:var(--muted,#786b5e);margin:0;',
+      text: 'Enter the 6-digit code sent to your mobile.',
+    });
+    const resendBtn = el('button', {
+      type: 'button',
+      style: 'appearance:none;border:none;background:transparent;color:var(--brown,#4a2f23);font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;padding:2px 0;',
+      text: 'Resend code',
+    });
+    const metaRow = el('div', {
+      style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;',
+    }, statusMsg, resendBtn);
+
+    const cancelBtn = el('button', { type: 'button', class: 'button button-outline', text: 'Cancel' });
+    const verifyBtn = el('button', { type: 'button', class: 'button button-primary', text: 'Verify & Save' });
+    const actions = el('div', { class: 'ui-dialog-actions ui-confirm-actions', style: 'margin-top:16px;' }, cancelBtn, verifyBtn);
+
+    dialog.append(header, intro, otpInput, metaRow, actions);
+
+    const closeWith = (result) => {
+      dialog.close();
+      dialog.remove();
+      resolve(result);
+    };
+
+    const verifyNow = () => {
+      const entered = otpInput.value.replace(/\D/g, '').trim();
+      if (entered.length !== activeCode.length || entered !== activeCode) {
+        statusMsg.textContent = '⚠ Invalid verification code. Please try again.';
+        statusMsg.style.color = 'var(--error, #b43c2f)';
+        otpInput.focus();
+        return;
+      }
+      closeWith(true);
+    };
+
+    resendBtn.addEventListener('click', () => {
+      otpInput.value = '';
+      statusMsg.textContent = `A new code was sent to ${formattedPhone}.`;
+      statusMsg.style.color = 'var(--muted, #786b5e)';
+      showToast(`Verification code resent to ${formattedPhone}.`);
+      otpInput.focus();
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+      statusMsg.textContent = 'Enter the 6-digit code sent to your mobile.';
+      statusMsg.style.color = 'var(--muted, #786b5e)';
+    });
+
+    otpInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        verifyNow();
+      }
+    });
+
+    closeBtn.addEventListener('click', () => closeWith(false));
+    cancelBtn.addEventListener('click', () => closeWith(false));
+    verifyBtn.addEventListener('click', verifyNow);
+    dialog.addEventListener('cancel', () => closeWith(false));
+
+    document.body.append(dialog);
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    showToast(`Verification code sent to ${formattedPhone}.`);
+    otpInput.focus();
+  });
+}
+
+const EMAIL_TYPOS = {
+  'gmial.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'yaho.com': 'yahoo.com',
+  'yahoo.con': 'yahoo.com',
+  'outlok.com': 'outlook.com',
+  'hotmial.com': 'hotmail.com',
+  'iclod.com': 'icloud.com',
+};
+
+export function enhanceEmailField(form) {
+  if (!form || form.dataset.emailEnhanced === '1') return;
+  const emailInput = form.elements?.namedItem('email');
+  if (!emailInput || emailInput.tagName !== 'INPUT') return;
+  form.dataset.emailEnhanced = '1';
+
+  const hint = el('small', {
+    'data-bo-live-hint': 'email',
+    hidden: true,
+    style: 'display:block;font-size:10.5px;font-weight:500;margin-top:4px;',
+  });
+  emailInput.parentElement?.append(hint);
+
+  const checkEmail = (isBlur = false) => {
+    const val = emailInput.value.trim();
+    if (!val) {
+      hint.hidden = true;
+      return;
+    }
+    const parts = val.split('@');
+    const domain = (parts[1] || '').toLowerCase();
+    if (parts.length === 2 && EMAIL_TYPOS[domain]) {
+      const suggested = `${parts[0]}@${EMAIL_TYPOS[domain]}`;
+      hint.hidden = false;
+      hint.style.color = 'var(--accent, #c2603a)';
+      hint.replaceChildren(
+        `⚠ Did you mean `,
+        el('button', {
+          type: 'button',
+          style: 'appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;',
+          text: suggested,
+          onclick: () => {
+            emailInput.value = suggested;
+            checkEmail(false);
+          },
+        }),
+        `?`,
+      );
+      return;
+    }
+    const valid = val.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+    if (valid) {
+      hint.hidden = false;
+      hint.textContent = '✓ Valid email address';
+      hint.style.color = 'var(--green, #2e6b3e)';
+      emailInput.removeAttribute('aria-invalid');
+      emailInput.parentElement?.querySelector('.ui-field-error')?.remove();
+    } else if (isBlur) {
+      hint.hidden = false;
+      hint.textContent = '⚠ Enter a valid email address (e.g. name@example.com).';
+      hint.style.color = 'var(--error, #b43c2f)';
+    } else {
+      hint.hidden = true;
+    }
+  };
+
+  emailInput.addEventListener('input', () => checkEmail(false));
+  emailInput.addEventListener('blur', () => { if (!emailInput.value.trim()) hint.hidden = true; });
+  form.addEventListener('submit', () => setTimeout(() => { if (!emailInput.getAttribute('aria-invalid')) hint.hidden = true; }, 100));
+}
+
+export function enhancePasswordFields(form) {
+  if (!form || form.dataset.pwdEnhanced === '1') return;
+  const pwdInput = form.elements?.namedItem('password');
+  const confirmInput = form.elements?.namedItem('confirmPassword');
+  if (!pwdInput || !confirmInput) return;
+  form.dataset.pwdEnhanced = '1';
+
+  const barSegments = [1, 2, 3, 4].map(() => el('span', {
+    style: 'flex:1;height:4px;border-radius:999px;background:rgba(160,140,120,0.25);transition:background 0.2s ease;',
+  }));
+  const strengthLabel = el('span', { style: 'font-size:10px;font-weight:700;' });
+  const rulesList = el('div', { style: 'display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10px;margin-top:4px;' });
+  const meterWrap = el('div', {
+    'data-bo-live-hint': 'password',
+    hidden: true,
+    style: 'margin-top:6px;',
+  },
+    el('div', { style: 'display:flex;align-items:center;gap:8px;' },
+      el('div', { style: 'display:flex;gap:4px;flex:1;' }, ...barSegments),
+      strengthLabel,
+    ),
+    rulesList,
+  );
+  (pwdInput.closest('.ui-field') || pwdInput.parentElement)?.append(meterWrap);
+
+  const matchHint = el('small', {
+    'data-bo-live-hint': 'confirmPassword',
+    hidden: true,
+    style: 'display:block;font-size:10.5px;font-weight:500;margin-top:4px;',
+  });
+  (confirmInput.closest('.ui-field') || confirmInput.parentElement)?.append(matchHint);
+
+  const syncPwd = (hideIfValid = false) => {
+    const val = pwdInput.value;
+    const conf = confirmInput.value;
+    if (!val && !conf) {
+      meterWrap.hidden = true;
+      matchHint.hidden = true;
+      return;
+    }
+    const lenOk = val.length >= 8 && val.length <= 72;
+    const hasLetter = /[A-Za-z]/.test(val);
+    const hasNum = /\d/.test(val);
+    const hasStrong = /[^A-Za-z0-9]/.test(val) || (/[a-z]/.test(val) && /[A-Z]/.test(val)) || val.length >= 12;
+    const score = [lenOk, hasLetter, hasNum, lenOk && hasLetter && hasNum && hasStrong].filter(Boolean).length;
+    const colors = ['#b43c2f', '#c97a2b', '#7a8f45', '#2e6b3e'];
+    const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+    barSegments.forEach((seg, idx) => {
+      seg.style.background = idx < score ? colors[Math.max(0, score - 1)] : 'rgba(160,140,120,0.25)';
+    });
+    strengthLabel.textContent = labels[Math.max(0, score - 1)] || 'Weak';
+    strengthLabel.style.color = colors[Math.max(0, score - 1)];
+
+    rulesList.replaceChildren(
+      ...[
+        [lenOk, '8+ chars'],
+        [hasLetter, '1+ letter'],
+        [hasNum, '1+ number'],
+      ].map(([ok, text]) => el('span', {
+        style: `color:${ok ? 'var(--green,#2e6b3e)' : 'var(--muted,#786b5e)'};font-weight:${ok ? '600' : '400'};`,
+        text: `${ok ? '✓' : '○'} ${text}`,
+      })),
+    );
+    meterWrap.hidden = hideIfValid && lenOk && hasLetter && hasNum;
+
+    if (conf) {
+      const matches = conf === val;
+      matchHint.hidden = hideIfValid && matches;
+      matchHint.textContent = matches ? '✓ Passwords match' : '⚠ Passwords do not match yet';
+      matchHint.style.color = matches ? 'var(--green, #2e6b3e)' : 'var(--error, #b43c2f)';
+    } else {
+      matchHint.hidden = true;
+    }
+  };
+
+  pwdInput.addEventListener('input', () => syncPwd(false));
+  confirmInput.addEventListener('input', () => syncPwd(false));
+  form.addEventListener('reset', () => { meterWrap.hidden = true; matchHint.hidden = true; });
+  form.addEventListener('submit', () => setTimeout(() => syncPwd(true), 100));
+}
+
+export function enhanceTextareaCounters(form, rules = []) {
+  if (!form) return;
+  for (const [fieldName, minLen, maxLen] of rules) {
+    const ctrl = form.elements?.namedItem(fieldName);
+    if (!ctrl || ctrl.dataset.counterEnhanced === '1') continue;
+    ctrl.dataset.counterEnhanced = '1';
+    const counter = el('small', {
+      'data-bo-live-hint': fieldName,
+      hidden: true,
+      style: 'display:block;font-size:10px;font-weight:500;margin-top:4px;',
+    });
+    ctrl.parentElement?.append(counter);
+    const sync = (isSubmit = false) => {
+      const len = Array.from(ctrl.value.trim()).length;
+      if (!len || isSubmit) {
+        counter.hidden = true;
+        return;
+      }
+      if (len >= minLen && (!maxLen || len <= maxLen)) {
+        counter.hidden = false;
+        counter.textContent = `✓ ${len}${maxLen ? `/${maxLen}` : ''} characters (minimum ${minLen} met)`;
+        counter.style.color = 'var(--green, #2e6b3e)';
+      } else {
+        counter.hidden = false;
+        counter.textContent = `${len}/${minLen} minimum characters (${Math.max(0, minLen - len)} more needed)`;
+        counter.style.color = 'var(--muted, #786b5e)';
+      }
+    };
+    ctrl.addEventListener('input', () => sync(false));
+    form.addEventListener('submit', () => setTimeout(() => sync(true), 100));
+  }
+}
 
 export function enhanceAddressFields(form) {
   if (!form || form.dataset.addressEnhanced === '1') return;
   form.dataset.addressEnhanced = '1';
+  enhancePhoneField(form);
+  enhanceEmailField(form);
+  enhanceTextareaCounters(form, [['address', 10, 250]]);
+
   const addressInput = form.elements.namedItem('address');
-  const cityInput = form.elements.namedItem('city');
-  const provinceInput = form.elements.namedItem('province');
+  const cityOrig = form.elements.namedItem('city');
+  const provOrig = form.elements.namedItem('province');
   const postalInput = form.elements.namedItem('postalCode');
-  if (!cityInput || !provinceInput || !postalInput) return;
+  if (!cityOrig || !provOrig || !postalInput) return;
 
-  const provinces = [...new Set(PH_LOCATIONS.map(([prov]) => prov))];
-  const provDatalistId = 'bo-ph-provinces-list';
-  const cityDatalistId = 'bo-ph-cities-list';
-  const addrDatalistId = 'bo-ph-streets-list';
-
-  let provList = document.getElementById(provDatalistId);
-  if (!provList) {
-    provList = el('datalist', { id: provDatalistId }, ...provinces.map((p) => el('option', { value: p })));
-    document.body.append(provList);
+  if (addressInput) {
+    addressInput.setAttribute('autocomplete', 'shipping street-address');
+    addressInput.setAttribute('placeholder', 'House no., building, street, subdivision, barangay');
   }
-  let cityList = document.getElementById(cityDatalistId);
-  if (!cityList) {
-    cityList = el('datalist', { id: cityDatalistId });
-    document.body.append(cityList);
-  }
-  let addrList = document.getElementById(addrDatalistId);
-  if (!addrList) {
-    addrList = el('datalist', { id: addrDatalistId }, ...PH_LOCATIONS.map(([, c, , street]) => el('option', { value: street, label: c })));
-    document.body.append(addrList);
-  }
-
-  provinceInput.setAttribute('list', provDatalistId);
-  cityInput.setAttribute('list', cityDatalistId);
-  if (addressInput && addressInput.tagName === 'INPUT') addressInput.setAttribute('list', addrDatalistId);
-
-  const syncCityOptions = (selectedProv) => {
-    const matches = selectedProv
-      ? PH_LOCATIONS.filter(([p]) => p.toLowerCase() === selectedProv.trim().toLowerCase())
-      : PH_LOCATIONS;
-    const source = matches.length ? matches : PH_LOCATIONS;
-    cityList.replaceChildren(...source.map(([p, c, zip]) => el('option', { value: c, label: `${p} · ${zip}` })));
-  };
-  syncCityOptions(provinceInput.value);
-
-  const applyLocationMatch = (entry, fillSampleStreet = false) => {
-    if (!entry) return;
-    const [prov, city, zip, sampleStreet] = entry;
-    provinceInput.value = prov;
-    cityInput.value = city;
-    postalInput.value = zip;
-    if (addressInput && (fillSampleStreet || !addressInput.value.trim())) {
-      addressInput.value = sampleStreet;
-    }
-    syncCityOptions(prov);
-    [provinceInput, cityInput, postalInput, addressInput].forEach((input) => {
-      if (input) input.dispatchEvent(new Event('input', { bubbles: true }));
+  if (postalInput.tagName === 'INPUT') {
+    postalInput.setAttribute('autocomplete', 'shipping postal-code');
+    postalInput.setAttribute('inputmode', 'numeric');
+    postalInput.setAttribute('pattern', '[0-9]{4}');
+    postalInput.addEventListener('input', () => {
+      const digits = postalInput.value.replace(/\D/g, '').slice(0, 4);
+      if (postalInput.value !== digits) postalInput.value = digits;
     });
-  };
+  }
 
-  provinceInput.addEventListener('input', () => syncCityOptions(provinceInput.value));
-  cityInput.addEventListener('change', () => {
-    const val = cityInput.value.trim().toLowerCase();
-    const match = PH_LOCATIONS.find(([, c]) => c.toLowerCase() === val);
-    if (match) {
-      if (!provinceInput.value.trim()) provinceInput.value = match[0];
-      postalInput.value = match[2];
-    }
-  });
+  const initialProv = provOrig.value.trim();
+  const initialCity = cityOrig.value.trim();
+  const initialMatch = PH_LOCATIONS.find(([, p, c]) => c.toLowerCase() === initialCity.toLowerCase() || p.toLowerCase() === initialProv.toLowerCase());
+  const initialRegion = initialMatch ? initialMatch[0] : (initialProv ? 'NCR' : '');
 
-  const quickSelect = el('select', {
-    class: 'ui-input bo-quick-address-select',
-    'aria-label': 'Quick-choose a Philippine city & postal code',
-    style: 'margin-top:6px;font-size:11.5px;padding:8px 10px;border-radius:6px;border:1px solid var(--line,#d5c4b0);background:var(--field-surface,#fffdf9);color:var(--ink);width:100%;cursor:pointer;',
+  const regionSelect = el('select', {
+    name: 'region',
+    class: provOrig.className || 'ui-input',
+    'aria-label': 'Region',
   },
-    el('option', { value: '', text: '✦ Quick-choose City / Province (auto-fills Postal Code & Street)…' }),
-    ...provinces.map((prov) => el('optgroup', { label: prov },
-      ...PH_LOCATIONS.filter(([p]) => p === prov).map(([, city, zip, street]) => el('option', {
-        value: `${prov}|${city}`,
-        text: `${city}, ${prov} (${zip}) — e.g. ${street}`,
-      })),
-    )),
+    el('option', { value: '', text: 'Select Region' }),
+    el('option', { value: 'NCR', text: 'NCR — Metro Manila' }),
+    el('option', { value: 'Luzon', text: 'Luzon' }),
+    el('option', { value: 'Visayas', text: 'Visayas' }),
+    el('option', { value: 'Mindanao', text: 'Mindanao' }),
   );
 
-  quickSelect.addEventListener('change', () => {
-    if (!quickSelect.value) return;
-    const [prov, city] = quickSelect.value.split('|');
-    const match = PH_LOCATIONS.find(([p, c]) => p === prov && c === city);
-    applyLocationMatch(match, !addressInput?.value.trim());
+  const provSelect = el('select', {
+    name: 'province',
+    id: provOrig.id || '',
+    class: provOrig.className || 'ui-input',
+    autocomplete: 'shipping address-level1',
+    required: provOrig.required,
   });
 
-  const addressWrapper = addressInput?.closest('.ui-field, .shopping-field') || cityInput.closest('.ui-field, .shopping-field');
-  if (addressWrapper) {
-    const helperWrap = el('div', {
-      class: 'bo-address-quick-picker',
-      style: 'grid-column:1 / -1;margin-bottom:8px;padding:10px 12px;border:1px dashed var(--line,#d5c4b0);border-radius:8px;background:var(--surface-alt,#f5efe6);',
+  const citySelect = el('select', {
+    name: 'city',
+    id: cityOrig.id || '',
+    class: cityOrig.className || 'ui-input',
+    autocomplete: 'shipping address-level2',
+    required: cityOrig.required,
+  });
+
+  const provWrapper = provOrig.closest('.ui-field, .shopping-field');
+  const cityWrapper = cityOrig.closest('.ui-field, .shopping-field');
+  const postalWrapper = postalInput.closest('.ui-field, .shopping-field');
+
+  // Insert Region field before Province field, and order cleanly: Region -> Province -> City -> Postal Code
+  if (provWrapper && cityWrapper) {
+    const regionWrapper = el('label', {
+      class: provWrapper.className,
     },
-      el('span', { style: 'display:block;font-size:10.5px;font-weight:600;color:var(--brown,#4a2f23);', text: 'Easy Address Picker — Choose your City/Province to auto-fill your Postal Code & Barangay:' }),
-      quickSelect,
+      provWrapper.classList.contains('shopping-field') ? el('span', { text: 'Region' }) : 'Region',
+      regionSelect,
     );
-    addressWrapper.parentElement?.insertBefore(helperWrap, addressWrapper.parentElement.firstChild);
+    provOrig.replaceWith(provSelect);
+    cityOrig.replaceWith(citySelect);
+    const grid = provWrapper.parentElement;
+    if (grid) {
+      grid.insertBefore(regionWrapper, cityWrapper);
+      grid.insertBefore(provWrapper, cityWrapper);
+      if (postalWrapper) grid.append(postalWrapper);
+    }
+  }
+
+  const populateProvinces = (reg, selectedProv = '') => {
+    const source = reg ? PH_LOCATIONS.filter(([r]) => r === reg) : PH_LOCATIONS;
+    const provs = [...new Set(source.map(([, p]) => p))];
+    if (selectedProv && !provs.includes(selectedProv)) provs.unshift(selectedProv);
+    provSelect.replaceChildren(
+      el('option', { value: '', text: 'Select Province' }),
+      ...provs.map((p) => el('option', { value: p, text: p })),
+    );
+    provSelect.value = selectedProv && provs.includes(selectedProv) ? selectedProv : (provs.length === 1 ? provs[0] : '');
+  };
+
+  const populateCities = (prov, selectedCity = '') => {
+    const source = prov ? PH_LOCATIONS.filter(([, p]) => p === prov) : [];
+    const cities = source.map(([, , c, zip]) => [c, zip]);
+    if (selectedCity && !cities.some(([c]) => c === selectedCity)) {
+      cities.unshift([selectedCity, postalInput.value.trim() || '']);
+    }
+    citySelect.replaceChildren(
+      el('option', { value: '', text: prov ? 'Select City / Municipality' : 'Choose Province first' }),
+      ...cities.map(([c]) => el('option', { value: c, text: c })),
+    );
+    citySelect.value = selectedCity && cities.some(([c]) => c === selectedCity) ? selectedCity : '';
+  };
+
+  const syncPostalFromCity = () => {
+    const match = PH_LOCATIONS.find(([, p, c]) => p === provSelect.value && c === citySelect.value)
+      || PH_LOCATIONS.find(([, , c]) => c === citySelect.value);
+    if (match) {
+      postalInput.value = match[3];
+      postalInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+
+  regionSelect.addEventListener('change', () => {
+    populateProvinces(regionSelect.value, '');
+    populateCities(provSelect.value, '');
+    if (provSelect.value) {
+      const firstCity = PH_LOCATIONS.find(([, p]) => p === provSelect.value);
+      if (firstCity) {
+        citySelect.value = firstCity[2];
+        syncPostalFromCity();
+      }
+    } else {
+      postalInput.value = '';
+    }
+  });
+
+  provSelect.addEventListener('change', () => {
+    const matchReg = PH_LOCATIONS.find(([, p]) => p === provSelect.value);
+    if (matchReg && !regionSelect.value) regionSelect.value = matchReg[0];
+    populateCities(provSelect.value, '');
+    const firstCity = PH_LOCATIONS.find(([, p]) => p === provSelect.value);
+    if (firstCity) {
+      citySelect.value = firstCity[2];
+      syncPostalFromCity();
+    } else {
+      postalInput.value = '';
+    }
+  });
+
+  citySelect.addEventListener('change', () => {
+    syncPostalFromCity();
+  });
+
+  regionSelect.value = initialRegion;
+  populateProvinces(initialRegion, initialProv);
+  populateCities(provSelect.value || initialProv, initialCity);
+  if (citySelect.value && !postalInput.value.trim()) {
+    syncPostalFromCity();
   }
 }

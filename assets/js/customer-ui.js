@@ -4,7 +4,7 @@ import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { requestApi, readLists, getSaveError } from './backend.js';
 import { getDemoState, saveDemoState, logActivity, isProductVisible } from './demo-store.js';
 import { allItemsPending, canCancelOrder, cancelCustomerOrder, createOrderIssue, canEditCustomerIssue, updateCustomerIssue, ISSUE_TYPES } from './order-model.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy, enhanceAddressFields } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy, enhanceAddressFields, enhancePhoneField, enhanceEmailField, enhancePasswordFields, enhanceTextareaCounters, resetFormValidationHints, verifyPhoneOtpModal, validatePhMobile, formatPhMobileInput } from './ui-utils.js';
 import { readCartIntent } from './cart-intent.js';
 import { initPasswordVisibility } from './password-visibility.js';
 import { authReturnPath } from './auth-return.js';
@@ -15,7 +15,7 @@ const page = document.body.dataset.page;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const emailValid = (value) => value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const phoneValid = (value) => value.length <= 30 && /^(?:0|\+?63)9\d{9}$/.test(value.replace(/[\s()-]/g, ''));
+const phoneValid = (value) => validatePhMobile(value).valid;
 const passwordValid = (value) => {
   const bytes = new TextEncoder().encode(value).length;
   return bytes >= 8 && bytes <= 72 && !value.includes('\0') && /[A-Za-z]/.test(value) && /\d/.test(value);
@@ -27,7 +27,10 @@ let ordersSnapshot = '';
 let ordersDraftDirty = false;
 
 function field(form, name) { return form.elements.namedItem(name); }
-function value(form, name) { return String(field(form, name)?.value || '').trim(); }
+function value(form, name) {
+  const raw = String(field(form, name)?.value || '').trim();
+  return name === 'phone' && raw ? formatPhMobileInput(raw) : raw;
+}
 function statusPill(status) { return el('span', { class: 'status-pill', 'data-status': status }, status); }
 function firstError(form) { $('[aria-invalid="true"]', form)?.focus(); return Boolean($('[aria-invalid="true"]', form)); }
 function clearInputError(input) {
@@ -61,6 +64,7 @@ async function persist(state, message, feedbackId) {
     return false;
   }
   if (feedbackId) setFeedback(feedbackId, message);
+  if (form) resetFormValidationHints(form);
   showToast(message);
   return true;
   } finally { persistPending = false; buttons.forEach((button) => { button.disabled = false; }); }
@@ -127,6 +131,8 @@ function initProfile() {
   const state = getDemoState();
   const profile = state.profile || {};
   for (const key of ['name', 'email', 'phone']) field(form, key).value = profile[key] || '';
+  enhancePhoneField(form);
+  enhanceEmailField(form);
   $('#profile-initials').textContent = String(profile.name || 'You').split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('profile-feedback', '');
@@ -136,6 +142,15 @@ function initProfile() {
     const next = getDemoState();
     if ((next.users || []).some((user) => String(user.id) !== String(next.profile.id) && String(user.email).toLowerCase() === value(form, 'email').toLowerCase())) setFieldError(field(form, 'email'), 'That email is already used by another demo profile.');
     if (firstError(form)) { setFeedback('profile-feedback', 'Check the highlighted fields. Your other details have been kept.', true); return; }
+    const beforePhone = String(next.profile.phone || '').trim();
+    const needsOtp = !beforePhone && Boolean(value(form, 'phone'));
+    if (needsOtp) {
+      const verified = await verifyPhoneOtpModal(value(form, 'phone'), form.dataset.otpCode || '123456');
+      if (!verified) {
+        setFeedback('profile-feedback', 'OTP verification is required to add your mobile number.', true);
+        return;
+      }
+    }
     const beforeEmail = next.profile.email;
     const updates = Object.fromEntries(['name', 'email', 'phone'].map((key) => [key, value(form, key)]));
     next.profile = { ...next.profile, ...updates };
@@ -145,7 +160,8 @@ function initProfile() {
       return order;
     });
     logActivity(next, 'PROFILE_UPDATED', 'Updated the browser Customer profile.');
-    if (await persist(next, 'Your profile has been saved.', 'profile-feedback')) {
+    const savedMsg = needsOtp ? 'Mobile number verified via OTP and your profile has been saved.' : 'Your profile has been saved.';
+    if (await persist(next, savedMsg, 'profile-feedback')) {
       $('#profile-initials').textContent = updates.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
       $('#account-nav-name').textContent = updates.name;
     }
@@ -350,6 +366,7 @@ function shippingForm(order) {
   const makeField = (label, name, type = 'text') => el('label', { class: 'ui-field' }, label, el(name === 'address' ? 'textarea' : 'input', { name, ...(name === 'address' ? { rows: 2 } : { type }), required: true }));
   const form = el('form', { id: 'shipping-edit-form', class: 'shipping-edit-form', hidden: true, novalidate: true }, el('h3', {}, 'A little change of address'), el('div', { class: 'ui-form-grid' }, makeField('Full name', 'name'), makeField('Contact number', 'phone', 'tel'), makeField('Delivery address', 'address')), el('div', { class: 'customer-form-actions' }, el('button', { type: 'submit', class: 'button button-primary' }, 'Save delivery details'), el('p', { id: 'shipping-feedback', class: 'customer-form-feedback', role: 'status' })));
   for (const key of ['name', 'phone', 'address']) field(form, key).value = order.customer?.[key] || '';
+  enhancePhoneField(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form);
     if (value(form, 'name').length < 2) setFieldError(field(form, 'name'), 'Enter the recipient’s full name.');
@@ -589,6 +606,8 @@ function loadApplication() {
 function initApplication() {
   const form = $('#seller-application-form');
   loadApplication();
+  enhancePhoneField(form);
+  enhanceTextareaCounters(form, [['craftStory', 100, 1500], ['pickupAddress', 10, 250]]);
   field(form, 'craftStory').addEventListener('input', () => { $('#craft-character-count').textContent = String(value(form, 'craftStory').length); });
   $('#sample-photos').addEventListener('change', async (event) => {
     const files = [...event.target.files];
@@ -644,6 +663,7 @@ function initLogin() {
   const form = $('#customer-login-form');
   field(form, 'email').maxLength = 254;
   field(form, 'password').maxLength = 72;
+  enhanceEmailField(form);
   if (readCartIntent()) setFeedback('login-feedback', 'Sign in to keep your selected bag and quantity. You can also create an account below.');
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('login-feedback', '');
@@ -663,6 +683,8 @@ function initLogin() {
 function initRegistration() {
   const form = $('#customer-register-form');
   for (const [key, maximum] of Object.entries({name:100,email:254,password:72,confirmPassword:72})) field(form, key).maxLength = maximum;
+  enhanceEmailField(form);
+  enhancePasswordFields(form);
   if (readCartIntent()) setFeedback('register-feedback', 'Create your account to keep your selected bag and quantity.');
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('register-feedback', '');
@@ -683,6 +705,7 @@ function initRegistration() {
 function initPassword() {
   const form = $('#password-form'); if (!form) return;
   for (const key of ['currentPassword','password','confirmPassword']) field(form, key).maxLength = 72;
+  enhancePasswordFields(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('password-feedback', '');
     if (!value(form, 'currentPassword')) setFieldError(field(form, 'currentPassword'), 'Enter your current password.');

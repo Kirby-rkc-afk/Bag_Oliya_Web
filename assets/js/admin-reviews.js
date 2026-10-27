@@ -64,8 +64,9 @@ export function renderReviewModeration(initialState, onUpdated) {
       const product = state.products.find(item => item.id === review.productId);
       const action = el('button', { type: 'button', class: 'button button-outline' }, review.hidden ? 'Restore review' : 'Hide review');
       action.addEventListener('click', () => moderate(review, action));
+      const starVisual = '★'.repeat(Number(review.rating) || 0) + '☆'.repeat(Math.max(0, 5 - (Number(review.rating) || 0)));
       const card = el('article', { class: 'admin-review-card', 'data-review-id': review.id },
-        el('div', { class: 'admin-review-card-heading' }, el('div', {}, el('h2', {}, product?.name || 'Retained product review'), el('p', { class: 'admin-review-help' }, `${review.authorName} · ${review.rating} out of 5 stars · ${dateText(review.createdAt)}`)), el('span', { class: 'status-pill', 'data-status': review.hidden ? 'Hidden' : 'Visible' }, review.hidden ? 'Hidden' : 'Visible')),
+        el('div', { class: 'admin-review-card-heading' }, el('div', {}, el('h2', {}, product?.name || 'Retained product review'), el('p', { class: 'admin-review-help' }, `${review.authorName} · ${starVisual} (${review.rating}/5) · ${dateText(review.createdAt)}`)), el('span', { class: 'status-pill', 'data-status': review.hidden ? 'Hidden' : 'Visible' }, review.hidden ? 'Hidden' : 'Visible')),
         el('p', { class: 'admin-review-text' }, review.comment), action);
       if (review.moderationReason) card.append(el('p', { class: 'admin-review-current-reason' }, el('strong', {}, 'Latest reason: '), review.moderationReason));
       const history = (state.reviewModerationHistory || []).filter(item => item.reviewId === review.id);

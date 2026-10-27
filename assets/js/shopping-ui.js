@@ -4,7 +4,7 @@ import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { readLists, saveLists, flushLists, getSaveError } from './backend.js';
 import { getDemoState, saveDemoState, logActivity, isProductVisible } from './demo-store.js';
 import { cartTotals } from './catalog-data.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, enhanceAddressFields } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, enhanceAddressFields, validatePhMobile } from './ui-utils.js';
 
 const CART_KEY = 'bagoliya:frontend:v1';
 const page = document.body.dataset.page;
@@ -162,8 +162,72 @@ function renderCheckoutPage() {
   try { savedLocalAddr = JSON.parse(localStorage.getItem(`bagoliya:saved-addr:${profile.id || 1}`) || '{}') || {}; } catch {}
   checkoutForm = el('form', { id: 'shopping-checkout-form', class: 'shopping-checkout-form', novalidate: true });
   checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '01' }), el('div', {}, el('h2', { text: 'Your delivery details' }), el('p', { text: 'A name and a place for your new companion.' }))), el('div', { class: 'ui-form-grid' }, formField('Full name', 'fullName', profile.name, { autocomplete: 'name', placeholder: 'First and last name', maxlength: 100 }), formField('Email address', 'email', profile.email, { type: 'email', autocomplete: 'email', placeholder: 'you@example.com' }), formField('Mobile number', 'phone', profile.phone, { type: 'tel', autocomplete: 'tel', placeholder: '09XXXXXXXXX' }), el('div', { class: 'shopping-field-spacer' }), el('div', { class: 'shopping-span-full' }, formField('Street address and barangay', 'address', profile.address || savedLocalAddr.address || '', { autocomplete: 'street-address', placeholder: 'House number, street, subdivision, barangay', maxlength: 250 })), formField('City or municipality', 'city', profile.city || savedLocalAddr.city || '', { autocomplete: 'address-level2', placeholder: 'City or municipality', maxlength: 100 }), formField('Province', 'province', profile.province || savedLocalAddr.province || '', { autocomplete: 'address-level1', placeholder: 'Province or Metro Manila', maxlength: 100 }), formField('Postal code', 'postalCode', profile.postalCode || savedLocalAddr.postalCode || '', { inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '4-digit postal code', maxlength: 4 }))));
-  const payment = el('fieldset', { class: 'shopping-payment-options' }, el('legend', { class: 'visually-hidden', text: 'Choose a sample payment method' }), el('label', { class: 'shopping-payment-option' }, el('input', { type: 'radio', name: 'payment', value: 'Cash on delivery', checked: true }), el('span', {}, el('strong', { text: 'Cash on delivery' }), el('small', { text: 'Pay when your bag arrives. Simulated for this preview.' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '₱' })), el('label', { class: 'shopping-payment-option' }, el('input', { type: 'radio', name: 'payment', value: 'Simulated card' }), el('span', {}, el('strong', { text: 'Card payment preview' }), el('small', { text: 'Simulated card payment. No card details or charges.' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '▭' })));
-  checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '02' }), el('div', {}, el('h2', { text: 'How would you like to pay?' }), el('p', { text: 'A simple choice for this sample order.' }))), payment), el('div', { id: 'shopping-checkout-stock-notice' }, issueNotice(data)), el('p', { id: 'shopping-checkout-feedback', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'shopping-checkout-actions' }, el('a', { href: 'cart.php', class: 'text-button', text: '← Back to your bag' }), el('button', { type: 'submit', id: 'place-sample-order', class: 'button button-primary', disabled: !data.totals.itemCount || data.issues.length > 0, text: 'Place order →' })), el('p', { class: 'shopping-submit-note', text: 'Your order is saved to your account. Card payments are simulated.' }));
+  const codRadio = el('input', { type: 'radio', name: 'payment', value: 'Cash on delivery', checked: true });
+  const cardRadio = el('input', { type: 'radio', name: 'payment', value: 'Simulated card' });
+  const cardNameField = formField('Name on card', 'cardName', profile.name || '', { autocomplete: 'cc-name', placeholder: 'Full name as shown on card', maxlength: 100 });
+  const cardNumField = formField('Card number', 'cardNumber', '', { inputmode: 'numeric', autocomplete: 'cc-number', placeholder: '4242 4242 4242 4242', maxlength: 19 });
+  const cardExpField = formField('Expiry date (MM/YY)', 'cardExpiry', '', { inputmode: 'numeric', autocomplete: 'cc-exp', placeholder: 'MM/YY', maxlength: 5 });
+  const cardCvvField = formField('Security code (CVV)', 'cardCvv', '', { inputmode: 'numeric', autocomplete: 'cc-csc', placeholder: '123', maxlength: 4 });
+  const cardNumInput = cardNumField.querySelector('input');
+  const cardExpInput = cardExpField.querySelector('input');
+  const cardCvvInput = cardCvvField.querySelector('input');
+  const cardBrandHint = el('small', { 'data-bo-live-hint': 'cardNumber', hidden: true, style: 'display:block;font-size:10px;font-weight:600;margin-top:4px;' });
+  cardNumField.append(cardBrandHint);
+  const detectCardBrand = (digits) => {
+    if (/^4/.test(digits)) return 'VISA';
+    if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(digits)) return 'MASTERCARD';
+    if (/^35/.test(digits)) return 'JCB';
+    if (/^3[47]/.test(digits)) return 'AMEX';
+    return 'CARD';
+  };
+  cardNumInput?.addEventListener('input', () => {
+    const digits = cardNumInput.value.replace(/\D/g, '').slice(0, 16);
+    cardNumInput.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+    if (!digits) { cardBrandHint.hidden = true; return; }
+    const brand = detectCardBrand(digits);
+    cardBrandHint.hidden = false;
+    cardBrandHint.textContent = digits.length === 16 ? `✓ ${brand} · 16 digits complete` : `${brand} · ${digits.length}/16 digits`;
+    cardBrandHint.style.color = digits.length === 16 ? 'var(--green, #2e6b3e)' : 'var(--muted, #786b5e)';
+  });
+  cardNumInput?.addEventListener('blur', () => {
+    if (cardNumInput.value.replace(/\D/g, '').length === 16) cardBrandHint.hidden = true;
+  });
+  cardExpInput?.addEventListener('input', () => {
+    const digits = cardExpInput.value.replace(/\D/g, '').slice(0, 4);
+    cardExpInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+  });
+  cardCvvInput?.addEventListener('input', () => {
+    cardCvvInput.value = cardCvvInput.value.replace(/\D/g, '').slice(0, 4);
+  });
+  const fillSampleCardBtn = el('button', { type: 'button', class: 'button button-outline button-small', text: 'Use sample card (4242 •••• 4242)' });
+  fillSampleCardBtn.addEventListener('click', () => {
+    const nameInput = cardNameField.querySelector('input');
+    if (nameInput && !nameInput.value.trim()) nameInput.value = checkoutForm.elements.namedItem('fullName')?.value || profile.name || 'Card Holder';
+    if (cardNumInput) cardNumInput.value = '4242 4242 4242 4242';
+    if (cardExpInput) cardExpInput.value = '12/28';
+    if (cardCvvInput) cardCvvInput.value = '123';
+    cardBrandHint.hidden = true;
+    clearFieldErrors(cardDetailsBox);
+  });
+  const cardDetailsBox = el('div', { id: 'shopping-card-details', class: 'shopping-card-details', hidden: true },
+    el('div', { class: 'shopping-card-details-header' },
+      el('div', {}, el('strong', { text: 'Enter card details' }), el('p', { class: 'review-muted', text: 'Simulated checkout — enter a 16-digit card number or click to fill sample card details.' })),
+      fillSampleCardBtn
+    ),
+    el('div', { class: 'ui-form-grid' },
+      el('div', { class: 'shopping-span-full' }, cardNameField),
+      el('div', { class: 'shopping-span-full' }, cardNumField),
+      cardExpField,
+      cardCvvField
+    )
+  );
+  const syncPaymentView = () => {
+    cardDetailsBox.hidden = !cardRadio.checked;
+  };
+  codRadio.addEventListener('change', syncPaymentView);
+  cardRadio.addEventListener('change', syncPaymentView);
+  const payment = el('fieldset', { class: 'shopping-payment-options' }, el('legend', { class: 'visually-hidden', text: 'Choose a payment method' }), el('label', { class: 'shopping-payment-option' }, codRadio, el('span', {}, el('strong', { text: 'Cash on delivery' }), el('small', { text: 'Pay in cash when your bag is delivered to your address.' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '₱' })), el('label', { class: 'shopping-payment-option' }, cardRadio, el('span', {}, el('strong', { text: 'Credit / Debit Card' }), el('small', { text: 'Enter your card details below (simulated — no real charge).' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '▭' })));
+  checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '02' }), el('div', {}, el('h2', { text: 'How would you like to pay?' }), el('p', { text: 'Choose Cash on delivery or enter your card details.' }))), payment, cardDetailsBox), el('div', { id: 'shopping-checkout-stock-notice' }, issueNotice(data)), el('p', { id: 'shopping-checkout-feedback', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'shopping-checkout-actions' }, el('a', { href: 'cart.php', class: 'text-button', text: '← Back to your bag' }), el('button', { type: 'submit', id: 'place-sample-order', class: 'button button-primary', disabled: !data.totals.itemCount || data.issues.length > 0, text: 'Place order →' })), el('p', { class: 'shopping-submit-note', text: 'Your order is saved to your account. Card payments are simulated.' }));
   checkoutSummary = summary(data, { checkout: true });
   content.replaceChildren(el('div', { class: 'shopping-layout shopping-checkout-layout' }, checkoutForm, checkoutSummary));
   enhanceAddressFields(checkoutForm);
@@ -175,12 +239,29 @@ function validateCheckout(form) {
   const invalid = (name, message) => { const control = form.elements.namedItem(name); const field = control instanceof RadioNodeList ? control[0] : control; setFieldError(field, message); errors.push(field); };
   if (value('fullName').length < 2) invalid('fullName', 'Enter your full name with at least 2 characters.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) invalid('email', 'Enter a valid email address, such as name@example.com.');
-  if (!/^(?:0|\+?63)9\d{9}$/.test(value('phone').replace(/[\s()-]/g, ''))) invalid('phone', 'Enter a Philippine mobile number: 09XXXXXXXXX or +639XXXXXXXXX.');
+  const phoneCheck = validatePhMobile(value('phone'));
+  if (!phoneCheck.valid) invalid('phone', phoneCheck.message);
   if (value('address').length < 10) invalid('address', 'Enter your street address and barangay (at least 10 characters).');
   if (value('city').length < 2) invalid('city', 'Enter your city or municipality.');
   if (value('province').length < 2) invalid('province', 'Enter your province or Metro Manila.');
   if (!/^\d{4}$/.test(value('postalCode'))) invalid('postalCode', 'Enter a 4-digit Philippine postal code.');
-  if (!['Cash on delivery', 'Simulated card'].includes(value('payment'))) invalid('payment', 'Choose a sample payment method.');
+  if (!['Cash on delivery', 'Simulated card'].includes(value('payment'))) invalid('payment', 'Choose a payment method.');
+  if (value('payment') === 'Simulated card') {
+    if (value('cardName').length < 2) invalid('cardName', 'Enter the cardholder name.');
+    if (!/^\d{16}$/.test(value('cardNumber').replace(/\s+/g, ''))) invalid('cardNumber', 'Enter a 16-digit card number (or click "Use sample card").');
+    const expMatch = value('cardExpiry').match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+    if (!expMatch) {
+      invalid('cardExpiry', 'Enter expiry date as MM/YY (e.g. 12/28).');
+    } else {
+      const expM = Number(expMatch[1]);
+      const expY = 2000 + Number(expMatch[2]);
+      const now = new Date();
+      if (expY < now.getFullYear() || (expY === now.getFullYear() && expM < now.getMonth() + 1)) {
+        invalid('cardExpiry', 'This card is expired. Enter a future expiry date.');
+      }
+    }
+    if (!/^\d{3,4}$/.test(value('cardCvv'))) invalid('cardCvv', 'Enter a 3 or 4-digit CVV security code.');
+  }
   if (errors.length) { errors[0]?.focus(); checkoutFeedback('Check the highlighted details. Your other information is still here.'); return null; }
   try {
     const uid = getDemoState()?.profile?.id || 1;
@@ -191,7 +272,7 @@ function validateCheckout(form) {
       postalCode: value('postalCode'),
     }));
   } catch {}
-  return { name: value('fullName'), email: value('email'), phone: value('phone'), address: `${value('address')}, ${value('city')}, ${value('province')} ${value('postalCode')}`, payment: value('payment') };
+  return { name: value('fullName'), email: value('email'), phone: phoneCheck.normalized || value('phone'), address: `${value('address')}, ${value('city')}, ${value('province')} ${value('postalCode')}`, payment: value('payment') };
 }
 async function placeOrder(event) {
   event.preventDefault(); if (placingOrder) return;
@@ -228,12 +309,13 @@ async function placeOrder(event) {
 function renderConfirmation() {
   const state = getDemoState(); const id = new URLSearchParams(location.search).get('id');
   const order = state.orders.find((item) => item.id === id && Number(item.customerId) === Number(state.profile.id));
-  if (!order) { content.replaceChildren(emptyState('We couldn’t find that sample order.', 'You can check your saved orders or start a new story in the collection.', 'orders.php', 'View my orders')); return; }
+  if (!order) { content.replaceChildren(emptyState('We couldn’t find that order.', 'You can check your saved orders or continue shopping in the collection.', 'orders.php', 'View my orders')); return; }
   const products = new Map(state.products.filter((product) => isProductVisible(state, product)).map((product) => [Number(product.id), product]));
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
   const totals = { itemCount, subtotal: order.total, shipping: 0, total: order.total, items: order.items.map((item) => ({ product: { ...(products.get(Number(item.productId)) || {}), id: item.productId, name: item.name, price: item.unitPrice }, quantity: item.quantity, lineTotal: item.unitPrice * item.quantity, status: item.status })) };
-  content.replaceChildren(el('header', { class: 'shopping-success-heading' }, el('span', { class: 'shopping-success-check', 'aria-hidden': 'true', text: '✓' }), el('p', { class: 'eyebrow', text: 'A NEW STORY BEGINS' }), el('h1', { text: 'A little heritage, on its way.' }), el('p', { text: `Thank you, ${order.customer.name.split(' ')[0]}. Your order is saved.` }), el('span', { class: 'shopping-reference', text: order.id }), el('p', { class: 'shopping-demo-note', text: 'Your order is saved. Cash on delivery or simulated payment applies; no card has been charged.' })), el('div', { class: 'shopping-layout shopping-confirmation-layout' }, el('div', { class: 'shopping-confirmation-details' }, el('section', { class: 'ui-card shopping-form-section' }, el('h2', { text: 'The details, all together.' }), el('dl', { class: 'shopping-confirmation-meta' }, el('div', {}, el('dt', { text: 'Order reference' }), el('dd', { text: order.id })), el('div', {}, el('dt', { text: 'Placed on' }), el('dd', { text: order.date })), el('div', {}, el('dt', { text: 'Status' }), el('dd', {}, el('span', { class: 'status-pill', 'data-status': order.status, text: order.status }))), el('div', {}, el('dt', { text: 'Payment method' }), el('dd', { text: order.payment })))), el('section', { class: 'ui-card shopping-form-section' }, el('h2', { text: 'Your delivery details' }), el('div', { class: 'shopping-delivery-address' }, el('strong', { text: order.customer.name }), el('p', { text: order.customer.address }), el('p', { text: order.customer.phone }), el('p', { text: order.customer.email })))), summary({ totals }, { confirmation: true })), el('div', { class: 'shopping-confirmation-actions' }, el('a', { href: `orders.php?id=${encodeURIComponent(order.id)}`, class: 'button button-primary', text: 'View my orders →' }), el('a', { href: 'catalog.php', class: 'button button-outline', text: 'Continue exploring' })));
-  document.title = `${order.id} · Order | BAG’Oliya`;
+  const paymentDisplay = order.payment === 'Simulated card' ? 'Credit / Debit Card (Paid — Simulated)' : order.payment;
+  content.replaceChildren(el('header', { class: 'shopping-success-heading' }, el('span', { class: 'shopping-success-check', 'aria-hidden': 'true', text: '✓' }), el('p', { class: 'eyebrow', text: 'ORDER CONFIRMED' }), el('h1', { text: 'Thank you for your order.' }), el('p', { text: `Thank you, ${order.customer.name.split(' ')[0]}. Your order has been placed and saved to your account.` }), el('span', { class: 'shopping-reference', text: order.id }), el('p', { class: 'shopping-demo-note', text: 'Your order is confirmed. Cash on delivery or simulated card payment applies; no real card has been charged.' })), el('div', { class: 'shopping-layout shopping-confirmation-layout' }, el('div', { class: 'shopping-confirmation-details' }, el('section', { class: 'ui-card shopping-form-section' }, el('h2', { text: 'Order details' }), el('dl', { class: 'shopping-confirmation-meta' }, el('div', {}, el('dt', { text: 'Order reference' }), el('dd', { text: order.id })), el('div', {}, el('dt', { text: 'Placed on' }), el('dd', { text: order.date })), el('div', {}, el('dt', { text: 'Status' }), el('dd', {}, el('span', { class: 'status-pill', 'data-status': order.status, text: order.status }))), el('div', {}, el('dt', { text: 'Payment method' }), el('dd', { text: paymentDisplay })))), el('section', { class: 'ui-card shopping-form-section' }, el('h2', { text: 'Your delivery details' }), el('div', { class: 'shopping-delivery-address' }, el('strong', { text: order.customer.name }), el('p', { text: order.customer.address }), el('p', { text: order.customer.phone }), el('p', { text: order.customer.email })))), summary({ totals }, { confirmation: true })), el('div', { class: 'shopping-confirmation-actions' }, el('a', { href: `orders.php?id=${encodeURIComponent(order.id)}`, class: 'button button-primary', text: 'View my orders →' }), el('a', { href: 'catalog.php', class: 'button button-outline', text: 'Continue shopping' })));
+  document.title = `${order.id} · Order confirmed | BAG’Oliya`;
 }
 function refreshShopping() {
   if (placingOrder) return;

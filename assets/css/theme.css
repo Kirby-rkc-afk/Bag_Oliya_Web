@@ -118,7 +118,7 @@
 [data-theme="dark"] :is(.maker-directory-card, .maker-profile-hero) { background: var(--surface); border-color: var(--line); }
 [data-theme="dark"] .maker-avatar { border-color: var(--surface); }
 [data-theme="dark"] :is(.maker-filter-field, .maker-card-location, .maker-profile-person, .maker-bag-placeholder, .shopping-totals > div, .shopping-demo-note, .shopping-quantity button, .shopping-remove, .shopping-submit-note, .shopping-confirmation-meta dt) { color: var(--muted); }
-[data-theme="dark"] :is(.maker-filter-field input, .maker-filter-field select, .maker-shop-filters input, .maker-shop-filters select, .shopping-quantity, .shopping-field input, .shopping-payment-option) { background: var(--field-surface); color: var(--ink); border-color: var(--line); }
+[data-theme="dark"] :is(.maker-filter-field input, .maker-filter-field select, .maker-shop-filters input, .maker-shop-filters select, .shopping-quantity, .shopping-field input, .shopping-field select, .shopping-payment-option) { background: var(--field-surface); color: var(--ink); border-color: var(--line); }
 [data-theme="dark"] :is(.maker-card-bottom, .maker-collection, .maker-illustrative-note, .shopping-cart-table td, .shopping-totals .shopping-grand-total, .shopping-summary-items) { border-color: var(--line); }
 [data-theme="dark"] .shopping-cart-table th { background: var(--surface-alt); color: var(--muted); border-color: var(--line); }
 [data-theme="dark"] .shopping-steps { color: var(--muted); }

@@ -290,6 +290,33 @@ function productForm() {
   form.append(el('div', { class: 'seller-form-layout' }, card('The essentials', el('div', { class: 'ui-form-grid' }, el('div', { class: 'seller-span-full' }, field('Piece name', input('name', product.name, { maxlength: 100, placeholder: 'Give your piece a name' }))), field('Category', select('category', categoryValues, product.category)), field('Material', input('material', product.material, { placeholder: 'e.g. Abaca', maxlength: 60 })), field('Color', input('color', product.color, { placeholder: 'e.g. Natural', maxlength: 40 })), field('Regular price (₱)', input('price', product.price, { type: 'number', min: '0.01', step: '0.01', inputmode: 'decimal' })), field('Sale price (₱)', input('salePrice', product.salePrice ?? '', { type: 'number', min: '0.01', step: '0.01', inputmode: 'decimal', placeholder: 'Optional' }), 'Leave blank to use the regular price.'), field('Stock available', input('stock', product.stock, { type: 'number', min: 0, step: 1, inputmode: 'numeric' })), el('div', { class: 'seller-span-full' }, field('About this piece', textarea('description', product.description, 5), 'Share the details, materials, and little things that make it special.')), el('label', { class: 'seller-checkbox seller-span-full' }, active, el('span', {}, el('strong', { text: 'Visible in my shop' }), el('small', { text: 'You control your shop visibility. Administrator moderation still applies.' }))))), el('aside', { class: 'ui-card seller-panel' }, el('h2', { text: 'A photo worth a closer look' }), imageField('Main product image', 'image', product.image, 'JPG, PNG, or WebP. Maximum 2 MB. Your first photo is the main image.', original), el('p', { class: 'seller-soft-copy', text: 'Use a clear photo of the actual piece, with a little room around the edges.' }))));
   const submit = el('button', { class: 'button button-primary', type: 'submit', text: original ? 'Save changes' : 'Add to my collection' });
   form.append(el('p', { class: 'seller-form-feedback', role: 'status' }), el('div', { class: 'seller-form-actions' }, el('a', { class: 'button button-outline', href: queryLink('products'), text: 'Cancel' }), submit));
+  const priceCtrl = form.elements.namedItem('price');
+  const saleCtrl = form.elements.namedItem('salePrice');
+  const payoutHint = el('small', { 'data-bo-live-hint': 'payout', hidden: true, style: 'display:block;font-size:10.5px;font-weight:600;margin-top:5px;' });
+  saleCtrl?.parentElement?.append(payoutHint);
+  const syncPayoutHint = (isBlur = false) => {
+    const p = Number(priceCtrl?.value || 0);
+    const sTxt = String(saleCtrl?.value || '').trim();
+    const s = sTxt ? Number(sTxt) : null;
+    if (s !== null && p > 0 && (s <= 0 || s >= p)) {
+      payoutHint.hidden = false;
+      payoutHint.textContent = `⚠ Sale price must be lower than regular price (${money(p)}).`;
+      payoutHint.style.color = 'var(--error, #b43c2f)';
+      return;
+    }
+    const activePrice = s !== null && s > 0 ? s : p;
+    if (activePrice > 0 && !isBlur) {
+      payoutHint.hidden = false;
+      payoutHint.textContent = `✓ 90% Seller Net Payout: ${money(activePrice * 0.9)} · 10% Platform Fee: ${money(activePrice * 0.1)}`;
+      payoutHint.style.color = 'var(--green, #2e6b3e)';
+    } else {
+      payoutHint.hidden = true;
+    }
+  };
+  priceCtrl?.addEventListener('input', () => syncPayoutHint(false));
+  saleCtrl?.addEventListener('input', () => syncPayoutHint(false));
+  priceCtrl?.addEventListener('blur', () => syncPayoutHint(true));
+  saleCtrl?.addEventListener('blur', () => syncPayoutHint(true));
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); if (savePending || submit.disabled) return;
     clearFieldErrors(form); feedback(form, '');

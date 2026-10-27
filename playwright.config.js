@@ -14,7 +14,7 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     browserName: 'chromium',
-    ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
+    channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge',
     viewport: { width: 1280, height: 800 },
     reducedMotion: 'reduce',
     actionTimeout: 45000,

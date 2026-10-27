@@ -7,7 +7,7 @@ require_once __DIR__.'/repository.php';
 /** Canonical page names are shared by entry guards and legacy redirects. */
 function app_pages(): array {
     return [
-        'index.php'=>null, 'catalog.php'=>null, 'product.php'=>null,
+        'index.php'=>null, 'catalog.php'=>null, 'product.php'=>null, 'reviews.php'=>null,
         'makers.php'=>null, 'maker.php'=>null, 'our-story.php'=>null,
         'login.php'=>null, 'register.php'=>null, 'access-denied.php'=>null,
         'forgot-password.php'=>null, 'reset-password.php'=>null,

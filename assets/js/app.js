@@ -397,6 +397,24 @@ function addToCart(id, amount = 1) {
   syncProductQuantity();
 }
 
+async function buyNow(id, amount = 1) {
+  const product = productMap.get(id);
+  if (!product || Number(product.stock) <= 0) return;
+  const desired = Math.max(1, Math.min(Number(product.stock), Math.floor(Number(amount) || 1)));
+  if (!getDemoState().session) {
+    if (!rememberCartIntent(id, desired)) { toast('Your browser could not keep this bag choice. Allow site storage and try again, or sign in first.'); return; }
+    location.assign('login.php?next=checkout.php');
+    return;
+  }
+  const line = state.cart.find((item) => item.id === id);
+  const current = line?.quantity || 0;
+  if (!line) state.cart.push({ id, quantity: desired });
+  else line.quantity = Math.min(Number(product.stock), current + desired <= Number(product.stock) ? current + desired : Math.max(current, desired));
+  persist(); renderCounts(); renderCart(); syncProductQuantity();
+  if (!await flushLists()) { toast(getSaveError()); return; }
+  window.location.assign('checkout.php');
+}
+
 function quantityControl(product, quantity, context) {
   return node('div', { class: 'quantity-control', role: 'group', 'aria-label': `Quantity for ${product.name}` },
     node('button', { type: 'button', 'data-action': `${context}-decrease`, 'data-id': product.id, disabled: quantity <= 1, 'aria-label': `Decrease quantity of ${product.name}` }, icon('minus')),
@@ -491,7 +509,9 @@ function renderProduct(id, preserveSelection = false) {
         node('div', {}, node('dt', { text: 'Color' }), node('dd', { text: product.color })),
         node('div', {}, node('dt', { text: 'Availability' }), node('dd', { 'data-product-availability': '', text: `${product.stock} pieces available` }))),
       node('div', { class: 'product-purchase' }, qty,
-        node('button', { type: 'button', class: 'button button-primary detail-add', 'data-action': 'product-add', 'data-id': product.id }, icon('bag'), 'Add to bag'), saveButton(product)),
+        node('button', { type: 'button', class: 'button button-primary detail-add', 'data-action': 'product-add', 'data-id': product.id }, icon('bag'), 'Add to bag'),
+        node('button', { type: 'button', class: 'button button-outline detail-buy-now', 'data-action': 'product-buy-now', 'data-id': product.id }, 'Buy now'),
+        saveButton(product)),
       node('p', { class: 'detail-stock-note', id: 'product-stock-note' }),
       node('details', { class: 'product-accordion', open: true }, node('summary', { text: 'The details' }), node('ul', {}, product.details.map((detail) => node('li', { text: detail })))),
       node('details', { class: 'product-accordion' }, node('summary', { text: 'Meet the maker' }), node('p', { text: product.story }), node('p', { class: 'maker-studio-link-wrap' }, node('a', { href: `maker.php?id=${product.creatorId || 1}`, class: 'text-button', text: `Visit ${product.creator}’s studio →` }))),
@@ -544,9 +564,11 @@ function syncProductQuantity() {
   const decrease = $('#product-page-details [data-action="product-decrease"]');
   const increase = $('#product-page-details [data-action="product-increase"]');
   const add = $('#product-page-details [data-action="product-add"]');
+  const buyNowBtn = $('#product-page-details [data-action="product-buy-now"]');
   if (decrease) decrease.disabled = state.selectedQuantity <= 1 || available === 0;
   if (increase) increase.disabled = state.selectedQuantity >= available;
   if (add) add.disabled = available === 0;
+  if (buyNowBtn) buyNowBtn.disabled = Number(product.stock) <= 0;
   const note = $('#product-stock-note');
   const availability = $('[data-product-availability]');
   if (availability) availability.textContent = `${product.stock} pieces available`;
@@ -672,6 +694,7 @@ async function handleClick(event) {
   else if (action === 'save') toggleSaved(id);
   else if (action === 'add') addToCart(id);
   else if (action === 'product-add') addToCart(id, state.selectedQuantity);
+  else if (action === 'product-buy-now') { await buyNow(id, state.selectedQuantity); return; }
   else if (action === 'product-increase') { state.selectedQuantity += 1; syncProductQuantity(); }
   else if (action === 'product-decrease') { state.selectedQuantity -= 1; syncProductQuantity(); }
   else if (action === 'cart-increase') updateCartQuantity(id, 1);

@@ -27,8 +27,8 @@ app_page_start(basename(__FILE__));
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180">
   <link rel="stylesheet" href="assets/css/motion.css">
-  <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css"><link rel="stylesheet" href="assets/css/customer.css">
-  <script type="module" src="assets/js/customer-ui.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css?v=18"><link rel="stylesheet" href="assets/css/customer.css">
+  <script type="module" src="assets/js/customer-ui.js?v=21"></script>
   <link rel="stylesheet" href="assets/css/public-shell.css">
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/uploads.css">
@@ -41,7 +41,7 @@ app_page_start(basename(__FILE__));
     <div class="customer-heading"><div><p class="eyebrow">MY ACCOUNT</p><h1>Your profile.</h1><p>The everyday details that make this account yours.</p></div></div>
       <section class="ui-card profile-card customer-detail-card" aria-labelledby="profile-title"><div class="customer-card-heading"><h2 id="profile-title">Personal information</h2><span id="profile-initials" class="profile-initials" aria-hidden="true">MS</span></div>
         <p class="customer-muted">Keep your contact details up to date.</p>
-        <div class="loading-form-region" data-loading-region aria-busy="true"><div data-loading-placeholder><?php echo app_loading_skeleton('form', 'Loading your profile…'); ?></div><div data-loading-content inert><form id="profile-form" method="post" novalidate><div class="ui-form-grid">
+        <div class="loading-form-region" data-loading-region aria-busy="true"><div data-loading-placeholder><?php echo app_loading_skeleton('form', 'Loading your profile…'); ?></div><div data-loading-content inert><form id="profile-form" method="post" data-otp-code="<?php echo htmlspecialchars((string)(getenv('APP_DEMO_OTP') ?: '123456'), ENT_QUOTES, 'UTF-8'); ?>" novalidate><div class="ui-form-grid">
           <label class="ui-field">Full name<input name="name" autocomplete="name" required></label>
           <label class="ui-field">Email address<input name="email" type="email" autocomplete="email" required></label>
           <label class="ui-field">Mobile number<input name="phone" type="tel" autocomplete="tel" placeholder="09XXXXXXXXX" required></label>

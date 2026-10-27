@@ -540,3 +540,6 @@
   }
 }
 
+
+.bo-gcash-phone-wrap { position: relative; display: flex; align-items: center; width: 100%; margin-top: 7px; }
+.bo-gcash-phone-wrap input { margin-top: 0 !important; padding-left: 56px !important; }

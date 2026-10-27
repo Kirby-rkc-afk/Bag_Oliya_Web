@@ -52,7 +52,7 @@ function app_config(): array {
     $config = array_merge(['db_host'=>'127.0.0.1', 'db_port'=>3306, 'db_name'=>$testing ? 'bagoliya_test_db' : 'bagoliya_db', 'db_user'=>'root', 'db_password'=>'', 'trusted_proxy_ips'=>[]], is_array($local) ? $local : []);
     foreach (['db_host','db_port','db_name','db_user','db_password'] as $key) { $value = getenv(strtoupper($key)); if ($value !== false) $config[$key] = $value; }
     $trusted = getenv('APP_TRUSTED_PROXY_IPS');
-    if ($trusted !== false) $config['trusted_proxy_ips'] = array_values(array_filter(array_map('trim', explode(',', $trusted))));
+    if ($trusted !== false && !$testing) $config['trusted_proxy_ips'] = array_values(array_filter(array_map('trim', explode(',', $trusted))));
     if (!is_array($config['trusted_proxy_ips']) || array_diff($config['trusted_proxy_ips'], ['127.0.0.1', '::1'])) app_fail('Trusted proxies must be explicitly configured loopback addresses.', 500);
     if ($testing && $config['db_name'] !== 'bagoliya_test_db') app_fail('Testing must use bagoliya_test_db.', 500);
     if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$config['db_name'])) app_fail('Invalid database configuration.', 500);

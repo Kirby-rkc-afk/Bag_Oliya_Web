@@ -27,10 +27,10 @@ app_page_start(basename(__FILE__));
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180">
   <link rel="stylesheet" href="assets/css/motion.css">
-  <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css"><link rel="stylesheet" href="assets/css/customer.css">
-  <script type="module" src="assets/js/customer-ui.js"></script>
+  <link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css?v=18"><link rel="stylesheet" href="assets/css/customer.css">
+  <script type="module" src="assets/js/customer-ui.js?v=19"></script>
   <link rel="stylesheet" href="assets/css/public-shell.css">
-  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/theme.css?v=18">
   <link rel="stylesheet" href="assets/css/uploads.css">
   <script type="module" src="assets/js/uploads.js"></script>
 </head>
