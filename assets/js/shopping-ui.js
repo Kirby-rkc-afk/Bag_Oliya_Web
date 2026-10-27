@@ -4,7 +4,7 @@ import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { readLists, saveLists, flushLists, getSaveError } from './backend.js';
 import { getDemoState, saveDemoState, logActivity, isProductVisible } from './demo-store.js';
 import { cartTotals } from './catalog-data.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, enhanceAddressFields } from './ui-utils.js';
 
 const CART_KEY = 'bagoliya:frontend:v1';
 const page = document.body.dataset.page;
@@ -114,7 +114,7 @@ async function changeQuantity(id, change) {
   }
 }
 async function removeLine(line) {
-  if (!confirmAction(`Remove ${line.product?.name || 'this unavailable piece'} from your shopping bag?`)) return;
+  if (!await confirmAction(`Remove ${line.product?.name || 'this unavailable piece'} from your shopping bag?`, { title: 'Remove piece' })) return;
   const data = snapshot();
   if (await writeCart(data.lines.filter((item) => item.id !== line.id).map((item) => ({ id: item.id, quantity: item.requested })))) {
     showToast('Piece removed from your bag.');
@@ -158,12 +158,15 @@ function renderCheckoutPage() {
   const data = snapshot(); acceptedSignature = data.signature;
   if (!data.totals.itemCount && !data.lines.length) { content.replaceChildren(emptyState('Choose a piece before checkout.', 'Your shopping bag is empty. Find something with a story worth carrying.')); return; }
   const profile = data.state.profile || {};
+  let savedLocalAddr = {};
+  try { savedLocalAddr = JSON.parse(localStorage.getItem(`bagoliya:saved-addr:${profile.id || 1}`) || '{}') || {}; } catch {}
   checkoutForm = el('form', { id: 'shopping-checkout-form', class: 'shopping-checkout-form', novalidate: true });
-  checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '01' }), el('div', {}, el('h2', { text: 'Your delivery details' }), el('p', { text: 'A name and a place for your new companion.' }))), el('div', { class: 'ui-form-grid' }, formField('Full name', 'fullName', profile.name, { autocomplete: 'name', placeholder: 'First and last name', maxlength: 100 }), formField('Email address', 'email', profile.email, { type: 'email', autocomplete: 'email', placeholder: 'you@example.com' }), formField('Mobile number', 'phone', profile.phone, { type: 'tel', autocomplete: 'tel', placeholder: '09XXXXXXXXX' }), el('div', { class: 'shopping-field-spacer' }), el('div', { class: 'shopping-span-full' }, formField('Street address and barangay', 'address', profile.address, { autocomplete: 'street-address', placeholder: 'House number, street, subdivision, barangay', maxlength: 250 })), formField('City or municipality', 'city', profile.city, { autocomplete: 'address-level2', placeholder: 'City or municipality', maxlength: 100 }), formField('Province', 'province', profile.province, { autocomplete: 'address-level1', placeholder: 'Province or Metro Manila', maxlength: 100 }), formField('Postal code', 'postalCode', profile.postalCode, { inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '4-digit postal code', maxlength: 4 }))));
+  checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '01' }), el('div', {}, el('h2', { text: 'Your delivery details' }), el('p', { text: 'A name and a place for your new companion.' }))), el('div', { class: 'ui-form-grid' }, formField('Full name', 'fullName', profile.name, { autocomplete: 'name', placeholder: 'First and last name', maxlength: 100 }), formField('Email address', 'email', profile.email, { type: 'email', autocomplete: 'email', placeholder: 'you@example.com' }), formField('Mobile number', 'phone', profile.phone, { type: 'tel', autocomplete: 'tel', placeholder: '09XXXXXXXXX' }), el('div', { class: 'shopping-field-spacer' }), el('div', { class: 'shopping-span-full' }, formField('Street address and barangay', 'address', profile.address || savedLocalAddr.address || '', { autocomplete: 'street-address', placeholder: 'House number, street, subdivision, barangay', maxlength: 250 })), formField('City or municipality', 'city', profile.city || savedLocalAddr.city || '', { autocomplete: 'address-level2', placeholder: 'City or municipality', maxlength: 100 }), formField('Province', 'province', profile.province || savedLocalAddr.province || '', { autocomplete: 'address-level1', placeholder: 'Province or Metro Manila', maxlength: 100 }), formField('Postal code', 'postalCode', profile.postalCode || savedLocalAddr.postalCode || '', { inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '4-digit postal code', maxlength: 4 }))));
   const payment = el('fieldset', { class: 'shopping-payment-options' }, el('legend', { class: 'visually-hidden', text: 'Choose a sample payment method' }), el('label', { class: 'shopping-payment-option' }, el('input', { type: 'radio', name: 'payment', value: 'Cash on delivery', checked: true }), el('span', {}, el('strong', { text: 'Cash on delivery' }), el('small', { text: 'Pay when your bag arrives. Simulated for this preview.' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '₱' })), el('label', { class: 'shopping-payment-option' }, el('input', { type: 'radio', name: 'payment', value: 'Simulated card' }), el('span', {}, el('strong', { text: 'Card payment preview' }), el('small', { text: 'Simulated card payment. No card details or charges.' })), el('span', { class: 'shopping-payment-symbol', 'aria-hidden': 'true', text: '▭' })));
   checkoutForm.append(el('section', { class: 'ui-card shopping-form-section' }, el('div', { class: 'shopping-form-section-heading' }, el('span', { text: '02' }), el('div', {}, el('h2', { text: 'How would you like to pay?' }), el('p', { text: 'A simple choice for this sample order.' }))), payment), el('div', { id: 'shopping-checkout-stock-notice' }, issueNotice(data)), el('p', { id: 'shopping-checkout-feedback', role: 'status', 'aria-live': 'polite' }), el('div', { class: 'shopping-checkout-actions' }, el('a', { href: 'cart.php', class: 'text-button', text: '← Back to your bag' }), el('button', { type: 'submit', id: 'place-sample-order', class: 'button button-primary', disabled: !data.totals.itemCount || data.issues.length > 0, text: 'Place order →' })), el('p', { class: 'shopping-submit-note', text: 'Your order is saved to your account. Card payments are simulated.' }));
   checkoutSummary = summary(data, { checkout: true });
   content.replaceChildren(el('div', { class: 'shopping-layout shopping-checkout-layout' }, checkoutForm, checkoutSummary));
+  enhanceAddressFields(checkoutForm);
   checkoutForm.addEventListener('submit', placeOrder);
 }
 function validateCheckout(form) {
@@ -179,6 +182,15 @@ function validateCheckout(form) {
   if (!/^\d{4}$/.test(value('postalCode'))) invalid('postalCode', 'Enter a 4-digit Philippine postal code.');
   if (!['Cash on delivery', 'Simulated card'].includes(value('payment'))) invalid('payment', 'Choose a sample payment method.');
   if (errors.length) { errors[0]?.focus(); checkoutFeedback('Check the highlighted details. Your other information is still here.'); return null; }
+  try {
+    const uid = getDemoState()?.profile?.id || 1;
+    localStorage.setItem(`bagoliya:saved-addr:${uid}`, JSON.stringify({
+      address: value('address'),
+      city: value('city'),
+      province: value('province'),
+      postalCode: value('postalCode'),
+    }));
+  } catch {}
   return { name: value('fullName'), email: value('email'), phone: value('phone'), address: `${value('address')}, ${value('city')}, ${value('province')} ${value('postalCode')}`, payment: value('payment') };
 }
 async function placeOrder(event) {
@@ -201,14 +213,17 @@ async function placeOrder(event) {
       if (Number.isInteger(num) && num >= maxSeq && num < 999999) maxSeq = num;
     }
   }
-  const orderId = `${prefix}${maxSeq + 1}`;
-  const order = { id: orderId, customerId: latest.state.profile.id, createdAt: new Date().toISOString(), date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), status: 'Pending', payment: customer.payment, total: latest.totals.total, customer: { name: customer.name, email: customer.email, phone: customer.phone, address: customer.address }, items: latest.totals.items.map(({ product, quantity }, index) => ({ id: `${orderId}-ITEM-${index + 1}`, productId: product.id, name: product.name, quantity, unitPrice: product.price, sellerId: product.sellerId, status: 'Pending', stockReserved: true, stockRestored: false })) };
-  latest.state.orders.unshift(order);
-  for (const item of order.items) { const product = latest.state.products.find((entry) => Number(entry.id) === item.productId); product.stock = Math.max(0, Number(product.stock) - item.quantity); }
-  logActivity(latest.state, 'ORDER_CREATED', `${order.id} · ${order.items.length} product lines · ${money(order.total)}`, customer.name);
-  if (!await saveDemoState(latest.state)) { placingOrder = false; submit.disabled = false; submit.classList.remove('is-loading'); submit.textContent = 'Place order →'; checkoutFeedback(getSaveError()); return; }
+  const nextSeq = Math.max(maxSeq + 1, Number(latest.state.nextOrderSeq) || 0);
+  const orderId = `${prefix}${nextSeq}`;
+  const nextState = structuredClone(latest.state);
+  const order = { id: orderId, customerId: nextState.profile.id, createdAt: new Date().toISOString(), date: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), status: 'Pending', payment: customer.payment, total: latest.totals.total, customer: { name: customer.name, email: customer.email, phone: customer.phone, address: customer.address }, items: latest.totals.items.map(({ product, quantity }, index) => ({ id: `${orderId}-ITEM-${index + 1}`, productId: product.id, name: product.name, quantity, unitPrice: product.price, sellerId: product.sellerId, status: 'Pending', stockReserved: true, stockRestored: false })) };
+  nextState.orders.unshift(order);
+  for (const item of order.items) { const product = nextState.products.find((entry) => Number(entry.id) === item.productId); if (product) product.stock = Math.max(0, Number(product.stock) - item.quantity); }
+  logActivity(nextState, 'ORDER_CREATED', `${order.id} · ${order.items.length} product lines · ${money(order.total)}`, customer.name);
+  if (!await saveDemoState(nextState)) { placingOrder = false; submit.disabled = false; submit.classList.remove('is-loading'); submit.textContent = 'Place order →'; checkoutFeedback(getSaveError()); return; }
   window.dispatchEvent(new Event('bagoliya:cart-updated'));
-  location.assign(`confirmation.php?id=${encodeURIComponent(order.id)}`);
+  const confirmedOrder = getDemoState().orders?.[0]?.id || order.id;
+  location.assign(`confirmation.php?id=${encodeURIComponent(confirmedOrder)}`);
 }
 function renderConfirmation() {
   const state = getDemoState(); const id = new URLSearchParams(location.search).get('id');

@@ -1,4 +1,6 @@
 import { getDemoState } from './demo-store.js';
+import { requestApi } from './backend.js';
+import { el, getLiveNotifications, markLocalNotifIdsRead, formatNotificationTime } from './ui-utils.js';
 
 // Shared storefront chrome. Only trusted, repository-owned markup is inserted here.
 const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -29,7 +31,10 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
       <a class="icon-button header-account" id="account-open" href="account.php" aria-label="My account"><svg class="icon"><use href="#i-user"/></svg></a>
       <a class="icon-button" id="saved-toggle" href="wishlist.php" aria-label="My wishlist"><svg class="icon"><use href="#i-heart"/></svg><span class="count-badge saved-count" data-saved-count>0</span></a>
       <button class="icon-button cart-trigger" id="cart-open" aria-label="Open shopping bag"><svg class="icon"><use href="#i-bag"/></svg><span class="count-badge" data-cart-count>0</span></button>
-      <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
+      <div class="header-notif-wrap">
+        <a class="icon-button header-notifications" id="notifications-open" href="notifications.php" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" hidden><svg class="icon"><use href="#i-bell"/></svg><span class="count-badge" id="notifications-count" hidden>0</span></a>
+        <div id="site-notif-dropdown" class="workspace-notif-dropdown" role="dialog" aria-label="Live notifications" hidden></div>
+      </div>
       <button class="icon-button menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation" aria-controls="primary-nav" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
     </div>
   </div>
@@ -51,11 +56,101 @@ const dialogsMarkup = `<dialog id="cart-dialog" class="drawer" aria-labelledby="
   <dialog id="privacy-dialog" class="small-dialog" aria-labelledby="preview-title"><div class="dialog-heading"><h2 id="preview-title">About BAG’Oliya</h2><button class="icon-button" data-close-dialog aria-label="Close preview information"><svg class="icon"><use href="#i-close"/></svg></button></div><p>BAG’Oliya is a student project in development. Products, prices, photos, and maker profiles are illustrative. The hero image is AI generated.</p><p>Your shopping bag, wishlist, and orders are saved to your account. Cash on delivery and simulated card payment are available; no live card payment is processed.</p></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>`;
 
+function bindSiteNotificationDropdown() {
+  const bell = document.getElementById('notifications-open');
+  const dropdown = document.getElementById('site-notif-dropdown');
+  if (!bell || !dropdown || bell.dataset.bound === '1') return;
+  bell.dataset.bound = '1';
+
+  const renderDropdown = () => {
+    const state = getDemoState();
+    const notifications = getLiveNotifications(state);
+    const unread = notifications.filter((item) => !item.read).length;
+
+    dropdown.replaceChildren();
+    const title = el('h3', { text: 'Live notifications' });
+    const pill = el('span', { class: 'status-pill', 'data-status': unread ? 'Pending' : 'Resolved', text: unread ? `${unread} new` : 'All read' });
+    const headerRight = el('div', { style: 'display:flex;align-items:center;gap:8px;' }, pill);
+
+    if (unread > 0) {
+      const markAllBtn = el('button', { type: 'button', class: 'text-button', style: 'font-size:10px;', text: 'Mark all read' });
+      markAllBtn.addEventListener('click', async () => {
+        markLocalNotifIdsRead(state, notifications.map((n) => n.id));
+        if (notifications.some((n) => n.dbId)) {
+          try { await requestApi('notifications-read', { all: true }); } catch {}
+        }
+        syncNotificationBadge();
+        renderDropdown();
+      });
+      headerRight.append(markAllBtn);
+    }
+
+    dropdown.append(el('div', { class: 'workspace-notif-dropdown-header' }, title, headerRight));
+
+    if (notifications.length === 0) {
+      dropdown.append(el('div', { class: 'workspace-notif-dropdown-empty', text: 'No new messages or delivery alerts.' }));
+    } else {
+      const list = el('ul', { class: 'workspace-notif-dropdown-list' });
+      notifications.slice(0, 6).forEach((item) => {
+        const link = el('a', { class: 'workspace-notif-dropdown-link', href: item.href || 'notifications.php' },
+          el('strong', { text: item.title }),
+          el('p', { text: item.message }),
+          item.createdAt ? el('time', { text: formatNotificationTime(item.createdAt) }) : null,
+        );
+        link.addEventListener('click', () => {
+          markLocalNotifIdsRead(state, [item.id]);
+          if (item.dbId) requestApi('notifications-read', { id: item.dbId }).catch(() => {});
+        });
+        const card = el('li', { class: `workspace-notif-dropdown-item${item.read ? '' : ' is-unread'}` }, link);
+        if (!item.read) {
+          const markReadBtn = el('button', { type: 'button', class: 'text-button workspace-notif-mark-btn', text: 'Mark read' });
+          markReadBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            markLocalNotifIdsRead(state, [item.id]);
+            if (item.dbId) {
+              try { await requestApi('notifications-read', { id: item.dbId }); } catch {}
+            }
+            syncNotificationBadge();
+            renderDropdown();
+          });
+          card.append(markReadBtn);
+        }
+        list.append(card);
+      });
+      dropdown.append(list);
+    }
+
+    dropdown.append(
+      el('div', { class: 'workspace-notif-dropdown-footer' },
+        el('a', { href: 'notifications.php', class: 'text-button', text: 'See all notifications →' }),
+      ),
+    );
+  };
+
+  bell.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const isClosed = dropdown.hidden;
+    dropdown.hidden = !isClosed;
+    bell.setAttribute('aria-expanded', String(isClosed));
+    if (isClosed) renderDropdown();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (dropdown.hidden) return;
+    if (!dropdown.contains(event.target) && !bell.contains(event.target)) {
+      dropdown.hidden = true;
+      bell.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
 function finishShellHydration(page) {
   const account = document.getElementById('account-open');
   const state = getDemoState();
   const session = state.session;
   syncNotificationBadge();
+  bindSiteNotificationDropdown();
   if (account) {
     account.href = session ? 'account.php' : 'login.php';
     const profileName = state.profile?.name || session?.name;
@@ -100,12 +195,14 @@ function syncNotificationBadge() {
   const badge = document.getElementById('notifications-count');
   if (!link || !badge) return;
   link.hidden = !state.session;
-  const unread = (state.notifications || []).filter(item => !item.readAt).length;
+  const unread = getLiveNotifications(state).filter((item) => !item.read).length;
   badge.textContent = String(unread);
   badge.hidden = unread === 0;
   link.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications');
 }
-window.addEventListener('storage', event => { if (event.key === 'bagoliya:workspace:v1') syncNotificationBadge(); });
+window.addEventListener('storage', (event) => {
+  if (!event.key || event.key === 'bagoliya:workspace:v1' || event.key.startsWith('bagoliya:read-notifs:')) syncNotificationBadge();
+});
 
 export function mountSiteShell() {
   const page = document.body.dataset.page;

@@ -9,8 +9,8 @@ app_page_start(basename(__FILE__));
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4a2f23">
   <title>Delivery updates — BAG’Oliya</title><script src="assets/js/theme.js"></script>
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/motion.css"><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css"><link rel="stylesheet" href="assets/css/customer.css"><link rel="stylesheet" href="assets/css/public-shell.css"><link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/notifications.css">
-  <script type="module" src="assets/js/customer-ui.js"></script><script type="module" src="assets/js/notifications.js"></script>
+  <link rel="stylesheet" href="assets/css/motion.css"><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/workspace.css?v=10"><link rel="stylesheet" href="assets/css/customer.css"><link rel="stylesheet" href="assets/css/public-shell.css?v=10"><link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/notifications.css?v=10">
+  <script type="module" src="assets/js/customer-ui.js?v=10"></script><script type="module" src="assets/js/notifications.js?v=10"></script>
 </head>
 <body data-page="notifications">
   <div id="site-header" data-loading-region aria-busy="true"><?php echo app_loading_skeleton('header', 'Loading BAG’Oliya navigation…'); ?></div>

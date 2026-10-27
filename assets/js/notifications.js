@@ -1,6 +1,7 @@
 import './app.js';
-import { backendState, requestApi } from './backend.js';
-import { el, showToast, withButtonBusy } from './ui-utils.js';
+import { requestApi } from './backend.js';
+import { getDemoState } from './demo-store.js';
+import { el, showToast, withButtonBusy, getLiveNotifications, markLocalNotifIdsRead, formatNotificationTime } from './ui-utils.js';
 import { finishLoading } from './loading.js';
 
 const region = document.getElementById('notifications-content');
@@ -10,7 +11,7 @@ let saving = false;
 function mountNotificationsNav() {
   const nav = document.getElementById('customer-nav');
   if (!nav || nav.classList.contains('customer-sidebar')) return;
-  const state = backendState() || {};
+  const state = getDemoState() || {};
   const links = [['account.php', 'Profile', 'account'], ['delivery.php', 'Delivery details', 'delivery'], ['orders.php', 'My orders', 'orders'], ['wishlist.php', 'Wishlist', 'wishlist'], ['seller-application.php', 'Seller application', 'seller-application'], ['notifications.php', 'Notifications', 'notifications'], ['settings.php', 'Settings', 'settings']];
   if (state.session?.role === 'Seller') links[4] = ['seller.php', 'Seller studio', 'seller'];
   else if (state.session?.role === 'Administrator') links[4] = ['admin.php', 'Administration', 'admin'];
@@ -45,61 +46,77 @@ function mountNotificationsNav() {
   syncMenu();
 }
 
-function dateLabel(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-async function markRead(button, body) {
+async function markRead(button, item = null, allNotifications = []) {
   if (saving) return;
   saving = true;
-  feedback.hidden = true;
+  if (feedback) feedback.hidden = true;
+  const state = getDemoState();
   try {
-    await withButtonBusy(button, () => requestApi('notifications-read', body), 'Marking updates as read');
+    if (item) {
+      markLocalNotifIdsRead(state, [item.id]);
+      if (item.dbId) {
+        await withButtonBusy(button, () => requestApi('notifications-read', { id: item.dbId }), 'Marking update as read');
+      }
+    } else {
+      markLocalNotifIdsRead(state, allNotifications.map((n) => n.id));
+      if (allNotifications.some((n) => n.dbId)) {
+        await withButtonBusy(button, () => requestApi('notifications-read', { all: true }), 'Marking updates as read');
+      }
+    }
     mountNotificationsNav();
-renderNotifications();
-    feedback.textContent = body.all ? 'All your delivery updates are marked as read.' : 'Delivery update marked as read.';
-    feedback.classList.remove('is-error');
-    feedback.hidden = false;
+    renderNotifications();
+    if (feedback) {
+      feedback.textContent = item ? 'Notification marked as read.' : 'All notifications marked as read.';
+      feedback.classList.remove('is-error');
+      feedback.hidden = false;
+    }
     if (typeof BroadcastChannel === 'function') {
       const channel = new BroadcastChannel('bagoliya:records'); channel.postMessage('changed'); channel.close();
     }
-    window.dispatchEvent(new StorageEvent('storage', { key: 'bagoliya:workspace:v1' }));
   } catch (error) {
-    feedback.textContent = error.message || 'Your delivery updates could not be saved. Please try again.';
-    feedback.classList.add('is-error'); feedback.hidden = false;
-  } finally { saving = false; }
+    if (feedback) {
+      feedback.textContent = error.message || 'Your notifications could not be saved. Please try again.';
+      feedback.classList.add('is-error');
+      feedback.hidden = false;
+    }
+  } finally {
+    saving = false;
+  }
 }
 
 export function renderNotifications() {
   if (!region) return;
-  const state = backendState();
-  const notifications = state?.notifications || [];
-  const unread = notifications.filter(item => !item.readAt).length;
-  document.getElementById('notifications-unread').textContent = unread ? `${unread} unread` : 'All caught up';
+  const state = getDemoState();
+  const notifications = getLiveNotifications(state);
+  const unread = notifications.filter((item) => !item.read).length;
+  const unreadEl = document.getElementById('notifications-unread');
+  if (unreadEl) unreadEl.textContent = unread ? `${unread} unread` : 'All caught up';
   region.replaceChildren();
   if (!notifications.length) {
-    region.append(el('div', { class: 'notification-empty' }, el('h2', {}, 'Your updates will arrive here.'), el('p', {}, 'When a seller packs, ships, or delivers your bag, you can follow the update here. Cancellations appear here too.'), el('a', { class: 'button button-outline', href: 'orders.php' }, 'View my orders')));
+    region.append(el('div', { class: 'notification-empty' }, el('h2', {}, 'Your updates will arrive here.'), el('p', {}, 'When a seller packs, ships, or delivers your bag, or replies to your inquiry, you can follow the live update here.'), el('a', { class: 'button button-outline', href: 'orders.php' }, 'View my orders')));
     finishLoading(region);
     return;
   }
   const all = el('button', { type: 'button', class: 'button button-outline', disabled: !unread }, 'Mark all as read');
-  all.addEventListener('click', () => markRead(all, { all: true }));
-  const tools = el('div', { class: 'notification-tools' }, el('p', {}, 'Your latest 100 delivery updates. These updates are saved in your account.'), all);
-  const list = el('ul', { class: 'notification-list', 'aria-label': 'Delivery updates' });
+  all.addEventListener('click', () => markRead(all, null, notifications));
+  const tools = el('div', { class: 'notification-tools' }, el('p', {}, 'Your live delivery milestones, messages, and account updates in one place.'), all);
+  const list = el('ul', { class: 'notification-list', 'aria-label': 'Live notifications' });
   for (const notification of notifications) {
     const titleId = `notification-title-${notification.id}`;
-    const item = el('li', { class: `notification-card${notification.readAt ? '' : ' is-unread'}`, 'data-notification-id': notification.id },
-      el('div', { class: 'notification-card-heading' }, el('h2', { id: titleId }, notification.title), notification.readAt ? null : el('span', { class: 'notification-unread-label' }, 'Unread')),
+    const item = el('li', { class: `notification-card${notification.read ? '' : ' is-unread'}`, 'data-notification-id': notification.id },
+      el('div', { class: 'notification-card-heading' }, el('h2', { id: titleId }, notification.title), notification.read ? null : el('span', { class: 'notification-unread-label' }, 'Unread')),
       el('p', { class: 'notification-message' }, notification.message),
-      el('time', { datetime: notification.createdAt }, dateLabel(notification.createdAt)));
-    const actions = el('div', { class: 'notification-actions' }, el('a', { href: `orders.php?id=${encodeURIComponent(notification.orderId)}` }, 'View order'));
-    if (!notification.readAt) {
+      notification.createdAt ? el('time', { datetime: notification.createdAt }, formatNotificationTime(notification.createdAt)) : null);
+    const openLink = el('a', { href: notification.href || 'orders.php' }, notification.actionLabel || 'View details →');
+    openLink.addEventListener('click', () => markLocalNotifIdsRead(state, [notification.id]));
+    const actions = el('div', { class: 'notification-actions' }, openLink);
+    if (!notification.read) {
       const read = el('button', { type: 'button', class: 'text-button', 'aria-describedby': titleId }, 'Mark as read');
-      read.addEventListener('click', () => markRead(read, { id: notification.id }));
+      read.addEventListener('click', () => markRead(read, notification, notifications));
       actions.append(read);
     }
-    item.append(actions); list.append(item);
+    item.append(actions);
+    list.append(item);
   }
   region.append(tools, list);
   finishLoading(region);
@@ -107,5 +124,9 @@ export function renderNotifications() {
 
 mountNotificationsNav();
 renderNotifications();
-window.addEventListener('storage', event => { if (event.key === 'bagoliya:workspace:v1') mountNotificationsNav();
-renderNotifications(); });
+window.addEventListener('storage', (event) => {
+  if (!event.key || event.key === 'bagoliya:workspace:v1' || event.key.startsWith('bagoliya:read-notifs:')) {
+    mountNotificationsNav();
+    renderNotifications();
+  }
+});

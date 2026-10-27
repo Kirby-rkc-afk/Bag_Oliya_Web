@@ -4,7 +4,7 @@ import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { requestApi, readLists, getSaveError } from './backend.js';
 import { getDemoState, saveDemoState, logActivity, isProductVisible } from './demo-store.js';
 import { allItemsPending, canCancelOrder, cancelCustomerOrder, createOrderIssue, canEditCustomerIssue, updateCustomerIssue, ISSUE_TYPES } from './order-model.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy, enhanceAddressFields } from './ui-utils.js';
 import { readCartIntent } from './cart-intent.js';
 import { initPasswordVisibility } from './password-visibility.js';
 import { authReturnPath } from './auth-return.js';
@@ -157,6 +157,7 @@ function initDelivery() {
   const keys = ['address', 'city', 'province', 'postalCode'];
   const profile = getDemoState().profile || {};
   keys.forEach((key) => { field(form, key).value = profile[key] || ''; });
+  enhanceAddressFields(form);
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form); setFeedback('delivery-feedback', '');
     if (value(form, 'address').length < 10) setFieldError(field(form, 'address'), 'Enter your complete street address (at least 10 characters).');
@@ -271,7 +272,7 @@ async function cancelOrder(id) {
   const order = ownOrders(state).find((item) => String(item.id) === String(id));
   const customerId = state.profile?.id;
   if (!order || !canCancelOrder(order, customerId)) { showToast('You can cancel only when every item in your order is Pending.'); renderOrders(); return; }
-  if (!confirmAction(`Cancel all items in order ${order.id}? Reserved stock will be returned to the shops.`)) return;
+  if (!await confirmAction(`Cancel all items in order ${order.id}? Reserved stock will be returned to the shops.`, { title: 'Cancel order', danger: true })) return;
   const result = cancelCustomerOrder(state, { orderId: order.id, customerId });
   if (!result.ok) { showToast(result.error, 'error'); renderOrders(); return; }
   logActivity(state, 'ORDER_CANCELLED', `Customer cancelled all Pending items in ${order.id}.`);
@@ -535,7 +536,7 @@ function renderApplicationStatus(application) {
       const next = getDemoState();
       const current = applicationFor(next);
       if (!current || String(current.id) !== String(application.id) || current.status !== 'Pending' || current.deletedAt) { showToast('Only your own Pending application can be withdrawn.', 'error'); loadApplication(); return; }
-      if (!confirmAction('Withdraw this Pending application? Its submitted details will stay in your application history. You can submit a new application later.')) return;
+      if (!await confirmAction('Withdraw this Pending application? Its submitted details will stay in your application history. You can submit a new application later.', { title: 'Withdraw application' })) return;
       withdraw.disabled = true;
       current.status = 'Withdrawn';
       next.sellerApplication = applicationFor(next);

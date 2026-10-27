@@ -170,5 +170,11 @@ function app_project(array $state, ?array $actor): array {
         $reviewSummaries[$key]['count']++; $reviewSummaries[$key]['total'] += $review['rating'];
     }
     foreach ($reviewSummaries as &$summary) { $summary['average'] = round($summary['total'] / $summary['count'], 1); unset($summary['total']); } unset($summary);
-    return ['version'=>1,'revision'=>$state['revision'], 'products'=>$products,'creators'=>$creators,'categories'=>$state['categories'],'users'=>$users,'applications'=>$applications,'orders'=>$orders,'issues'=>$issues,'reviews'=>$reviews,'reviewSummaries'=>(object)$reviewSummaries,'reviewModerationHistory'=>$admin ? ($state['reviewModerationHistory'] ?? []) : [],'logs'=>$admin ? array_slice($state['logs'],0,300) : [],'profile'=>$actor ? app_profile($actor) : [],'session'=>$actor ? ['role'=>$actor['role'],'userId'=>$actor['id']] : null,'sellerApplication'=>app_latest_application($applications,$actor['id'] ?? null)];
+    $maxOrderSeq = 1000;
+    foreach ($state['orders'] ?? [] as $existingOrder) {
+        if (preg_match('/^BO-\d{4}-(\d{4,6})$/', (string)($existingOrder['id'] ?? ''), $matches)) {
+            $maxOrderSeq = max($maxOrderSeq, (int)$matches[1]);
+        }
+    }
+    return ['version'=>1,'revision'=>$state['revision'],'nextOrderSeq'=>$maxOrderSeq + 1, 'products'=>$products,'creators'=>$creators,'categories'=>$state['categories'],'users'=>$users,'applications'=>$applications,'orders'=>$orders,'issues'=>$issues,'reviews'=>$reviews,'reviewSummaries'=>(object)$reviewSummaries,'reviewModerationHistory'=>$admin ? ($state['reviewModerationHistory'] ?? []) : [],'logs'=>$admin ? array_slice($state['logs'],0,300) : [],'profile'=>$actor ? app_profile($actor) : [],'session'=>$actor ? ['role'=>$actor['role'],'userId'=>$actor['id']] : null,'sellerApplication'=>app_latest_application($applications,$actor['id'] ?? null)];
 }

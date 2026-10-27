@@ -189,6 +189,9 @@ test('reports count item lines separately from units and use historical non-canc
   assert.deepEqual(report.statusCounts, [{ status: 'Pending', count: 2 }, { status: 'Packed', count: 1 }, { status: 'Shipped', count: 1 }, { status: 'Delivered', count: 1 }, { status: 'Cancelled', count: 1 }]);
   assert.equal(report.lines[0].unitPrice, 1200);
   assert.equal(report.lines[0].lineTotal, 2400);
+  assert.equal(report.lines[0].commission, 240);
+  assert.equal(report.lines[0].netEarnings, 2160);
+  assert.deepEqual(report.financials, { commissionRate: 0.1, platformCommission: 915, deliveredCommission: 85, sellerNetOrderValue: 8235, sellerNetDelivered: 765 });
   assert.equal(archiveIssue(state, { issueId: 'ISSUE-1001', adminId: 3, reason: 'Retain this report in archived history.' }).ok, true);
   assert.deepEqual(buildReport(state).totals, { lineCount: 6, orderCount: 5, units: 6, orderValue: 9150, deliveredValue: 850, cancelledLines: 1, openIssues: 1 });
   assert.equal(buildReport(state, { sellerId: 'seller-1' }).totals.openIssues, 0);

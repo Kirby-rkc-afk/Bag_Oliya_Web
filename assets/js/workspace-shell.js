@@ -1,32 +1,11 @@
 import { getDemoState, CURRENT_SELLER_ID, CURRENT_ADMIN_ID } from './demo-store.js';
 import { requestApi } from './backend.js';
-import { el, withButtonBusy } from './ui-utils.js';
+import { el, withButtonBusy, getLiveNotifications, markLocalNotifIdsRead, formatNotificationTime } from './ui-utils.js';
 import { finishLoading } from './loading.js';
 
 const sellerLinks = [['dashboard', 'Overview'], ['products', 'My products'], ['product-form', 'Add product'], ['shop', 'Shop profile'], ['orders', 'Orders & fulfillment'], ['issues', 'Order issues']];
 const adminLinks = [['dashboard', 'Overview'], ['sellers', 'Seller applications'], ['orders', 'Order oversight'], ['issues', 'Order issues'], ['products', 'Product moderation'], ['categories', 'Categories'], ['creators', 'Shop moderation'], ['users', 'Users'], ['reviews', 'Review moderation'], ['recovery', 'Password recovery'], ['logs', 'Activity logs']];
 let navigationListeners;
-
-function workspaceAlerts(state, admin) {
-  if (admin) {
-    const pendingApps = (state.applications || []).filter((item) => !item.deletedAt && item.status === 'Pending').length;
-    const openIssues = (state.issues || []).filter((item) => !item.deletedAt && item.status !== 'Resolved').length;
-    const pendingRecovery = (state.recoveryRequests || []).filter((item) => item.status === 'Pending').length;
-    return [
-      { title: 'Pending seller applications', count: pendingApps, detail: pendingApps ? `${pendingApps} maker application${pendingApps === 1 ? '' : 's'} awaiting review.` : 'No pending seller applications right now.', href: 'admin.php?view=sellers&status=Pending', action: 'Review applications' },
-      { title: 'Open order issues', count: openIssues, detail: openIssues ? `${openIssues} customer or seller report${openIssues === 1 ? '' : 's'} awaiting resolution.` : 'All reported order issues are resolved.', href: 'admin.php?view=issues&status=Open', action: 'Review issues' },
-      { title: 'Password recovery requests', count: pendingRecovery, detail: pendingRecovery ? `${pendingRecovery} account recovery request${pendingRecovery === 1 ? '' : 's'} awaiting verification.` : 'No pending password recovery requests.', href: 'admin.php?view=recovery&status=Pending', action: 'Open recovery queue' },
-    ];
-  }
-  const pendingItems = (state.orders || []).reduce((sum, order) => sum + (order.items || []).filter((item) => String(item.sellerId) === String(CURRENT_SELLER_ID) && ['Pending', 'Packed'].includes(item.status)).length, 0);
-  const openIssues = (state.issues || []).filter((item) => !item.deletedAt && String(item.sellerId) === String(CURRENT_SELLER_ID) && item.status !== 'Resolved').length;
-  const lowStock = (state.products || []).filter((item) => String(item.sellerId) === String(CURRENT_SELLER_ID) && !item.removed && Number(item.stock) <= 2).length;
-  return [
-    { title: 'Order items to fulfill', count: pendingItems, detail: pendingItems ? `${pendingItems} item${pendingItems === 1 ? '' : 's'} currently Pending or Packed and awaiting shipment.` : 'All your shop order items are shipped or up to date.', href: 'seller.php?view=orders', action: 'Manage orders' },
-    { title: 'Open product issues', count: openIssues, detail: openIssues ? `${openIssues} customer issue${openIssues === 1 ? '' : 's'} open for your shop.` : 'No open product issues for your shop.', href: 'seller.php?view=issues', action: 'View issues' },
-    { title: 'Low or out-of-stock pieces', count: lowStock, detail: lowStock ? `${lowStock} piece${lowStock === 1 ? '' : 's'} with 2 or fewer left in stock.` : 'All active pieces have healthy stock.', href: 'seller.php?view=products', action: 'Check inventory' },
-  ];
-}
 
 function setFeedback(id, message, error = false) {
   const target = document.getElementById(id);
@@ -36,81 +15,72 @@ function setFeedback(id, message, error = false) {
   target.classList.toggle('is-error', Boolean(error));
 }
 
+function workspaceNotifs(state, admin) {
+  const roleOverride = admin ? 'Administrator' : 'Seller';
+  return getLiveNotifications(state, { roleOverride, sellerIdOverride: admin ? '' : CURRENT_SELLER_ID });
+}
+
 function renderWorkspaceNotifications(container, admin, syncBadge) {
   let saving = false;
-  const dateLabel = (value) => {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
-  };
+  const roleOverride = admin ? 'Administrator' : 'Seller';
   const render = () => {
     const state = getDemoState();
-    const alerts = workspaceAlerts(state, admin);
-    const activeAlerts = alerts.reduce((sum, item) => sum + item.count, 0);
-    const notifications = state.notifications || [];
-    const unread = notifications.filter((item) => !item.readAt).length;
+    const notifications = workspaceNotifs(state, admin);
+    const unread = notifications.filter((item) => !item.read).length;
     syncBadge();
-
-    const alertCard = el('section', { class: 'ui-card workspace-account-card', 'aria-labelledby': 'workspace-alerts-title' },
-      el('div', { class: 'workspace-card-heading' },
-        el('h2', { id: 'workspace-alerts-title', text: admin ? 'Administration queue' : 'Studio action items' }),
-        el('span', { class: 'status-pill', 'data-status': activeAlerts ? 'Pending' : 'Resolved', text: activeAlerts ? `${activeAlerts} needing attention` : 'All clear' }),
-      ),
-      el('p', { class: 'ui-muted workspace-card-lead', text: admin ? 'Direct shortcuts to pending reviews and open reports in your workspace.' : 'Direct shortcuts to order items and customer questions in your studio.' }),
-      el('div', { class: 'workspace-alert-list' }, ...alerts.map((item) => el('article', { class: 'workspace-alert-item' },
-        el('div', { class: 'workspace-alert-copy' },
-          el('div', { class: 'workspace-alert-heading' },
-            el('h3', { text: item.title }),
-            el('span', { class: 'status-pill', 'data-status': item.count ? 'Pending' : 'Resolved', text: item.count ? `${item.count} active` : 'Up to date' }),
-          ),
-          el('p', { class: 'ui-muted', text: item.detail }),
-        ),
-        el('a', { class: 'button button-outline', href: item.href, text: `${item.action} →` }),
-      ))),
-    );
 
     const feedback = el('p', { id: 'notifications-feedback', class: 'workspace-form-feedback', role: 'status', hidden: true });
     const updatesRegion = el('div', { id: 'notifications-content' });
-    const markRead = async (button, body) => {
+
+    const markRead = async (button, item = null) => {
       if (saving) return;
       saving = true;
       feedback.hidden = true;
       try {
-        await withButtonBusy(button, () => requestApi('notifications-read', body), 'Marking updates as read');
+        if (item) {
+          markLocalNotifIdsRead(state, [item.id], roleOverride);
+          if (item.dbId) await withButtonBusy(button, () => requestApi('notifications-read', { id: item.dbId }), 'Marking as read');
+        } else {
+          markLocalNotifIdsRead(state, notifications.map((n) => n.id), roleOverride);
+          if (notifications.some((n) => n.dbId)) await withButtonBusy(button, () => requestApi('notifications-read', { all: true }), 'Marking all as read');
+        }
         render();
-        setFeedback('notifications-feedback', body.all ? 'All your account updates are marked as read.' : 'Update marked as read.');
+        setFeedback('notifications-feedback', item ? 'Message marked as read.' : 'All messages marked as read.');
       } catch (error) {
-        setFeedback('notifications-feedback', error.message || 'Your updates could not be saved. Please try again.', true);
-      } finally { saving = false; }
+        setFeedback('notifications-feedback', error.message || 'Could not update notification status.', true);
+      } finally {
+        saving = false;
+      }
     };
 
     if (!notifications.length) {
       updatesRegion.append(
         el('div', { class: 'notification-empty' },
-          el('h3', { text: 'No account updates yet.' }),
-          el('p', { class: 'ui-muted', text: 'Order and account notifications saved to your profile will appear here.' }),
+          el('h3', { text: 'No live notifications right now.' }),
+          el('p', { class: 'ui-muted', text: 'Incoming order updates, customer messages, and account alerts will appear here.' }),
         ),
       );
     } else {
       const markAll = el('button', { type: 'button', class: 'button button-outline', disabled: !unread, text: 'Mark all as read' });
-      markAll.addEventListener('click', () => markRead(markAll, { all: true }));
-      const tools = el('div', { class: 'notification-tools' }, el('p', { class: 'ui-muted', text: 'Your latest account and delivery updates.' }), markAll);
-      const list = el('ul', { class: 'notification-list', 'aria-label': 'Account updates' });
+      markAll.addEventListener('click', () => markRead(markAll, null));
+      const tools = el('div', { class: 'notification-tools' }, el('p', { class: 'ui-muted', text: 'Click any message to open the conversation or order directly.' }), markAll);
+      const list = el('ul', { class: 'notification-list', 'aria-label': 'Live notifications' });
       for (const notification of notifications) {
         const titleId = `notification-title-${notification.id}`;
-        const item = el('li', { class: `notification-card${notification.readAt ? '' : ' is-unread'}`, 'data-notification-id': notification.id },
+        const item = el('li', { class: `notification-card${notification.read ? '' : ' is-unread'}`, 'data-notification-id': notification.id },
           el('div', { class: 'notification-card-heading' },
             el('h3', { id: titleId, text: notification.title }),
-            notification.readAt ? null : el('span', { class: 'notification-unread-label', text: 'Unread' }),
+            notification.read ? null : el('span', { class: 'notification-unread-label', text: 'New' }),
           ),
           el('p', { class: 'notification-message', text: notification.message }),
-          el('time', { datetime: notification.createdAt, text: dateLabel(notification.createdAt) }),
+          notification.createdAt ? el('time', { datetime: notification.createdAt, text: formatNotificationTime(notification.createdAt) }) : null,
         );
-        const actions = el('div', { class: 'notification-actions' },
-          el('a', { href: `${admin ? 'admin.php' : 'seller.php'}?view=orders`, text: 'View workspace orders' }),
-        );
-        if (!notification.readAt) {
+        const openLink = el('a', { href: notification.href, text: notification.actionLabel || 'Open message →' });
+        openLink.addEventListener('click', () => markLocalNotifIdsRead(state, [notification.id], roleOverride));
+        const actions = el('div', { class: 'notification-actions' }, openLink);
+        if (!notification.read) {
           const readBtn = el('button', { type: 'button', class: 'text-button', 'aria-describedby': titleId, text: 'Mark as read' });
-          readBtn.addEventListener('click', () => markRead(readBtn, { id: notification.id }));
+          readBtn.addEventListener('click', () => markRead(readBtn, notification));
           actions.append(readBtn);
         }
         item.append(actions);
@@ -121,19 +91,20 @@ function renderWorkspaceNotifications(container, admin, syncBadge) {
 
     const updatesCard = el('section', { class: 'ui-card workspace-account-card', 'aria-labelledby': 'workspace-updates-title' },
       el('div', { class: 'workspace-card-heading' },
-        el('h2', { id: 'workspace-updates-title', text: 'Account & delivery updates' }),
+        el('h2', { id: 'workspace-updates-title', text: 'Live notifications' }),
         el('span', { id: 'notifications-unread', class: 'status-pill', 'data-status': unread ? 'Pending' : 'Resolved', text: unread ? `${unread} unread` : 'All caught up' }),
       ),
       feedback,
       updatesRegion,
     );
-    container.replaceChildren(alertCard, updatesCard);
+    container.replaceChildren(updatesCard);
   };
   render();
 }
 
 export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overview', description = '' }) {
   const admin = role === 'Administrator' || role === 'Admin';
+  const roleOverride = admin ? 'Administrator' : 'Seller';
   const page = admin ? 'admin.php' : 'seller.php';
   const links = admin ? adminLinks : sellerLinks;
   const placeholder = document.getElementById('workspace-shell');
@@ -143,7 +114,7 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
   const { signal } = navigationListeners;
   const notificationsView = new URLSearchParams(location.search).get('view') === 'notifications';
   const effectiveTitle = notificationsView ? 'Notifications.' : title;
-  const effectiveDescription = notificationsView ? (admin ? 'Stay on top of pending applications, order issues, recovery requests, and account updates.' : 'Stay on top of order fulfillment, customer issues, and account updates.') : description;
+  const effectiveDescription = notificationsView ? 'Live messages, customer inquiries, and order updates for your workspace.' : description;
   const contentId = notificationsView ? 'workspace-shared-content' : 'workspace-content';
 
   document.body.classList.add('workspace-body');
@@ -166,10 +137,11 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
         <button class="workspace-menu-button" aria-expanded="false" aria-controls="workspace-nav" aria-label="Toggle workspace navigation">☰</button>
         <span class="workspace-path">BAG’Oliya <span>/</span> ${admin ? 'Administration' : 'Seller studio'}</span>
         <div class="workspace-topbar-actions">
-          <a id="workspace-notifications-open" class="workspace-notif-button${notificationsView ? ' active' : ''}" href="${page}?view=notifications"${notificationsView ? ' aria-current="page"' : ''} aria-label="Notifications">
+          <button id="workspace-notifications-open" type="button" class="workspace-notif-button${notificationsView ? ' active' : ''}" aria-label="Notifications" aria-expanded="false" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span id="workspace-notifications-count" class="workspace-notif-badge" hidden>0</span>
-          </a>
+          </button>
+          <div id="workspace-notif-dropdown" class="workspace-notif-dropdown" role="dialog" aria-label="Live notifications" hidden></div>
         </div>
       </header>
       <main id="main" class="workspace-main-content"><div class="workspace-page-heading"><div><p class="eyebrow">${admin ? 'KEEP THINGS RUNNING BEAUTIFULLY' : 'A LITTLE CRAFT. A LOT OF POSSIBILITY.'}</p><h1 id="workspace-title" tabindex="-1"></h1><p id="workspace-description"></p></div><span class="workspace-demo-badge">CONNECTED</span></div><div id="${contentId}"></div><p class="workspace-footnote">Changes are saved to your BAG’Oliya account.</p></main>
@@ -184,17 +156,115 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
 
   const syncWorkspaceNotifications = () => {
     const current = getDemoState();
-    const unread = (current.notifications || []).filter((item) => !item.readAt).length;
-    const total = unread + workspaceAlerts(current, admin).reduce((sum, item) => sum + item.count, 0);
+    const unread = workspaceNotifs(current, admin).filter((item) => !item.read).length;
     const bell = placeholder.querySelector('#workspace-notifications-open');
     const badge = placeholder.querySelector('#workspace-notifications-count');
     if (!bell || !badge) return;
-    badge.textContent = String(total);
-    badge.hidden = total < 1;
-    bell.setAttribute('aria-label', total ? `Notifications (${total} active)` : 'Notifications');
+    badge.textContent = String(unread);
+    badge.hidden = unread < 1;
+    bell.setAttribute('aria-label', unread ? `Notifications (${unread} unread)` : 'Notifications');
   };
   syncWorkspaceNotifications();
   window.addEventListener('storage', () => syncWorkspaceNotifications(), { signal });
+
+  const bell = placeholder.querySelector('#workspace-notifications-open');
+  const dropdown = placeholder.querySelector('#workspace-notif-dropdown');
+
+  const renderDropdown = () => {
+    if (!dropdown) return;
+    const current = getDemoState();
+    const notifications = workspaceNotifs(current, admin);
+    const unread = notifications.filter((item) => !item.read).length;
+
+    dropdown.replaceChildren();
+
+    const title = el('h3', { text: 'Live notifications' });
+    const pill = el('span', { class: 'status-pill', 'data-status': unread ? 'Pending' : 'Resolved', text: unread ? `${unread} new` : 'All read' });
+    const headerRight = el('div', { style: 'display:flex;align-items:center;gap:8px;' }, pill);
+
+    if (unread > 0) {
+      const markAllBtn = el('button', { type: 'button', class: 'text-button', style: 'font-size:10px;', text: 'Mark all read' });
+      markAllBtn.addEventListener('click', async () => {
+        markLocalNotifIdsRead(current, notifications.map((n) => n.id), roleOverride);
+        if (notifications.some((n) => n.dbId)) {
+          try { await requestApi('notifications-read', { all: true }); } catch {}
+        }
+        syncWorkspaceNotifications();
+        renderDropdown();
+      });
+      headerRight.append(markAllBtn);
+    }
+
+    dropdown.append(el('div', { class: 'workspace-notif-dropdown-header' }, title, headerRight));
+
+    if (notifications.length === 0) {
+      dropdown.append(el('div', { class: 'workspace-notif-dropdown-empty', text: 'No new messages or order alerts.' }));
+    } else {
+      const list = el('ul', { class: 'workspace-notif-dropdown-list' });
+      notifications.slice(0, 6).forEach((item) => {
+        const link = el('a', { class: 'workspace-notif-dropdown-link', href: item.href },
+          el('strong', { text: item.title }),
+          el('p', { text: item.message }),
+          item.createdAt ? el('time', { text: formatNotificationTime(item.createdAt) }) : null,
+        );
+        link.addEventListener('click', () => {
+          markLocalNotifIdsRead(current, [item.id], roleOverride);
+          if (item.dbId) requestApi('notifications-read', { id: item.dbId }).catch(() => {});
+        });
+
+        const card = el('li', { class: `workspace-notif-dropdown-item${item.read ? '' : ' is-unread'}` }, link);
+        if (!item.read) {
+          const markReadBtn = el('button', { type: 'button', class: 'text-button workspace-notif-mark-btn', text: 'Mark read' });
+          markReadBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            markLocalNotifIdsRead(current, [item.id], roleOverride);
+            if (item.dbId) {
+              try { await requestApi('notifications-read', { id: item.dbId }); } catch {}
+            }
+            syncWorkspaceNotifications();
+            renderDropdown();
+          });
+          card.append(markReadBtn);
+        }
+        list.append(card);
+      });
+      dropdown.append(list);
+    }
+
+    dropdown.append(
+      el('div', { class: 'workspace-notif-dropdown-footer' },
+        el('a', { href: 'notifications.php', class: 'text-button', text: 'See all notifications →' }),
+      ),
+    );
+  };
+
+  bell?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!dropdown) return;
+    const isClosed = dropdown.hidden;
+    dropdown.hidden = !isClosed;
+    bell.classList.toggle('is-open', isClosed);
+    bell.setAttribute('aria-expanded', String(isClosed));
+    if (isClosed) renderDropdown();
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!dropdown || dropdown.hidden) return;
+    if (!dropdown.contains(event.target) && !bell.contains(event.target)) {
+      dropdown.hidden = true;
+      bell.classList.remove('is-open');
+      bell.setAttribute('aria-expanded', 'false');
+    }
+  }, { signal });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown && !dropdown.hidden) {
+      dropdown.hidden = true;
+      bell.classList.remove('is-open');
+      bell.setAttribute('aria-expanded', 'false');
+      bell.focus();
+    }
+  }, { signal });
   if (notificationsView) renderWorkspaceNotifications(document.getElementById('workspace-shared-content'), admin, syncWorkspaceNotifications);
 
   const sidebar = placeholder.querySelector('.workspace-sidebar');

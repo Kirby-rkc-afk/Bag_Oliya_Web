@@ -1,6 +1,6 @@
 import { getDemoState, saveDemoState, getSaveError, logActivity, approveSellerApplication, CURRENT_ADMIN_ID } from './demo-store.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, iconSvg, downloadCsv, downloadExcelReport, printCorporateReport, createExportDropdown } from './ui-utils.js';
 import { mountWorkspaceShell } from './workspace-shell.js';
 import { ITEM_STATUSES, resolveOrderIssue, archiveIssue } from './order-model.js';
 import { buildReport, reportDate } from './reporting.js';
@@ -68,6 +68,7 @@ function idFor(key) {
   return Math.max(0, ...existing) + 1;
 }
 function rowButton(label, action, danger = false) { const button = el('button', { type: 'button', class: `text-button${danger ? ' admin-danger' : ''}` }, label); button.addEventListener('click', action); return button; }
+function actionIcon(label, icon, action, title = label, danger = false) { const button = el('button', { type: 'button', class: `button button-outline button-action-icon${danger ? ' admin-danger' : ''}`, title, 'aria-label': title }, iconSvg(icon), el('span', {}, label)); button.addEventListener('click', action); return button; }
 function actionButton(label, action, kind = 'primary') { const button = el('button', { type: 'button', class: `button button-${kind}` }, label); button.addEventListener('click', action); return button; }
 function statusPill(value) { return el('span', { class: 'status-pill', 'data-status': value }, value || 'Unknown'); }
 function rowActions(...buttons) { return el('div', { class: 'admin-row-actions' }, ...buttons); }
@@ -188,9 +189,66 @@ function dashboardMetric(label, amount, hint, next, criteria = {}, attention = f
   const control = el('button', { type: 'button', class: 'metric-card admin-metric-link' + (attention ? ' is-attention' : '') }, el('span', { class: 'admin-metric-label' }, label), el('strong', {}, amount), el('span', { class: 'admin-muted' }, hint), el('span', { class: 'admin-metric-arrow', 'aria-hidden': 'true' }, '↗'));
   control.addEventListener('click', () => navigate(next, next === 'orders' ? { from: getFilter('from'), to: getFilter('to'), ...criteria } : criteria)); return control;
 }
+function exportAdminReport(r, format = 'xls', prefix = 'marketplace-statement') {
+  const today = new Date().toISOString().slice(0, 10);
+  const from = getFilter('from');
+  const to = getFilter('to');
+  const periodLabel = from || to ? `${from || 'Start'} to ${to || 'Present'}` : 'All recorded marketplace dates';
+  const headers = ['Order Reference', 'Order Date', 'Customer Name', 'Partner Shop', 'Handcrafted Piece', 'Qty', 'Unit Price', 'Gross Amount', 'BAG’Oliya Fee (10%)', 'Net Shop Payout (90%)', 'Fulfillment Status', 'Payment Method'];
+  const rows = r.lines.map((l) => [l.orderId, l.date, l.customerName, l.shopName, l.productName, l.quantity, money(l.unitPrice), money(l.lineTotal), money(l.commission), money(l.netEarnings), l.status, l.payment]);
+  const totals = ['GRAND TOTAL (Non-Cancelled)', '', '', '', '', r.totals.units, '', money(r.totals.orderValue), money(r.financials.platformCommission), money(r.financials.sellerNetOrderValue), `Delivered Fee: ${money(r.financials.deliveredCommission)}`, ''];
+  const config = {
+    filename: `bagoliya-${prefix}-${today}`,
+    title: 'BAG’Oliya Corporate Marketplace Revenue & Partner Payout Statement',
+    subtitle: 'Executive summary of gross merchandise value (GMV), 10% platform commission revenue, and 90% partner shop settlements.',
+    preparedFor: 'BAG’Oliya Executive Administration & Partner Corporations',
+    period: periodLabel,
+    summary: [
+      ['Gross Marketplace Sales (GMV)', money(r.totals.orderValue), `${r.totals.units} units across ${r.totals.orderCount} orders`],
+      ['Platform Commission (10% Fee)', money(r.financials.platformCommission), `Realized delivered fee: ${money(r.financials.deliveredCommission)}`],
+      ['Net Partner Payouts (90%)', money(r.financials.sellerNetOrderValue), `Delivered payout ready: ${money(r.financials.sellerNetDelivered)}`],
+      ['Delivered Merchandise Value', money(r.totals.deliveredValue), `${r.totals.cancelledLines} cancelled lines excluded`],
+    ],
+    partnerRows: r.sellers.map((s) => [
+      s.creator.shopName || s.creator.name,
+      s.creator.name || 'Artisan Partner',
+      s.productCount,
+      s.units,
+      money(s.orderValue),
+      money(s.commission),
+      money(s.netPayout),
+      money(s.deliveredNetPayout),
+      s.cancelledLines,
+    ]),
+    headers,
+    rows,
+    totals,
+  };
+  if (format === 'csv') {
+    downloadCsv(`${config.filename}.csv`, headers, rows, {
+      preamble: [
+        ['BAG’OLIYA HANDCRAFTED MARKETPLACE — CORPORATE REVENUE & PARTNER SETTLEMENT STATEMENT'],
+        ['Prepared For', 'BAG’Oliya Executive Administration & Partner Corporations', 'Reporting Period', periodLabel, 'Generated Date', today],
+        ['Gross Marketplace Sales (GMV)', money(r.totals.orderValue), 'BAG’Oliya Commission Revenue (10%)', money(r.financials.platformCommission), 'Net Partner Payouts (90%)', money(r.financials.sellerNetOrderValue), 'Realized Delivered GMV', money(r.totals.deliveredValue)],
+      ],
+      totals,
+    });
+    showToast('CSV (.csv) corporate statement downloaded.');
+    return;
+  }
+  if (format === 'pdf') {
+    printCorporateReport(config);
+    showToast('PDF (.pdf) corporate statement downloaded.');
+    return;
+  }
+  downloadExcelReport({ ...config, filename: `${config.filename}.xls` });
+  showToast('Excel (.xls) corporate statement downloaded.');
+}
+
 function renderDashboard() {
   const period = toolbar(filterField('From date', 'from'), filterField('To date', 'to'));
-  const heading = section('Marketplace overview', 'Resolve what needs attention, then review marketplace activity.');
+  const exportMenu = createExportDropdown((fmt) => exportAdminReport(buildReport(state, { from: getFilter('from'), to: getFilter('to') }), fmt, 'corporate-statement'), 'Export');
+  const heading = section('Marketplace overview', 'Track platform commission revenue, partner shop payouts, and operational queues.', el('div', { class: 'sales-report-tools' }, exportMenu));
   if (rangeError()) return [heading, period, dateErrorNote()];
   const report = buildReport(state, { from: getFilter('from'), to: getFilter('to') });
   const pending = collection('applications').filter((application) => !application.deletedAt && application.status === 'Pending');
@@ -198,10 +256,10 @@ function renderDashboard() {
   const products = collection('products').filter((product) => !product.removed);
   const stockAlerts = products.filter((product) => Number(product.stock) <= 5);
   const metricGrid = el('div', { class: 'metric-grid admin-metrics' },
-    dashboardMetric('Pending applications', String(pending.length), 'Current · review new sellers', 'sellers', { status: 'Pending' }, pending.length > 0),
-    dashboardMetric('Unresolved issues', String(issues.length), 'Current · customer and seller reports', 'issues', { status: 'Open' }, issues.length > 0),
-    dashboardMetric('Non-cancelled order value', money(report.totals.orderValue), 'Selected period · includes unfulfilled items', 'orders'),
-    dashboardMetric('Delivered value', money(report.totals.deliveredValue), 'Selected period · delivered items only', 'orders', { status: 'Delivered' }));
+    dashboardMetric('Platform commission (10%)', money(report.financials.platformCommission), `Delivered fee: ${money(report.financials.deliveredCommission)} · BAG’Oliya revenue`, 'orders'),
+    dashboardMetric('Gross marketplace sales', money(report.totals.orderValue), `${report.totals.units} units · Delivered GMV: ${money(report.totals.deliveredValue)}`, 'orders'),
+    dashboardMetric('Net partner payouts (90%)', money(report.financials.sellerNetOrderValue), `Delivered payout: ${money(report.financials.sellerNetDelivered)} to shops`, 'creators'),
+    dashboardMetric('Action queues', String(pending.length + issues.length), `${pending.length} pending applications · ${issues.length} open issues`, pending.length ? 'sellers' : 'issues', pending.length ? { status: 'Pending' } : { status: 'Open' }, (pending.length + issues.length) > 0));
   const review = el('section', { class: 'ui-card' }, section('Seller applications', 'Awaiting your review', rowButton('View all', () => navigate('sellers', { status: 'Pending' }))));
   if (!pending.length) review.append(el('p', { class: 'admin-muted' }, 'No applications are waiting for review.'));
   pending.slice(0, 3).forEach((application) => review.append(el('div', { class: 'admin-overview-link' }, titleCell(application.shopName, applicantName(application)), rowButton('Review', () => applicationDialog(application.id)))));
@@ -230,7 +288,7 @@ function renderDashboard() {
     const data = el('details', { class: 'admin-report-data', 'data-admin-disclosure': 'daily-figures' }, el('summary', {}, 'View daily figures'), table(['Date', 'Units', 'Order value'], report.days.map((day) => [day.date, String(day.units), money(day.value)])));
     dailySection.append(data, el('p', { class: 'admin-muted admin-report-note' }, 'Chart shows the latest ' + days.length + ' dates with activity. The table contains all dates in the period.'));
   } else dailySection.append(el('p', { class: 'admin-muted' }, 'No order activity in this period.'));
-  const sellerSection = el('section', { class: 'ui-card admin-subsection' }, section('Seller performance', 'Order figures follow the date range. Product counts reflect current inventory.'), table(['Shop', 'Products', 'Units', 'Non-cancelled order value', 'Cancelled lines'], report.sellers.map((seller) => [titleCell(seller.creator.shopName || seller.creator.name, seller.creator.name), String(seller.productCount), String(seller.units), money(seller.orderValue), String(seller.cancelledLines)]), 'No sellers to show.'));
+  const sellerSection = el('section', { class: 'ui-card admin-subsection' }, section('Partner shop settlements & performance', 'Gross sales, 10% BAG’Oliya platform fee, and 90% net partner payouts for the selected period.'), table(['Partner shop', 'Pieces', 'Units', 'Gross sales (GMV)', 'BAG’Oliya fee (10%)', 'Net shop payout (90%)', 'Cancelled'], report.sellers.map((seller) => [titleCell(seller.creator.shopName || seller.creator.name, seller.creator.name), String(seller.productCount), String(seller.units), money(seller.orderValue), money(seller.commission), money(seller.netPayout), String(seller.cancelledLines)]), 'No sellers to show.'));
   const inventory = el('section', { class: 'ui-card' }, section('Inventory attention', 'Current stock · sellers manage restocking', rowButton('View products', () => navigate('products', { stock: 'attention' }))), table(['Product', 'Shop', 'Stock', 'Status'], stockAlerts.slice(0, 6).map((product) => [titleCell(product.name), shopName(product.sellerId), String(product.stock), stockPill(product.stock)]), 'No sold-out or low-stock products.'));
   const activity = el('section', { class: 'ui-card' }, section('Recent activity', '', rowButton('View log', () => navigate('logs'))));
   if (!collection('logs').length) activity.append(el('p', { class: 'admin-muted' }, 'Workspace activity will appear here.'));
@@ -242,7 +300,7 @@ function applicantName(application) { return application.name || collection('use
 function renderSellers() {
   const archived = getFilter('status') === 'Archived';
   const rows = collection('applications').filter((application) => (archived ? Boolean(application.deletedAt) : !application.deletedAt && (!getFilter('status') || application.status === getFilter('status'))) && matchesSearch([application.shopName, applicantName(application), application.email || '']));
-  return [section('Meet your next makers.', 'Review applications here. Deleted records remain in Archived history.'), toolbar(filterField('Search shops or applicants', 'search'), filterField('Application status', 'status', [allOption('All active statuses'), 'Pending', 'Approved', 'Rejected', 'Withdrawn', 'Archived'])), el('section', { class: 'ui-card' }, table(['Shop / applicant', 'Submitted', 'Status', 'Actions'], rows.map((application) => [titleCell(application.shopName, applicantName(application)), dateText(application.submittedAt || application.applied), el('div', { class: 'admin-order-statuses' }, statusPill(application.status), application.deletedAt ? statusPill('Archived') : null), rowActions(rowButton(application.deletedAt ? 'View history' : 'Review application', () => applicationDialog(application.id)), !application.deletedAt && !applicationHasSeller(application) ? rowButton('Delete application', () => applicationDeleteDialog(application.id), true) : null)]), archived ? 'No archived applications match these filters.' : 'No applications match these filters.'))];
+  return [section('Meet your next makers.', 'Review applications here. Deleted records remain in Archived history.'), toolbar(filterField('Search shops or applicants', 'search'), filterField('Application status', 'status', [allOption('All active statuses'), 'Pending', 'Approved', 'Rejected', 'Withdrawn', 'Archived'])), el('section', { class: 'ui-card' }, table(['Shop / applicant', 'Submitted', 'Status', 'Actions'], rows.map((application) => [titleCell(application.shopName, applicantName(application)), dateText(application.submittedAt || application.applied), el('div', { class: 'admin-order-statuses' }, statusPill(application.status), application.deletedAt ? statusPill('Archived') : null), rowActions(actionIcon(application.deletedAt ? 'History' : 'Review', 'eye', () => applicationDialog(application.id), (application.deletedAt ? 'View history for ' : 'Review application for ') + application.shopName), !application.deletedAt && !applicationHasSeller(application) ? actionIcon('Delete', 'trash', () => applicationDeleteDialog(application.id), 'Delete application ' + application.shopName, true) : null)]), archived ? 'No archived applications match these filters.' : 'No applications match these filters.'))];
 }
 function applicationHasSeller(application) {
   return application.status === 'Approved' || collection('users').some((user) => same(user.id, application.userId) && user.role === 'Seller') || collection('creators').some((creator) => (application.userId != null && creator.userId != null && same(creator.userId, application.userId)) || (application.creatorId != null && same(creator.id, application.creatorId)) || (application.sellerId && same(creator.sellerId, application.sellerId)));
@@ -258,7 +316,7 @@ function applicationDeleteDialog(id) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form);
     if (!value(reason) || value(reason).length > 500) setFieldError(reason, 'Enter a deletion reason in 1 to 500 characters.');
-    if (invalid(form) || !confirmAction('Delete ' + application.id + ' from active applications?')) return;
+    if (invalid(form) || !await confirmAction('Delete ' + application.id + ' from active applications?', { title: 'Delete application', danger: true })) return;
     const current = collection('applications').find((item) => same(item.id, id));
     if (!current || current.deletedAt || applicationHasSeller(current)) { setFieldError(reason, 'This application can no longer be deleted. Refresh to review its current status.'); return; }
     current.deletedAt = new Date().toISOString(); current.deletedBy = CURRENT_ADMIN_ID; current.deletionReason = value(reason);
@@ -288,7 +346,7 @@ function applicationDialog(id) {
   const approve = actionButton('Approve seller', async () => {
     const current = collection('applications').find((item) => same(item.id, id));
     if (!current || current.deletedAt || current.status !== 'Pending') { showToast('This application has already been reviewed or deleted.', 'error'); return; }
-    if (!confirmAction(`Approve ${application.shopName} as a seller?`)) return;
+    if (!await confirmAction(`Approve ${application.shopName} as a seller?`, { title: 'Approve seller' })) return;
     approveSellerApplication(state, current); current.reason = value(reason);
     syncSellerApplication(current);
     if (await commit('Seller approved', `${application.shopName} (${application.id})`, 'Seller application approved.')) modal.close();
@@ -297,7 +355,7 @@ function applicationDialog(id) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form);
     if (value(reason).length < 10) setFieldError(reason, 'Add a helpful rejection reason of at least 10 characters.');
-    if (invalid(form) || !confirmAction(`Reject ${application.shopName} with this review note?`)) return;
+    if (invalid(form) || !await confirmAction(`Reject ${application.shopName} with this review note?`, { title: 'Reject application', danger: true })) return;
     const current = collection('applications').find((item) => same(item.id, id));
     if (!current || current.deletedAt || current.status !== 'Pending') { showToast('This application has already been reviewed or deleted.', 'error'); return; }
     current.status = 'Rejected'; current.reason = value(reason); syncSellerApplication(current);
@@ -315,14 +373,15 @@ function orderStatusSummary(order) {
   return el('div', { class: 'admin-order-statuses' }, ...Array.from(counts, ([status, count]) => el('span', {}, statusPill(status), el('small', {}, ' × ' + count))));
 }
 function renderOrders() {
-  const heading = section('Order oversight', 'Review item statuses and delivery details. Each seller fulfills their own items.');
+  const exportOrdersMenu = createExportDropdown((fmt) => exportAdminReport(buildReport(state, { from: getFilter('from'), to: getFilter('to') }), fmt, 'orders-oversight'), 'Export');
+  const heading = section('Order oversight', 'Review item statuses and delivery details. Each seller fulfills their own items.', el('div', { class: 'sales-report-tools' }, exportOrdersMenu));
   const controls = toolbar(filterField('Search order or customer', 'search'), filterField('Item status', 'status', [allOption('All statuses'), ...ITEM_STATUSES]), filterField('From date', 'from'), filterField('To date', 'to'));
   if (rangeError()) return [heading, controls, dateErrorNote()];
   const rows = collection('orders').filter((order) => {
     const date = localDate(order.date || order.createdAt);
     return (!getFilter('status') || (order.items || []).some((item) => itemStatus(item) === getFilter('status'))) && (!getFilter('from') || (date && date >= getFilter('from'))) && (!getFilter('to') || (date && date <= getFilter('to'))) && matchesSearch([order.id, order.customer?.name || '', order.customer?.email || '']);
   });
-  return [heading, controls, reportSummary(rows.length, 'matching orders'), el('section', { class: 'ui-card' }, table(['Order ID', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' items'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), rowButton('View order', () => orderDialog(order.id))]), 'No orders match these filters.'))];
+  return [heading, controls, reportSummary(rows.length, 'matching orders'), el('section', { class: 'ui-card' }, table(['Order ID', 'Customer', 'Date', 'Placed value', 'Item statuses', 'Actions'], rows.map((order) => [titleCell(order.id, String(order.items?.length || 0) + ' items'), titleCell(order.customer?.name, order.customer?.email), dateText(order.date || order.createdAt), money(Number(order.total || 0)), orderStatusSummary(order), actionIcon('View', 'eye', () => orderDialog(order.id), 'View order ' + order.id)])), 'No orders match these filters.')];
 }
 function orderDialog(id) {
   const order = collection('orders').find((item) => same(item.id, id)); if (!order) return;
@@ -359,7 +418,7 @@ function issueDeleteDialog(id) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form);
     if (!value(reason) || value(reason).length > 500) setFieldError(reason, 'Enter a deletion reason in 1 to 500 characters.');
-    if (invalid(form) || !confirmAction('Delete ' + issue.id + ' from active issues?')) return;
+    if (invalid(form) || !await confirmAction('Delete ' + issue.id + ' from active issues?', { title: 'Delete issue', danger: true })) return;
     const result = archiveIssue(state, { issueId: issue.id, adminId: CURRENT_ADMIN_ID, reason: value(reason) });
     if (!result.ok) { setFieldError(reason, result.error || 'This issue can no longer be deleted.'); return; }
     if (await commit('ORDER_ISSUE_DELETED', issue.id + ': ' + value(reason), 'Issue deleted from active queues. Its history is retained.')) modal.close();
@@ -395,7 +454,7 @@ function issueDialog(id) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); clearFieldErrors(form);
     if (!value(note) || value(note).length > 500) setFieldError(note, 'Record a resolution note of 1 to 500 characters.');
-    if (invalid(form) || !confirmAction('Resolve ' + issue.id + ' with this action and note?')) return;
+    if (invalid(form) || !await confirmAction('Resolve ' + issue.id + ' with this action and note?', { title: 'Resolve issue' })) return;
     const result = resolveOrderIssue(state, { issueId: issue.id, action: action.value, note: value(note), adminId: CURRENT_ADMIN_ID });
     if (!result.ok) { setFieldError(action, result.error || 'This resolution is no longer available.'); return; }
     if (await commit('Order issue resolved', issue.id + ' · ' + issue.orderId + ' · ' + action.value + ': ' + value(note), 'Issue resolved and recorded.')) modal.close();
@@ -423,7 +482,7 @@ function moderateProduct(id, action) {
     event.preventDefault(); clearFieldErrors(form);
     if (action === 'remove' && !value(reason)) setFieldError(reason, 'Enter the reason for removing this product.');
     else if (value(reason).length > 500) setFieldError(reason, 'Keep the moderation note within 500 characters.');
-    if (invalid(form) || !confirmAction(labels[action] + ': ' + product.name + '?')) return;
+    if (invalid(form) || !await confirmAction(labels[action] + ': ' + product.name + '?', { title: labels[action], danger: action === 'remove' })) return;
     const current = collection('products').find((entry) => same(entry.id, id)); if (!current) { setFieldError(reason, 'This product is no longer available.'); return; }
     if (action === 'remove') { current.removed = true; current.hidden = true; current.moderationReason = value(reason); }
     else { current.hidden = action === 'hide'; current.moderationReason = value(reason); }
@@ -437,7 +496,7 @@ function renderCategories() {
 async function deleteCategory(id) {
   const category = collection('categories').find((item) => same(item.id, id)); if (!category) return;
   if (collection('products').some((product) => product.category === category.name)) { showToast('Move or remove the products in this category before deleting it.', 'error'); return; }
-  if (!confirmAction(`Delete the ${category.name} category?`)) return;
+  if (!await confirmAction(`Delete the ${category.name} category?`, { title: 'Delete category', danger: true })) return;
   state.categories = collection('categories').filter((item) => !same(item.id, id)); await commit('Category deleted', category.name, 'Category deleted.');
 }
 function categoryForm(id) {
@@ -481,7 +540,7 @@ function moderateCreator(id) {
   const reason = formField(form, 'Moderation note (optional)', 'reason', '', { textarea: true, wide: true });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!confirmAction((show ? 'Show ' : 'Hide ') + creator.shopName + '?')) return;
+    if (!await confirmAction((show ? 'Show ' : 'Hide ') + creator.shopName + '?', { title: show ? 'Show shop' : 'Hide shop', danger: !show })) return;
     const current = collection('creators').find((entry) => same(entry.id, id));
     if (!current) { setFieldError(reason, 'This shop could not be found. Refresh the shop list.'); return; }
     current.hidden = !show; current.moderationReason = value(reason);
@@ -499,13 +558,13 @@ async function toggleUser(id) {
   const user = collection('users').find((item) => same(item.id, id)); if (!user) return;
   if (user.status === 'Active' && protectedAdmin(user)) { showToast('Keep the current and last active administrator enabled.', 'error'); return; }
   const next = user.status === 'Active' ? 'Disabled' : 'Active';
-  if (!confirmAction(`${next === 'Active' ? 'Enable' : 'Disable'} ${user.name}?`)) return;
+  if (!await confirmAction(`${next === 'Active' ? 'Enable' : 'Disable'} ${user.name}?`, { title: `${next === 'Active' ? 'Enable' : 'Disable'} user` })) return;
   user.status = next; await commit('User status updated', `${user.name}: ${next}`, 'Account status updated.');
 }
 async function deleteUser(id) {
   const user = collection('users').find((item) => same(item.id, id)); if (!user) return;
   if (protectedAdmin(user)) { showToast('The current and last active administrator cannot be deleted.', 'error'); return; }
-  if (!confirmAction(`Delete ${user.name}’s user record? Historical orders keep their customer details.`)) return;
+  if (!await confirmAction(`Delete ${user.name}’s user record? Historical orders keep their customer details.`, { title: 'Delete user', danger: true })) return;
   state.users = collection('users').filter((item) => !same(item.id, id)); await commit('User deleted', `${user.name} (${user.email})`, 'User record deleted.');
 }
 function userForm(id) {

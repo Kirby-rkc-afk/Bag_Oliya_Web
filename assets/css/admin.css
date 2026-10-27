@@ -69,7 +69,7 @@
 [data-theme="dark"] .status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"]){background:var(--negative-surface);color:var(--error)}
 [data-theme="dark"] .status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:var(--positive-surface);color:var(--green)}
 [data-theme="dark"] .status-pill:is([data-status="Packed"],[data-status="Featured"]){background:var(--pending-surface);color:var(--pending-ink)}
-@media(max-width:1150px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-link strong{font-size:32px}}
+@media(max-width:720px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-link strong{font-size:32px}}
 @media(max-width:600px){.admin-metrics{gap:12px}.admin-metric-link{min-height:155px;padding:16px}.admin-metric-link.is-attention{padding-top:14px}.admin-metric-link strong{font-size:28px}.admin-metric-link .admin-metric-label{font-size:10px}.admin-metric-link .admin-metric-arrow{right:12px;top:12px}.admin-status-row{grid-template-columns:72px minmax(20px,1fr) 24px;gap:8px}.admin-daily-chart{gap:5px}.admin-daily-column>span{font-size:8px}.admin-split>.ui-card{min-width:0}.admin-report-quote,.admin-issue-response{padding:14px}.admin-overview-link{align-items:flex-start}}
-@media(max-width:1050px){.admin-split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.admin-split{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.admin-metric-link{transition:none}.admin-metric-link:hover{transform:none}.admin-filter-refresh>:is(.metric-grid,.admin-split,.ui-card){animation:none}}

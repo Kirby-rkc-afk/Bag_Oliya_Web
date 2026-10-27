@@ -190,7 +190,27 @@ try {
         } elseif (str_starts_with($command,'ORDER_') || $command==='ISSUE_REPLIED') {
             if($command==='ORDER_CREATED') {
                 if (!app_array_is_list($submitted['orders']??null)) app_fail('Send a valid order list.');
-                $existing=array_column($state['orders'],'id'); $new=[];
+                $existing=array_column($state['orders'],'id');
+                $visibleOrders = app_project($state, $actor)['orders'] ?? [];
+                $visibleIds = array_column($visibleOrders, 'id');
+                if (count($submitted['orders']) === count($visibleOrders) + 1 && is_array($submitted['orders'][0] ?? null)) {
+                    $candId = (string)($submitted['orders'][0]['id'] ?? '');
+                    if (in_array($candId, $existing, true) && !in_array($candId, $visibleIds, true)) {
+                        $maxSeq = 1000;
+                        foreach ($existing as $eid) {
+                            if (preg_match('/^BO-\d{4}-(\d{4,6})$/', (string)$eid, $m)) $maxSeq = max($maxSeq, (int)$m[1]);
+                        }
+                        $newOrderId = 'BO-' . date('Y') . '-' . ($maxSeq + 1);
+                        $submitted['orders'][0]['id'] = $newOrderId;
+                        if (isset($submitted['orders'][0]['items']) && is_array($submitted['orders'][0]['items'])) {
+                            foreach ($submitted['orders'][0]['items'] as $idx => &$lineItem) {
+                                if (is_array($lineItem)) $lineItem['id'] = $newOrderId . '-ITEM-' . ($idx + 1);
+                            }
+                            unset($lineItem);
+                        }
+                    }
+                }
+                $new=[];
                 foreach($submitted['orders'] as $order) {
                     if (!is_array($order)) app_fail('Send a valid order.');
                     if (!in_array($order['id']??'', $existing,true)) $new[]=$order;

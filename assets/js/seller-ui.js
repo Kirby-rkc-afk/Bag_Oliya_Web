@@ -2,7 +2,8 @@ import { getDemoState, saveDemoState, getSaveError, logActivity, CURRENT_SELLER_
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { ITEM_STATUSES, ISSUE_TYPES, sellerOrderItems, advanceSellerItem, createOrderIssue, respondToIssue } from './order-model.js';
 import { mountWorkspaceShell } from './workspace-shell.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction } from './ui-utils.js';
+import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, iconSvg, downloadCsv, downloadExcelReport, printCorporateReport, createExportDropdown } from './ui-utils.js';
+import { buildReport } from './reporting.js';
 
 const parameters = new URLSearchParams(location.search);
 const requestedView = parameters.get('view') || 'dashboard';
@@ -88,6 +89,50 @@ function errorsFor(form) {
   };
 }
 
+function exportSellerReport(report, creator, format = 'xls', prefix = 'sales') {
+  const today = new Date().toISOString().slice(0, 10);
+  const shopName = creator?.shopName || 'Artisan Shop';
+  const shopSlug = shopName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const headers = ['Order Reference', 'Order Date', 'Customer Name', 'Handcrafted Piece', 'Qty', 'Unit Price', 'Gross Amount', 'Platform Fee (10%)', 'Net Shop Earnings (90%)', 'Fulfillment Status', 'Payment Method'];
+  const rows = report.lines.map((l) => [l.orderId, l.date, l.customerName, l.productName, l.quantity, money(l.unitPrice), money(l.lineTotal), money(l.commission), money(l.netEarnings), l.status, l.payment]);
+  const totals = ['GRAND TOTAL (Non-Cancelled)', '', '', '', report.totals.units, '', money(report.totals.orderValue), money(report.financials.platformCommission), money(report.financials.sellerNetOrderValue), `Delivered Net: ${money(report.financials.sellerNetDelivered)}`, ''];
+  const config = {
+    filename: `${shopSlug}-${prefix}-${today}`,
+    title: `${shopName} — Partner Shop Sales & Earnings Statement`,
+    subtitle: 'Official itemized order ledger, 10% platform commission deduction, and 90% net artisan payout statement.',
+    preparedFor: `${shopName} (${creator?.name || 'Artisan Partner'})`,
+    period: 'All recorded shop orders',
+    summary: [
+      ['Gross Shop Sales (GMV)', money(report.totals.orderValue), `${report.totals.units} non-cancelled pieces ordered`],
+      ['Platform Commission (10%)', money(report.financials.platformCommission), 'BAG’Oliya marketplace service fee'],
+      ['Net Shop Earnings (90%)', money(report.financials.sellerNetOrderValue), 'Expected net payout after 10% fee'],
+      ['Delivered Payout Ready', money(report.financials.sellerNetDelivered), `Gross delivered: ${money(report.totals.deliveredValue)}`],
+    ],
+    headers,
+    rows,
+    totals,
+  };
+  if (format === 'csv') {
+    downloadCsv(`${config.filename}.csv`, headers, rows, {
+      preamble: [
+        ['BAG’OLIYA HANDCRAFTED MARKETPLACE — OFFICIAL PARTNER SHOP FINANCIAL STATEMENT'],
+        ['Partner Shop', shopName, 'Artisan Owner', creator?.name || 'Shop Owner', 'Generated Date', today],
+        ['Gross Shop Sales (GMV)', money(report.totals.orderValue), 'Platform Commission (10%)', money(report.financials.platformCommission), 'Net Shop Earnings (90%)', money(report.financials.sellerNetOrderValue), 'Realized Delivered Payout', money(report.financials.sellerNetDelivered)],
+      ],
+      totals,
+    });
+    showToast('CSV (.csv) shop statement downloaded.');
+    return;
+  }
+  if (format === 'pdf') {
+    printCorporateReport(config);
+    showToast('PDF (.pdf) shop statement downloaded.');
+    return;
+  }
+  downloadExcelReport({ ...config, filename: `${config.filename}.xls` });
+  showToast('Excel (.xls) shop statement downloaded.');
+}
+
 function dashboard() {
   const state = getDemoState();
   const products = owned(state).filter((product) => !product.removed);
@@ -97,14 +142,18 @@ function dashboard() {
   const packed = items.filter((item) => itemStatus(item) === 'Packed');
   const issues = ownIssues(state).filter((issue) => !issue.deletedAt && issue.status !== 'Resolved');
   const creator = creatorFor(state);
+  const report = buildReport(state, { sellerId: CURRENT_SELLER_ID });
+  const lowList = products.filter((product) => Number(product.stock) > 0 && Number(product.stock) <= 5);
+  const soldOutList = products.filter((product) => Number(product.stock) <= 0);
+  const awaitingReplyCount = issues.filter(issueNeedsReply).length;
   const metrics = [
-    ['Your products', String(products.length), (creator?.hidden ? 0 : products.filter(availableProduct).length) + ' visible in your shop', queryLink('products')],
-    ['Shop orders', String(orders.length), 'Containing your own products', queryLink('orders')],
-    ['Pending items', String(pending.length), 'Ready for you to prepare', queryLink('orders') + '&status=Pending'],
-    ['Packed items', String(packed.length), 'Ready to hand over for shipping', queryLink('orders') + '&status=Packed'],
-    ['Open issues', String(issues.length), issues.filter(issueNeedsReply).length + ' awaiting your reply', queryLink('issues') + '&status=Open'],
+    ['Net shop earnings (90%)', money(report.financials.sellerNetOrderValue), `Delivered payout: ${money(report.financials.sellerNetDelivered)} · after 10% fee`, queryLink('orders')],
+    ['Gross shop sales (GMV)', money(report.totals.orderValue), `${report.totals.units} pieces sold · 10% fee: ${money(report.financials.platformCommission)}`, queryLink('orders')],
+    ['Fulfillment queue', `${pending.length + packed.length} items`, `${pending.length} to pack · ${packed.length} ready to ship`, queryLink('orders') + '&status=Pending'],
+    ['Customer care & stock', `${awaitingReplyCount + lowList.length + soldOutList.length} alerts`, `${awaitingReplyCount} inquiries · ${lowList.length + soldOutList.length} stock alerts`, queryLink('issues') + '&status=Open'],
   ];
-  content.append(el('div', { class: 'seller-welcome-banner' }, el('div', {}, el('p', { class: 'eyebrow', text: 'YOUR SHOP TODAY' }), el('h2', { text: 'Welcome back' + (creator?.name ? ', ' + creator.name.split(' ')[0] : '') + '.' }), el('p', { text: 'Prepare orders, care for your stock, and keep customers informed.' })), el('a', { class: 'button button-primary', href: queryLink('product-form'), text: '+ Add a piece' })));
+  const exportMenu = createExportDropdown((fmt) => exportSellerReport(report, creator, fmt, 'financial-statement'), 'Export');
+  content.append(el('div', { class: 'seller-welcome-banner' }, el('div', {}, el('p', { class: 'eyebrow', text: 'YOUR SHOP TODAY' }), el('h2', { text: 'Welcome back' + (creator?.name ? ', ' + creator.name.split(' ')[0] : '') + '.' }), el('p', { text: 'Track your 90% net shop earnings, scale your best-sellers, and care for your buyers.' })), el('div', { class: 'sales-report-tools' }, exportMenu, el('a', { class: 'button button-primary', href: queryLink('product-form'), text: '+ Add a piece' }))));
   content.append(el('div', { class: 'metric-grid seller-metric-grid' }, ...metrics.map(([label, value, detail, href]) => el('a', { class: 'metric-card seller-metric-link', href }, el('p', { text: label }), el('strong', { text: value }), el('small', { text: detail }), el('span', { class: 'seller-metric-arrow', 'aria-hidden': 'true', text: '↗' })))));
   if (creator?.hidden) content.append(el('aside', { class: 'seller-info-banner', text: 'Your public shop is hidden by the administrator. You can continue managing existing orders and updating your shop details.' }));
   const missing = [];
@@ -112,17 +161,37 @@ function dashboard() {
   if (!creator?.location?.trim() || creator.location === 'Location not added yet') missing.push('shop location');
   if (!photoUrl(creator?.profilePhoto)) missing.push('a profile photo');
   if (missing.length) content.append(el('aside', { class: 'seller-completion-note' }, el('div', {}, el('strong', { text: 'Help customers get to know your shop' }), el('p', { text: 'Add ' + missing.join(', ') + ' to complete your public profile.' })), el('a', { href: queryLink('shop'), class: 'text-button', text: 'Complete shop profile →' })));
-  const actionOrders = orders.filter((order) => ownItems(order).some((item) => ['Pending', 'Packed'].includes(itemStatus(item))));
-  const queue = card('Orders needing action', el('div', { class: 'seller-panel-heading' }, el('p', { text: 'Pack pending pieces and ship the ones that are ready.' }), el('a', { href: queryLink('orders'), class: 'text-button', text: 'Manage orders →' })), actionOrders.length ? orderTable(actionOrders.slice(0, 4)) : empty('Your queue is up to date.', 'New Pending or Packed items will appear here.'));
-  const low = products.filter((product) => Number(product.stock) > 0 && Number(product.stock) <= 5);
-  const soldOut = products.filter((product) => Number(product.stock) <= 0);
-  const stockItems = (list, sold = false) => el('ul', { class: 'seller-attention-list' }, ...list.slice(0, 4).map((product) => el('li', {}, productPhoto(product), el('div', {}, el('strong', { text: product.name }), el('small', { text: sold ? 'Sold out' : product.stock + ' left in stock' })), el('a', { href: queryLink('product-form', product.id), text: 'Update →', 'aria-label': 'Update stock for ' + product.name }))));
-  const stock = card('Stock to check', el('div', { class: 'seller-stock-heading' }, el('h3', { text: 'Sold out' }), el('span', { text: String(soldOut.length) })), soldOut.length ? stockItems(soldOut, true) : el('p', { class: 'seller-soft-copy', text: 'No sold-out products.' }), el('div', { class: 'seller-stock-heading' }, el('h3', { text: 'Low stock' }), el('span', { text: String(low.length) })), low.length ? stockItems(low) : el('p', { class: 'seller-soft-copy', text: 'No products with five or fewer pieces remaining.' }), el('a', { class: 'button button-outline full-width', href: queryLink('products'), text: 'Manage your collection' }));
-  content.append(el('div', { class: 'seller-dashboard-grid' }, queue, stock));
-  const recent = card('Recent shop orders', el('div', { class: 'seller-panel-heading' }, el('p', { text: 'Only your pieces and original item value are shown.' }), el('a', { href: queryLink('orders'), class: 'text-button', text: 'View all orders →' })), orders.length ? orderTable(orders.slice(0, 5)) : empty('Your first order starts a story.', 'Orders containing your products will appear here.'));
+
+  const rankedProducts = [...report.products].filter((entry) => !entry.product.removed);
+  const allTopSellers = rankedProducts.filter((entry) => entry.units > 0).sort((a, b) => b.netEarnings - a.netEarnings || b.units - a.units);
+  const stockAlerts = [...soldOutList, ...lowList];
+  const moreNote = (total, limit, href, label) => total > limit ? el('a', { href, class: 'text-button seller-more-link', text: `+ ${total - limit} more ${label} →` }) : null;
+
+  const stock = card(
+    'Piece performance & stock',
+    el('div', { class: 'seller-stock-heading' }, el('h3', { text: 'Top-earning pieces (90% net)' }), el('span', { text: String(allTopSellers.length) })),
+    allTopSellers.length
+      ? el('ul', { class: 'seller-attention-list' }, ...allTopSellers.slice(0, 3).map(({ product, units, netEarnings }) => el('li', {}, productPhoto(product), el('div', {}, el('strong', { text: product.name }), el('small', { text: `${units} sold · Net: ${money(netEarnings)} · ${product.stock} in stock` })), el('a', { href: queryLink('product-form', product.id), text: Number(product.stock) <= 5 ? 'Restock →' : 'Edit →', 'aria-label': 'Edit ' + product.name }))))
+      : el('p', { class: 'seller-soft-copy', text: 'Sales rankings will appear once your pieces receive orders.' }),
+    moreNote(allTopSellers.length, 3, queryLink('products'), 'selling pieces'),
+    el('div', { class: 'seller-stock-heading' }, el('h3', { text: 'Stock alerts (sold out & low stock)' }), el('span', { text: String(stockAlerts.length) })),
+    stockAlerts.length
+      ? el('ul', { class: 'seller-attention-list' }, ...stockAlerts.slice(0, 3).map((product) => el('li', {}, productPhoto(product), el('div', {}, el('strong', { text: product.name }), el('small', { text: Number(product.stock) <= 0 ? 'Sold out' : `${product.stock} left in stock` })), el('a', { href: queryLink('product-form', product.id), text: 'Restock →', 'aria-label': 'Update stock for ' + product.name }))))
+      : el('p', { class: 'seller-soft-copy', text: 'All active pieces are well-stocked (more than 5 units each).' }),
+    moreNote(stockAlerts.length, 3, queryLink('products'), 'stock alerts'),
+    el('a', { class: 'button button-outline full-width', href: queryLink('products'), text: 'Manage your collection' })
+  );
+
   const needsReply = issues.filter(issueNeedsReply);
-  const issueCard = card('Customers waiting for a reply', needsReply.length ? el('ul', { class: 'seller-issue-preview-list' }, ...needsReply.slice(0, 4).map((issue) => el('li', {}, el('a', { href: queryLink('issues', issue.id) }, el('strong', { text: issue.type || 'Product issue' }), el('span', { text: issue.orderId })), el('p', { text: issue.description })))) : el('p', { class: 'seller-soft-copy', text: 'You have no open issues awaiting your reply.' }), el('a', { href: queryLink('issues'), class: 'text-button', text: 'View product issues →' }));
-  content.append(el('div', { class: 'seller-dashboard-grid' }, recent, issueCard));
+  const issueCard = card(
+    'Customers waiting for a reply',
+    needsReply.length
+      ? el('ul', { class: 'seller-issue-preview-list' }, ...needsReply.slice(0, 3).map((issue) => el('li', {}, el('a', { href: queryLink('issues', issue.id) }, el('strong', { text: issue.type || 'Product issue' }), el('span', { text: issue.orderId })), el('p', { text: issue.description }))))
+      : el('p', { class: 'seller-soft-copy', text: 'You have no open issues awaiting your reply.' }),
+    moreNote(needsReply.length, 3, queryLink('issues') + '&status=Open', 'open inquiries'),
+    el('a', { href: queryLink('issues'), class: 'text-button', text: 'View product issues →' })
+  );
+  content.append(el('div', { class: 'seller-dashboard-grid' }, stock, issueCard));
 }
 
 function productList() {
@@ -141,14 +210,14 @@ function productList() {
     const rows = owned(getDemoState()).filter((product) => (!query || [product.name, product.material, product.category].join(' ').toLocaleLowerCase().includes(query)) && (category.value === 'All categories' || category.value === product.category) && (status.value === 'All statuses' || (status.value === 'Active' && availableProduct(product)) || status.value === productVisibility(product) || (status.value === 'Out of stock' && !product.removed && Number(product.stock) === 0)));
     count.textContent = `${rows.length} ${rows.length === 1 ? 'piece' : 'pieces'} in your collection`;
     target.replaceChildren(rows.length ? table(['Piece', 'Category', 'Price', 'Stock', 'Visibility', 'Actions'], rows.map((product) => {
-      const remove = el('button', { type: 'button', class: 'seller-delete text-button', 'aria-label': `Delete ${product.name}`, text: 'Delete' });
+      const remove = el('button', { type: 'button', class: 'button button-outline button-action-icon seller-delete', 'aria-label': `Delete ${product.name}`, title: 'Delete piece' }, iconSvg('trash'), el('span', { text: 'Delete' }));
       remove.disabled = Boolean(product.removed);
       remove.addEventListener('click', async () => {
         if (product.removed) return;
         const referenced = (state) => state.orders.some((order) => order.items.some((item) => String(item.productId) === String(product.id)));
         const historyMessage = 'This product is part of an order and must stay in your history. Edit it and turn off “Visible in my shop” to unpublish it.';
         if (referenced(getDemoState())) { showToast(historyMessage); return; }
-        if (!confirmAction(`Delete ${product.name} from your collection? This removes the listing from your shop.`)) return;
+        if (!await confirmAction(`Delete ${product.name} from your collection? This removes the listing from your shop.`, { title: 'Delete piece', danger: true })) return;
         const next = getDemoState();
         const current = owned(next).find((item) => item.id === product.id);
         if (!current || current.removed) { showToast('This listing is no longer available for deletion.'); return; }
@@ -156,7 +225,7 @@ function productList() {
         next.products = next.products.filter((item) => !(item.id === product.id && item.sellerId === CURRENT_SELLER_ID));
         if (await save(next, 'Product deleted', product.name)) { showToast('Piece removed from your collection.'); render(); }
       });
-      return el('tr', {}, el('td', {}, el('div', { class: 'seller-product-cell' }, productPhoto(product), el('div', {}, el('strong', { text: product.name }), el('small', { text: `${product.material} · ${product.color || 'Natural'}` })))), el('td', { text: product.category }), el('td', {}, el('strong', { text: money(product.salePrice || product.price) }), product.salePrice ? el('small', { class: 'seller-old-price', text: money(product.price) }) : null), el('td', {}, el('span', { class: product.stock <= 5 ? 'seller-low-stock' : '', text: `${product.stock} pieces` })), el('td', {}, badge(productVisibility(product))), el('td', {}, el('div', { class: 'seller-table-actions' }, el('a', { href: queryLink('product-form', product.id), text: product.removed ? 'View notice' : 'Edit', 'aria-label': `${product.removed ? 'View notice for' : 'Edit'} ${product.name}` }), remove)));
+      return el('tr', {}, el('td', {}, el('div', { class: 'seller-product-cell' }, productPhoto(product), el('div', {}, el('strong', { text: product.name }), el('small', { text: `${product.material} · ${product.color || 'Natural'}` })))), el('td', { text: product.category }), el('td', {}, el('strong', { text: money(product.salePrice || product.price) }), product.salePrice ? el('small', { class: 'seller-old-price', text: money(product.price) }) : null), el('td', {}, el('span', { class: product.stock <= 5 ? 'seller-low-stock' : '', text: `${product.stock} pieces` })), el('td', {}, badge(productVisibility(product))), el('td', {}, el('div', { class: 'seller-table-actions' }, el('a', { href: queryLink('product-form', product.id), class: 'button button-outline button-action-icon', title: product.removed ? 'View moderation notice' : 'Edit piece', 'aria-label': `${product.removed ? 'View notice for' : 'Edit'} ${product.name}` }, iconSvg(product.removed ? 'eye' : 'edit'), el('span', { text: product.removed ? 'Notice' : 'Edit' })), remove)));
     }), 'Your products') : empty('No pieces here, just yet.', 'Try another search or add something new to your collection.', el('a', { href: queryLink('product-form'), class: 'button button-outline', text: 'Add your first piece' })));
   }
   search.addEventListener('input', render); category.addEventListener('change', render); status.addEventListener('change', render); render();
@@ -177,15 +246,34 @@ async function readImage(file) {
 function imageField(label, name, current, hint, originalProduct) {
   const upload = input(name, '', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
   const preview = el('div', { class: `seller-upload-preview ${name === 'coverPhoto' ? 'is-cover' : ''}` });
-  if (originalProduct) preview.append(productPhoto(originalProduct));
-  else if (photoUrl(current)) preview.append(el('img', { src: photoUrl(current), alt: `${label} preview` }));
-  else preview.append(el('span', { class: 'seller-upload-placeholder', text: name === 'profilePhoto' ? 'Your portrait' : 'Add a little character' }));
+  const resetPreview = () => {
+    preview.replaceChildren();
+    if (originalProduct) preview.append(productPhoto(originalProduct));
+  
+  
+  };
+  resetPreview();
+  const clearBtn = el('button', {
+    type: 'button',
+    class: 'button button-outline seller-clear-photo-btn',
+    style: 'display:none;margin-top:8px;font-size:11px;padding:6px 12px;gap:6px;',
+    'aria-label': 'Cancel chosen photo',
+  }, iconSvg('trash'), el('span', { text: 'Cancel / Remove chosen file' }));
+
+
   upload.addEventListener('change', async () => {
     if (!upload.files[0]) return;
-    try { const src = await readImage(upload.files[0]); preview.replaceChildren(el('img', { src, alt: `${label} preview` })); }
+    try { const src = await readImage(upload.files[0]); preview.replaceChildren(el('img', { src, alt: `${label} preview` })); clearBtn.style.display = 'inline-flex'; }
     catch (error) { setFieldError(upload, error.message); }
   });
-  return el('div', { class: 'seller-upload-field' }, field(label, upload, hint || 'JPG, PNG, or WebP. Maximum 2 MB.'), preview);
+  clearBtn.addEventListener('click', () => {
+    upload.value = '';
+    clearFieldErrors(upload.form || document);
+    resetPreview();
+    clearBtn.style.display = 'none';
+    upload.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  return el('div', { class: 'seller-upload-field' }, field(label, upload, hint || 'JPG, PNG, or WebP. Maximum 2 MB.'), preview, clearBtn);
 }
 
 function productForm() {
@@ -270,10 +358,10 @@ function shopEditor() {
 }
 
 function orderTable(orders) {
-  return table(['Order ID', 'Customer', 'Your pieces', 'Original item value', 'Item status'], orders.map((order) => {
+  return table(['Order ID', 'Customer', 'Your pieces', 'Original item value', 'Item status', 'Action'], orders.map((order) => {
     const items = ownItems(order);
     const statuses = [...new Set(items.map(itemStatus))];
-    return el('tr', {}, el('td', {}, el('a', { class: 'seller-order-link', href: queryLink('orders', order.id), text: order.id }), el('small', { text: dateText(order.createdAt || order.date) })), el('td', { text: order.customer?.name || 'Customer' }), el('td', {}, el('ul', { class: 'seller-order-items' }, ...items.map((item) => el('li', { text: item.name + ' × ' + item.quantity })))), el('td', {}, el('strong', { text: money(ownOriginalValue(order)) }), hasOwnCancelledItem(order) ? el('small', { text: 'Remaining: ' + money(ownRemainingValue(order)) }) : null), el('td', {}, el('div', { class: 'seller-status-stack' }, ...statuses.map(badge)), el('a', { href: queryLink('orders', order.id), class: 'seller-detail-link', text: 'Manage your items →' })));
+    return el('tr', {}, el('td', {}, el('a', { class: 'seller-order-link', href: queryLink('orders', order.id), text: order.id }), el('small', { text: dateText(order.createdAt || order.date) })), el('td', { text: order.customer?.name || 'Customer' }), el('td', {}, el('ul', { class: 'seller-order-items' }, ...items.map((item) => el('li', { text: item.name + ' × ' + item.quantity })))), el('td', {}, el('strong', { text: money(ownOriginalValue(order)) }), hasOwnCancelledItem(order) ? el('small', { text: 'Remaining: ' + money(ownRemainingValue(order)) }) : null), el('td', {}, el('div', { class: 'seller-status-stack' }, ...statuses.map(badge))), el('td', {}, el('a', { href: queryLink('orders', order.id), class: 'button button-outline button-action-icon', title: 'Manage items for ' + order.id, 'aria-label': 'Manage items for ' + order.id }, iconSvg('arrow-right'), el('span', { text: 'Manage' }))));
   }), 'Orders containing your shop’s products');
 }
 
@@ -320,7 +408,8 @@ function orderDetail(order) {
   const rows = items.map((item) => {
     const status = itemStatus(item);
     const nextStatus = nextStatuses[status];
-    const action = nextStatus ? el('button', { type: 'button', class: 'button button-outline seller-fulfill-button', text: labels[nextStatus], 'aria-label': labels[nextStatus] + ': ' + item.name }) : el('span', { class: 'seller-soft-copy', text: status === 'Cancelled' ? 'Cancelled' : 'Complete' });
+    const icons = { Packed: 'package', Shipped: 'truck', Delivered: 'check' };
+    const action = nextStatus ? el('button', { type: 'button', class: 'button button-outline button-action-icon seller-fulfill-button', 'aria-label': labels[nextStatus] + ': ' + item.name }, iconSvg(icons[nextStatus] || 'check'), el('span', { text: labels[nextStatus] })) : el('span', { class: 'seller-soft-copy', text: status === 'Cancelled' ? 'Cancelled' : 'Complete' });
     if (nextStatus) action.addEventListener('click', async () => {
       const next = getDemoState();
       const result = advanceSellerItem(next, { orderId: order.id, itemId: item.id, sellerId: CURRENT_SELLER_ID, nextStatus });
@@ -348,7 +437,9 @@ function ordersView() {
   status.setAttribute('aria-label', 'Filter your items by fulfillment status');
   const search = input('search', '', { type: 'search', placeholder: 'Search order, customer, or your piece…', 'aria-label': 'Search shop orders' });
   const results = el('div'); const count = el('p', { class: 'seller-result-count', role: 'status', 'aria-live': 'polite' });
-  content.append(el('p', { class: 'seller-info-banner', text: 'Your workspace shows only your products and their original item value. Remaining value excludes your cancelled items. Open an order to move your items from Pending to Packed, Shipped, then Delivered.' }), el('section', { class: 'ui-card seller-panel' }, el('div', { class: 'seller-table-toolbar' }, search, status), count, results));
+  const report = buildReport(state, { sellerId: CURRENT_SELLER_ID });
+  const exportOrdersMenu = createExportDropdown((fmt) => exportSellerReport(report, creatorFor(getDemoState()), fmt, 'orders-ledger'), 'Export');
+  content.append(el('p', { class: 'seller-info-banner', text: `Gross shop sales: ${money(report.totals.orderValue)} · Net shop earnings (90%): ${money(report.financials.sellerNetOrderValue)} · Delivered payout: ${money(report.financials.sellerNetDelivered)} · Units ordered: ${report.totals.units}.` }), el('section', { class: 'ui-card seller-panel' }, el('div', { class: 'seller-table-toolbar' }, search, status, el('div', { class: 'sales-report-tools' }, exportOrdersMenu)), count, results));
   function render() {
     const query = search.value.toLocaleLowerCase().trim();
     const orders = sellerOrders(getDemoState()).filter((order) => (status.value === 'All statuses' || ownItems(order).some((item) => itemStatus(item) === status.value)) && (!query || [order.id, order.customer?.name || '', ...ownItems(order).map((item) => item.name)].join(' ').toLocaleLowerCase().includes(query)));
