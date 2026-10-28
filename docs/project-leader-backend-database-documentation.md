@@ -1,10 +1,10 @@
-# 👑 BAG’Oliya — Project Leader, Database & Backend Architecture Master Documentation
+# 👑 BAG’Oliya — Project Leader, Systems & Database Architecture Master Documentation
 
 > **Document Type:** Official Master Technical Document (Print & Defense Ready)  
 > **Role / Assigned Lead:** **Ryan Kirby Corigal**  
 > - **Project Leader & Systems Architect**  
 > - **Database Architecture & Data Modeling Lead**  
-> - **Backend Engineering, REST API & CRUD Operations Lead**  
+> *(Kasama si **Erille Rosalin** para sa Backend Engineering, REST API & CRUD Operations)*  
 > **System:** BAG’Oliya (Filipino Handcrafted Artisans Marketplace)  
 > **Core Stack:** Native PHP 8.0+, MySQL 8.0+ (InnoDB Engine), PDO Prepared Transactions  
 
@@ -15,13 +15,11 @@
 2. [Architectural Foundation: Bakit Native PHP 8 at Hindi Laravel?](#2-architectural-foundation-bakit-native-php-8-at-hindi-laravel)
 3. [Relational Database Architecture (3NF Schema & Data Modeling)](#3-relational-database-architecture-3nf-schema--data-modeling)
 4. [PHP & MySQL "Connect-by-Connect" Architecture (`includes/bootstrap.php`)](#4-php--mysql-connect-by-connect-architecture-includesbootstrapphp)
-5. [Transactional Repository & Differential Persistence (`includes/repository.php`)](#5-transactional-repository--differential-persistence-includesrepositoryphp)
-6. [Central REST Controller & API Lifecycle (`api/index.php`)](#6-central-rest-controller--api-lifecycle-apiindexphp)
-7. [Advanced Concurrency Control & Double-Spending Defense (OCC)](#7-advanced-concurrency-control--double-spending-defense-occ)
-8. [Multi-Vendor Fulfillment & 90/10 Economic Ledger (`includes/orders.php`)](#8-multi-vendor-fulfillment--9010-economic-ledger-includesordersphp)
-9. [Security Cryptography, Anti-Timing Attacks & Rate Limiting (`includes/security.php`)](#9-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
-10. [75 Backend Integration Tests & Concurrency Verification](#10-75-backend-integration-tests--concurrency-verification)
-11. [Ryan's Master Defense Repertoire (Panalong Sagot sa Panel at kay Sir)](#11-ryans-master-defense-repertoire-panalong-sagot-sa-panel-at-kay-sir)
+5. [Transactional Repository & Persistence Overview (`includes/repository.php`)](#5-transactional-repository--persistence-overview-includesrepositoryphp)
+6. [Advanced Concurrency Control & Double-Spending Defense (OCC)](#6-advanced-concurrency-control--double-spending-defense-occ)
+7. [Security Cryptography, Anti-Timing Attacks & Rate Limiting (`includes/security.php`)](#7-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
+8. [Automated Quality Assurance & System Verification Overview](#8-automated-quality-assurance--system-verification-overview)
+9. [Ryan's Master Defense Repertoire (Panalong Sagot sa Panel at kay Sir)](#9-ryans-master-defense-repertoire-panalong-sagot-sa-panel-at-kay-sir)
 
 ---
 
@@ -257,3 +255,4 @@ TOTAL: 75 passed, 0 failed, 0 skipped (Duration: ~54s)
 ### 🔥 Tanong 4: *"Paano ninyo pinipigilan ang Brute-Force Password Guessing nang walang Google ReCaptcha?"*
 **Sagot mo:**
 > *"Sir, nagpatupad kami ng server-side Token-Bucket Rate Limiter sa `includes/security.php`. Bawat IP address at email account ay may nakalaang sliding-window quota gamit ang file locking (`flock LOCK_EX`). Kapag lumampas sa 5 failed attempts, automatic na nagtatapon ang API ng HTTP 429 Too Many Requests na may `Retry-After: 60` header. Mas mabilis po ito, gumagana offline, at hindi lumalabag sa privacy ng users kumpara sa third-party tracking scripts."*
+

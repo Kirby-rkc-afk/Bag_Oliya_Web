@@ -12,9 +12,10 @@
 
 | Miyembro | Opisyal na Tungkulin | Minuto sa Defense | Pangunahing Paksa |
 | :--- | :--- | :--- | :--- |
-| **Ryan Kirby Corigal** | **Project Leader & Architecture Lead** | `00:00 – 03:00` (Opening)<br>`08:00 – 18:00` (Backend/DB)<br>`23:00 – 30:00` (Q&A Anchor) | Intro, Database ERD, PDO Architecture, Concurrency (`FOR UPDATE`), Security, Q&A |
+| **Ryan Kirby Corigal** | **Project Leader & Database Architect** | `00:00 – 03:00` (Opening)<br>`08:00 – 13:00` (Database/PDO)<br>`23:00 – 30:00` (Q&A Anchor) | Intro, Database 3NF ERD, PDO Architecture (`app_db`), Concurrency (`SELECT ... FOR UPDATE`), Q&A |
 | **David** | **Frontend Architecture** | `03:00 – 05:30` (2.5 mins) | Storefront UX, Native ES Modules, Real-time Multi-facet Filtering |
 | **Detira** | **UI/UX & Aesthetics** | `05:30 – 08:00` (2.5 mins) | Zero-CLS Wireframe Skeletons, Cascading Address Selector, Light/Dark Modes |
+| **Erille Rosalin** | **Backend & CRUD Operations Lead** | `13:00 – 18:00` (5 mins) | REST API Gateway (`api/index.php`), Product/Creator/Order CRUD, Differential Persistence (`app_repo_write`) |
 | **Angel Hernandez** | **Quality Assurance Lead** | `18:00 – 20:30` (2.5 mins) | Automated Testing Framework, 58 Frontend Unit Tests, Shopping Cart Logic |
 | **Honey Loi Radoc** | **Security & Reliability QA** | `20:30 – 23:00` (2.5 mins) | 75 Backend Integration Tests, Concurrency Race Stress Testing, CSRF & SQLi Defense |
 
@@ -26,8 +27,9 @@
 **Ano ang sasabihin ni Ryan:**
 > *"Magandang araw po sa ating kagalang-galang na panelists at lalo na kay Sir. Kami po ang grupo sa likod ng **BAG’Oliya** — isang Full-Stack Multi-Role Marketplace Platform na binuo upang tulay ang tradisyunal na sining ng mga Pilipinong weavers sa modernong digital commerce.*
 >
-> *Ako po si **Ryan Kirby Corigal**, ang Project Leader at humawak sa Database Architecture, Backend Engineering, at CRUD services. Kasama ko po ang aking grupo:*
+> *Ako po si **Ryan Kirby Corigal**, ang Project Leader at humawak sa Systems at Database Architecture. Kasama ko po ang aking grupo:*
 > - *Para sa Frontend at UI/UX Engineering: Sina **David** at **Detira**.*
+> - *Para sa Backend Engineering, REST API, at CRUD Services: Si **Erille Rosalin**.*
 > - *Para naman sa Quality Assurance at Documentation: Sina **Angel Hernandez** at **Honey Loi Radoc**.*
 >
 > *Ang pangunahing suliranin na aming tinutugunan ay ang kawalan ng direktang access sa merkado ng ating mga lokal na artisan mula sa Bicol (Abaca), Pangasinan (Rattan), at Laguna (Pandan). Madalas silang naiipit sa mababang presyo ng middlemen o kaya naman ay nahihirapan sa magulong fulfillment.*
@@ -81,12 +83,12 @@
 
 ---
 
-## 🗄️ SEKTOR 3: Database, Backend & CRUD Architecture (08:00 – 18:00)
+## 🗄️ SEKTOR 3: Database & Systems Architecture (08:00 – 13:00)
 
-### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Database & Backend Lead)
-**Oras:** 08:00 – 18:00 *(Ang Pinakamahalagang Parte para sa Panel at kay Sir)*  
+### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Project Leader & Database Architect)
+**Oras:** 08:00 – 13:00 *(Ang Pundasyon ng Database at Concurrency Lock)*  
 **Ano ang sasabihin ni Ryan:**
-> *"Maraming salamat David at Detira. Dumako naman po tayo sa puso ng BAG'Oliya: ang ating Database Architecture at Backend PHP Engineering.*
+> *"Maraming salamat David at Detira. Dumako naman po tayo sa puso ng BAG'Oliya: ang ating Systems Architecture at Relational Database Modeling.*
 >
 > *Una sa lahat, nais kong ipakita ang aming **Relational Database Schema (MySQL/InnoDB)**.*
 >
@@ -115,22 +117,43 @@
 > ```
 > *Sa pamamagitan ng `FOR UPDATE`, pansamantalang nilo-lock ng MySQL ang revision row sa loob ng active transaction. Binabasa natin ang current revision. Kung ang revision ng buyer ay hindi tumutugma sa kasalukuyang database revision, ibig sabihin may naunang nakabili. Agad magro-rollback ang transaction at magtatapon ng `409 Conflict`. Hindi kailanman magkakaroon ng over-selling.*
 >
-> *Ipakita rin natin ang ating Artisan Business Logic:*
-> *(Lumipat sa Tab 2: `seller.php`)*
-> *Dito po sa Seller Studio, kapag nag-dispatch ng order ang artisan na si Lina, awtomatikong kinakalkula ng backend ang **90/10 Commission Split**. 90% ng line item total ay awtomatikong nai-credit sa net payout ng artisan, habang 10% ang natitira sa platform bilang operating fee. May built-in export and print statement din ito para sa transparency.*
->
-> *At sa Admin Workspace:*
-> *(Lumipat sa Tab 3: `admin.php`)*
-> *Makikita po ninyo ang Product Moderation dashboard kung saan may live indicator pills na may color-coded status dots (Visible, Low Stock, at Hidden) upang mabilis na ma-moderate ng admin ang mga listahan.*
->
-> *Ngayon, upang patunayan na ang lahat ng aming sinabi ay hindi lamang teorya kundi totoong gumagana at nasubok sa matinding stress, ipapasa ko po ang mikropono sa ating QA Engineers—sina Angel at Honey."*
+> *Ipapasa ko po ngayon kay Erille Rosalin para sa ating REST API Gateway, CRUD Operations, at Order Fulfillment logic."*
 
 **Aksyon sa Laptop (Si Ryan ang magki-click):**
 1. Ipakita ang Slide ng ERD Diagram / Table Relationships.
-2. Buksan sa VS Code o screen ang `includes/bootstrap.php` (ituro ang `app_db()`, `ATTR_EMULATE_PREPARES => false`).
+2. Buksan sa VS Code ang `includes/bootstrap.php` (ituro ang `app_db()`, `ATTR_EMULATE_PREPARES => false`).
 3. Buksan ang `includes/repository.php` (ituro ang `app_lock_revision()` na may `SELECT ... FOR UPDATE`).
-4. Lumipat sa **Tab 2: `http://localhost/Bag_Oliya_Web/seller.php`** (ipakita ang 90/10 ledger at order status management).
-5. Lumipat sa **Tab 3: `http://localhost/Bag_Oliya_Web/admin.php`** (ipakita ang Product Moderation table na may bagong indicator pills).
+
+---
+
+## ⚙️ SEKTOR 3B: REST API Gateway, CRUD Services & Fulfillment (13:00 – 18:00)
+
+### 🎤 Magsasalita: ERILLE ROSALIN (Backend Engineering & CRUD Lead)
+**Oras:** 13:00 – 18:00 *(Ang API Dispatcher at Business Logic)*  
+**Ano ang sasabihin ni Erille:**
+> *"Magandang araw po sa ating mga panelists at kay Sir. Ako po si **Erille Rosalin**, para sa Backend Engineering, REST API, at CRUD Services.*
+>
+> *Ang sentro ng komunikasyon ng BAG'Oliya ay ang ating [**`api/index.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/api/index.php). Ito ang aming **Front Controller**. Bawat request mula sa frontend ay dumadaan dito. Bago pumasok sa database, may tatlong antas ng proteksyon:*
+> 1. *Method and Action Whitelist verification.*
+> 2. *Timing-safe Anti-CSRF verification gamit ang `hash_equals()`.*
+> 3. *Token-Bucket Rate Limiter upang pigilan ang brute-force attacks.*
+>
+> *Sa aming **CRUD Architecture**, ipinatupad namin ang buong lifecycle sa anim na pangunahing entities:*
+> - *Sa **Products:** Pinapayagan ang approved artisan na mag-create, read, at update ng kanilang bayong. Para sa pag-delete, gumamit kami ng **Soft-Removal (`removed = 1`)** upang hindi masira ang historical records ng mga nakaraang orders.*
+> - *Sa **Orders at Fulfillment (`includes/orders.php`):** Kapag nag-order ang mamimili, sinusuri ng server ang totoong presyo at stock sa database bago ibawas ang imbentaryo gamit ang exact integer cents arithmetic (`DECIMAL(12,2)`).*
+> - *Para sa mga artisans, mayroon tayong **Multi-Vendor State Machine**: `Pending` → `Packed` → `Shipped` → `Delivered`. Ang may-ari lamang ng tindahan ang may karapatang mag-pack at mag-ship ng kanilang sariling order items.*
+>
+> *Pansinin din ninyo sa aming Seller Studio (Tab 2) ang automated **90/10 Commission Split**. Awtomatikong 90% ang napupunta sa net earnings ng artisan, habang 10% ang natitira sa platform.*
+>
+> *At sa aming database updates, ipinatupad namin ang **Differential Table Writer (`app_repo_write`)**. Sinusuri muna nito kung nagbago ang data bago mag-UPDATE. Kung isang produkto lang ang binili, isang UPDATE query lamang ang tatakbo sa MySQL sa halip na isulat muli ang buong catalog. Matipid po ito sa CPU at memory.*
+>
+> *Ngayon, upang patunayan na ang lahat ng aming sinabi ay 100% nasubok at walang regression bugs, ipapasa ko po sa ating QA Engineers—sina Angel at Honey."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click habang nagsasalita si Erille):**
+1. Buksan sa VS Code ang `api/index.php` (ituro ang CSRF check at transaction lifecycle).
+2. Buksan ang `includes/orders.php` (ituro ang `app_order_create` at `app_order_advance`).
+3. Lumipat sa **Tab 2: `http://localhost/Bag_Oliya_Web/seller.php`** (ipakita ang 90/10 ledger at status buttons).
+4. Lumipat sa **Tab 3: `http://localhost/Bag_Oliya_Web/admin.php`** (ipakita ang Product Moderation dashboard).
 
 ---
 

@@ -172,7 +172,8 @@ npm run test:e2e
 
 | Name | Role | Core Responsibilities |
 | :--- | :--- | :--- |
-| **Ryan Kirby Corigal** | **Project Leader & Backend Lead** | System architecture, Database schema (MySQL), Backend engine (PHP PDO), REST API & CRUD services |
-| **David & Detira** | **Frontend, UI & UX Engineering** | Storefront & workspace templates, wireframe skeletons, responsive layouts, theme system |
-| **Angel Hernandez & Honey Loi Radoc** | **Documentation & Quality Assurance** | QA test suite verification, security audit, user manuals, project documentation |
+| **Ryan Kirby Corigal** | **Project Leader & Database Architecture Lead** | Overall project direction, System architecture, Database schema & modeling (MySQL 3NF), Concurrency & locking strategy |
+| **Erille Rosalin** | **Backend Engineering, REST API & CRUD Operations Lead** | Central REST API controller (`api/index.php`), CRUD service operations, Order lifecycle fulfillment, Differential database persistence |
+| **David & Detira** | **Frontend, UI & UX Engineering** | Storefront & workspace interfaces, Zero-CLS wireframe skeletons, responsive layouts, Light/Dark theme system |
+| **Angel Hernandez & Honey Loi Radoc** | **Documentation & Quality Assurance** | QA test suite verification (133 tests), security audit, user manuals, technical defense documentation |
 

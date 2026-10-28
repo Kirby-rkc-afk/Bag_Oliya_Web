@@ -15,9 +15,9 @@
 - **Title:** BAG’Oliya: A Full-Stack Multi-Role Marketplace for Filipino Handcrafted Artisans
 - **Tagline:** *Rooted in tradition. Made for your everyday.*
 - **Official Team Roster & Role Assignments:**
-  - **Project Leader, Database Architecture & Backend Lead:** Ryan Kirby Corigal
+  - **Project Leader & Database Architect:** Ryan Kirby Corigal
+  - **Backend Engineering, REST API & CRUD Operations Lead:** Erille Rosalin
   - **Frontend, UI & UX Engineering:** David & Detira
-  - **Backend, REST API & CRUD Operations:** Ryan Kirby Corigal
   - **Quality Assurance & Technical Documentation:** Angel Hernandez & Honey Loi Radoc
 
 ### Slide 2: The Core Problem
