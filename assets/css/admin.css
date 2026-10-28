@@ -63,6 +63,7 @@
 .admin-stock-num{font-size:13px;font-weight:600;color:var(--ink);line-height:1.2}
 .status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"],[data-status="Hidden"]){background:var(--negative-surface,#fdf0ee);color:var(--error,#b33927);border-color:#fad1cb}
 .status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:var(--positive-surface,#edf6ee);color:var(--green,#2b6a3e);border-color:#c9e3cc}
+.status-pill:is([data-status="Low stock"],[data-status="Pending"]){background:#fae8cc;color:#8c4c00;border-color:#f0cb95}
 .status-pill:is([data-status="Packed"]){background:var(--info-surface,#edf3f8);color:var(--info-ink,#2b567a);border-color:#c8dbe9}
 .status-pill:is([data-status="Featured"]){background:var(--pending-surface,#fdf8eb);color:var(--pending-ink,#8c5b08);border-color:#eed79b}
 .status-pill[data-status="Unpublished"]{background:var(--surface-alt,#f3efe9);color:var(--muted,#6e6459);border-color:#dfd7cc}
@@ -72,6 +73,7 @@
 [data-theme="dark"] .admin-status-fill[data-status="Cancelled"]{background:#d79b90}
 [data-theme="dark"] .status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"],[data-status="Hidden"]){background:rgba(215,65,45,0.18);color:#f58476;border-color:rgba(215,65,45,0.38)}
 [data-theme="dark"] .status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:rgba(74,150,95,0.16);color:#6ec889;border-color:rgba(74,150,95,0.35)}
+[data-theme="dark"] .status-pill:is([data-status="Low stock"],[data-status="Pending"]){background:rgba(224,138,28,0.22);color:#f8b456;border-color:rgba(224,138,28,0.45)}
 [data-theme="dark"] .status-pill:is([data-status="Packed"]){background:rgba(60,130,190,0.18);color:#79b7eb;border-color:rgba(60,130,190,0.35)}
 [data-theme="dark"] .status-pill:is([data-status="Featured"]){background:rgba(218,165,32,0.16);color:#fbd36b;border-color:rgba(218,165,32,0.35)}
 @media(max-width:720px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-link strong{font-size:32px}}

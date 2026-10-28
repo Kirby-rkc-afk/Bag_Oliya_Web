@@ -29,8 +29,8 @@ app_page_start(basename(__FILE__));
   <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180">
   <link rel="stylesheet" href="assets/css/motion.css">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <link rel="stylesheet" href="assets/css/workspace.css?v=21">
-  <link rel="stylesheet" href="assets/css/admin.css?v=13">
+  <link rel="stylesheet" href="assets/css/workspace.css?v=22">
+  <link rel="stylesheet" href="assets/css/admin.css?v=14">
   <link rel="stylesheet" href="assets/css/recovery.css">
   <link rel="stylesheet" href="assets/css/review-moderation.css">
   <script type="module" src="assets/js/admin-ui.js?v=13"></script>
