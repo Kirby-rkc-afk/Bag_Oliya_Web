@@ -110,7 +110,7 @@ test('API security: sessions, forwarded-header trust, request boundaries and per
   });
   await t.test('checkout rejects totals beyond database precision without reserving stock', async () => {
     const seller = new Client(); await seller.request();
-    const signedIn = await seller.request('login',{email:'lina@example.com',password:'BagOliya2026!'});
+    const signedIn = await seller.request('login',{email:'lina@example.com',password:process.env.APP_SEED_PASSWORD || 'BagOliya2026!'});
     assert.equal(signedIn.response.status,200,JSON.stringify(signedIn.data));
     const shop = signedIn.data.state.creators.find((creator)=>creator.userId===signedIn.data.state.profile.id);
     const original = signedIn.data.state.products.find((product)=>product.sellerId===shop.sellerId && product.active && !product.hidden && !product.removed);
@@ -142,7 +142,7 @@ test('API security: sessions, forwarded-header trust, request boundaries and per
     }
   });
   await t.test('authenticated idle expiry clears private projection and rotates CSRF', async () => {
-    const result = await client.request('login',{email:'maria@example.com',password:'BagOliya2026!'});
+    const result = await client.request('login',{email:'maria@example.com',password:process.env.APP_SEED_PASSWORD || 'BagOliya2026!'});
     assert.equal(result.response.status,200); const before = client.csrf;
     const id = client.cookie.slice('bagoliya_test_session='.length);
     assert.match(id,/^[a-zA-Z0-9,-]+$/);

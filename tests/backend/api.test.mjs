@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 // guarded again by setup.php: it cannot reset a development database.
 const base = process.env.BAGOLIYA_TEST_URL || 'http://127.0.0.1:4181';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const password = 'BagOliya2026!';
+const password = process.env.APP_SEED_PASSWORD || 'BagOliya2026!';
 const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nD1UAAAAASUVORK5CYII=';
 const proof = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n').toString('base64');
 const delivery = { name: 'Integration Buyer', email: 'buyer.integration@example.com', phone: '09170000001', address: '123 Sample Street, Quezon City, Metro Manila 1100' };

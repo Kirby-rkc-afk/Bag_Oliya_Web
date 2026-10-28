@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const base = process.env.BAGOLIYA_TEST_URL || 'http://127.0.0.1:4182';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const password = 'BagOliya2026!';
+const password = process.env.APP_SEED_PASSWORD || 'BagOliya2026!';
 
 class Client {
   constructor(email) {

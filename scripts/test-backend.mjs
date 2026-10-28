@@ -6,7 +6,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = fileURLToPath(new URL('../storage/tmp/', import.meta.url));
 mkdirSync(temporary, { recursive: true });
 const php = process.env.PHP_BINARY || (existsSync('C:/xampp/php/php.exe') ? 'C:/xampp/php/php.exe' : 'php');
-const env = { ...process.env, APP_ENV: 'testing', DB_NAME: 'bagoliya_test_db', PHP_BINARY: php, BAGOLIYA_TEST_URL: 'http://127.0.0.1:4182' };
+const env = { ...process.env, APP_ENV: 'testing', DB_NAME: 'bagoliya_test_db', PHP_BINARY: php, BAGOLIYA_TEST_URL: 'http://127.0.0.1:4182', APP_SEED_PASSWORD: 'BagOliya2026!' };
 const diagnostics = `${temporary}/backend-server-${process.pid}-${Date.now()}.log`;
 const run = (command, args) => { const result = spawnSync(command, args, { cwd: root, env, stdio: 'inherit', windowsHide: true }); if (result.error) throw result.error; if (result.status !== 0) throw new Error(`Checks failed (${result.status}).`); };
 let server;
@@ -24,7 +24,7 @@ try {
     if (probe.listening) await new Promise(resolve => probe.close(resolve));
   }
   // Setup never resets the development database; tests reset only the isolated DB.
-  run(php, ['scripts/setup.php']);
+  run(php, ['scripts/setup.php', '--reset']);
   // Synchronous fixture runners block Node's event loop. Direct PHP diagnostics
   // to a file so its stderr pipe cannot fill and stall a valid HTTP request.
   const diagnosticFd = openSync(diagnostics, 'a');

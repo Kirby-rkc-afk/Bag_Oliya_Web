@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 // Run serially after api.test.mjs: this file resets only the isolated test DB.
 const base = process.env.BAGOLIYA_TEST_URL || 'http://127.0.0.1:4181';
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const password = 'BagOliya2026!';
+const password = process.env.APP_SEED_PASSWORD || 'BagOliya2026!';
 const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nD1UAAAAASUVORK5CYII=';
 const proof = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n').toString('base64');
 const forgedTime = '1970-01-01T00:00:00Z';

@@ -59,17 +59,21 @@
 .admin-issue-response p{margin-block:8px}
 .admin-issue-response time{font-size:10px}
 .admin-dialog h3{font-size:14px;font-weight:600;line-height:1.6}
-.status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"]){background:var(--negative-surface,#f7e7e2);color:var(--error,#a84132)}
-.status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:var(--positive-surface,#eaf0e5);color:var(--green,#557245)}
-.status-pill:is([data-status="Packed"],[data-status="Featured"]){background:var(--pending-surface,#f8efd9);color:var(--pending-ink,#8c661d)}
-.status-pill[data-status="Unpublished"]{background:var(--surface-alt,#f1e9df);color:var(--muted)}
+.admin-stock-stack{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.admin-stock-num{font-size:13px;font-weight:600;color:var(--ink);line-height:1.2}
+.status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"],[data-status="Hidden"]){background:var(--negative-surface,#fdf0ee);color:var(--error,#b33927);border-color:#fad1cb}
+.status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:var(--positive-surface,#edf6ee);color:var(--green,#2b6a3e);border-color:#c9e3cc}
+.status-pill:is([data-status="Packed"]){background:var(--info-surface,#edf3f8);color:var(--info-ink,#2b567a);border-color:#c8dbe9}
+.status-pill:is([data-status="Featured"]){background:var(--pending-surface,#fdf8eb);color:var(--pending-ink,#8c5b08);border-color:#eed79b}
+.status-pill[data-status="Unpublished"]{background:var(--surface-alt,#f3efe9);color:var(--muted,#6e6459);border-color:#dfd7cc}
 [data-theme="dark"] .admin-metric-link.is-attention{border-top-color:var(--accent)}
 [data-theme="dark"] .admin-metric-link .admin-metric-label{color:var(--ink)}
 [data-theme="dark"] .admin-status-fill[data-status="Delivered"]{background:#9bb787}
 [data-theme="dark"] .admin-status-fill[data-status="Cancelled"]{background:#d79b90}
-[data-theme="dark"] .status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"]){background:var(--negative-surface);color:var(--error)}
-[data-theme="dark"] .status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:var(--positive-surface);color:var(--green)}
-[data-theme="dark"] .status-pill:is([data-status="Packed"],[data-status="Featured"]){background:var(--pending-surface);color:var(--pending-ink)}
+[data-theme="dark"] .status-pill:is([data-status="Open"],[data-status="Sold out"],[data-status="Removed"],[data-status="Hidden by Admin"],[data-status="Hidden"]){background:rgba(215,65,45,0.18);color:#f58476;border-color:rgba(215,65,45,0.38)}
+[data-theme="dark"] .status-pill:is([data-status="Resolved"],[data-status="Visible"],[data-status="In stock"]){background:rgba(74,150,95,0.16);color:#6ec889;border-color:rgba(74,150,95,0.35)}
+[data-theme="dark"] .status-pill:is([data-status="Packed"]){background:rgba(60,130,190,0.18);color:#79b7eb;border-color:rgba(60,130,190,0.35)}
+[data-theme="dark"] .status-pill:is([data-status="Featured"]){background:rgba(218,165,32,0.16);color:#fbd36b;border-color:rgba(218,165,32,0.35)}
 @media(max-width:720px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-metric-link strong{font-size:32px}}
 @media(max-width:600px){.admin-metrics{gap:12px}.admin-metric-link{min-height:155px;padding:16px}.admin-metric-link.is-attention{padding-top:14px}.admin-metric-link strong{font-size:28px}.admin-metric-link .admin-metric-label{font-size:10px}.admin-metric-link .admin-metric-arrow{right:12px;top:12px}.admin-status-row{grid-template-columns:72px minmax(20px,1fr) 24px;gap:8px}.admin-daily-chart{gap:5px}.admin-daily-column>span{font-size:8px}.admin-split>.ui-card{min-width:0}.admin-report-quote,.admin-issue-response{padding:14px}.admin-overview-link{align-items:flex-start}}
 @media(max-width:720px){.admin-split{grid-template-columns:minmax(0,1fr)}}
