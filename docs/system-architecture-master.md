@@ -335,3 +335,4 @@ Kapag binuklat ng panel ang dokumentong ito o ipinapaliwanag mo ang system archi
 1. **Ipahayag ang Core Identity:** Ang BAG’Oliya ay hindi binuo gamit ang boilerplate template; ito ay custom-engineered high-performance architecture na may sub-5ms latency.
 2. **I-highlight ang Concurrency Defense:** Ipagmalaki na may sarili tayong transaction serialization gamit ang `SELECT ... FOR UPDATE` na napatunayan sa 4/4 parallel race stress tests.
 3. **Ipakita ang Security Rigor:** 100% immunity sa SQL Injection via disabled emulated prepares, constant-time `hash_equals()` CSRF checks, at token-bucket rate limiting nang walang third-party dependencies.
+

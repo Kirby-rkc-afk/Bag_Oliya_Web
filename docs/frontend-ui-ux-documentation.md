@@ -173,3 +173,4 @@ TOTAL: 58 passed, 0 failed, 0 skipped (Exit Code: 0)
 > *"Ang Cumulative Layout Shift o CLS po ay ang hindi inaasahang pagtalon ng layout ng pahina habang naglo-load ang mga imahe at datos. Kapag pumipili ang customer ng bayong sa catalog at biglang tumalon ang pindutan, maaari silang mapindot sa maling produkto.*  
 >  
 > *Niresolba po namin ito sa pamamagitan ng **Server-Rendered Wireframe Skeletons** sa `loading.php`. Bago pa man dumating ang JavaScript at mga imahe mula sa database, may eksaktong placeholder na ang bawat card na may banayad na shimmer animation. Walang kurap, walang talon, at zero layout shift ang nararanasan ng mamimili."*
+
