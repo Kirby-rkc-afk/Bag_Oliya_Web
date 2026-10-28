@@ -225,3 +225,4 @@ TOTAL: 75 passed, 0 failed, 0 skipped (Duration: ~54s)
 #### Tanong 3: *"Ano ang ibig sabihin ng Differential Persistence sa inyong repository?"*
 **Sagot mo:**
 > *"Sir, sa karaniwang database updates, kapag nag-save ang user, madalas na nagpapatakbo ng UPDATE query sa bawat row kahit walang nagbago. Sa aming `app_repo_write()`, mayroon kaming dirty-checking function na `app_repo_row_matches()`. Ikinukumpara nito ang stored database values laban sa bagong state. Kung pareho ang datos, ini-skip ang query. Dahil dito, kung isang pirasong bayong lang ang nabili, isang UPDATE query lamang ang ipapadala sa MySQL server sa halip na i-update ang buong catalog. Matipid po ito sa CPU, memory, at disk I/O."*
+
