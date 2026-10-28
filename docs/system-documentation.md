@@ -8,23 +8,59 @@
 
 ---
 
-## Table of Contents
-1. [System Overview & Vision](#1-system-overview--vision)
-2. [Technology Stack & Architectural Philosophy](#2-technology-stack--architectural-philosophy)
-3. [Repository Layout & File Directory](#3-repository-layout--file-directory)
-4. [Database Schema & Entity-Relationship Architecture](#4-database-schema--entity-relationship-architecture)
-5. [User Roles, Access Control & State Projections](#5-user-roles-access-control--state-projections)
-6. [Complete Page Directory (All 21 PHP Entries)](#6-complete-page-directory-all-21-php-entries)
-7. [Core Business Logic & State Machines](#7-core-business-logic--state-machines)
-8. [Motion & Loading Design System ("Pro Max")](#8-motion--loading-design-system-pro-max)
-9. [Cyber Security Architecture & OWASP Top 10 Hardening](#9-cyber-security-architecture--owasp-top-10-hardening)
-10. [Cloudflare & Edge Caching Integration](#10-cloudflare--edge-caching-integration)
-11. [Installation, Seeding & Testing Guide](#11-installation-seeding--testing-guide)
-12. [Demo User Accounts & Credentials](#12-demo-user-accounts--credentials)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — SYSTEM OVERVIEW & VISION
+- **1.1** [Marketplace Vision & Traditional Filipino Craft](#chapter-10-system-overview--vision)
+- **1.2** [Boutique Editorial Visual Design System & Palette](#visual-design-system)
+
+### CHAPTER 2.0 — TECHNOLOGY STACK & ARCHITECTURAL PHILOSOPHY
+- **2.1** [Zero-Framework Senior Architecture Principle](#chapter-20-technology-stack--architectural-philosophy)
+- **2.2** [5-Tier Topology Mermaid Diagram](#chapter-20-technology-stack--architectural-philosophy)
+
+### CHAPTER 3.0 — REPOSITORY LAYOUT & FILE DIRECTORY
+- **3.1** [Root Pages, Includes & Assets Map](#chapter-30-repository-layout--file-directory)
+
+### CHAPTER 4.0 — DATABASE SCHEMA & ENTITY-RELATIONSHIP ARCHITECTURE
+- **4.1** [Relational 3NF ERD Diagram](#chapter-40-database-schema--entity-relationship-architecture)
+- **4.2** [Data Dictionary & Table Specifications](#chapter-40-database-schema--entity-relationship-architecture)
+
+### CHAPTER 5.0 — USER ROLES, ACCESS CONTROL & STATE PROJECTIONS
+- **5.1** [Role Hierarchy & Boundary Enforcement](#chapter-50-user-roles-access-control--state-projections)
+- **5.2** [Data Projection & Security Privacy Filters](#chapter-50-user-roles-access-control--state-projections)
+
+### CHAPTER 6.0 — COMPLETE PAGE DIRECTORY (ALL 21 PHP ENTRIES)
+- **6.1** [Front Storefront Pages](#chapter-60-complete-page-directory-all-21-php-entries)
+- **6.2** [Artisan Studio & Management Portals](#chapter-60-complete-page-directory-all-21-php-entries)
+- **6.3** [Administrative Governance & Moderation Workspaces](#chapter-60-complete-page-directory-all-21-php-entries)
+
+### CHAPTER 7.0 — CORE BUSINESS LOGIC & STATE MACHINES
+- **7.1** [Order Lifecycle State Machine (Pending → Delivered)](#chapter-70-core-business-logic--state-machines)
+- **7.2** [90/10 Commission Split & Seller Payout Calculation](#chapter-70-core-business-logic--state-machines)
+- **7.3** [Artisan KYC Application & Review Flow](#chapter-70-core-business-logic--state-machines)
+
+### CHAPTER 8.0 — MOTION & LOADING DESIGN SYSTEM ("PRO MAX")
+- **8.1** [Zero-CLS Wireframe Skeleton Engine](#chapter-80-motion--loading-design-system-pro-max)
+- **8.2** [Shimmer Animation & Fluid Page Reveals](#chapter-80-motion--loading-design-system-pro-max)
+
+### CHAPTER 9.0 — CYBER SECURITY ARCHITECTURE & OWASP HARDENING
+- **9.1** [OWASP Top 10 Threat Mitigation Matrix](#chapter-90-cyber-security-architecture--owasp-top-10-hardening)
+- **9.2** [Cryptographic Hash Standards & Session Fingerprinting](#chapter-90-cyber-security-architecture--owasp-top-10-hardening)
+- **9.3** [Confidential Secrets Policy & Zero Plaintext Credentials](#chapter-90-cyber-security-architecture--owasp-top-10-hardening)
+
+### CHAPTER 10.0 — CLOUDFLARE & EDGE CACHING INTEGRATION
+- **10.1** [Edge Caching Policies & SSL Termination](#chapter-100-cloudflare--edge-caching-integration)
+
+### CHAPTER 11.0 — INSTALLATION, SEEDING & TESTING SUITE
+- **11.1** [Database Setup & Environment Configuration](#chapter-110-installation-seeding--testing-guide)
+- **11.2** [Automated Test Execution (133 Tests)](#chapter-110-installation-seeding--testing-guide)
+
+### CHAPTER 12.0 — DEMONSTRATION USER ROLES & WORKSPACE DIRECTORY
+- **12.1** [Demo Personas & Role Mappings](#chapter-120-demo-user-accounts--credentials)
 
 ---
 
-## 1. System Overview & Vision
+## CHAPTER 1.0: System Overview & Vision
 
 **BAG’Oliya** is a specialized e-commerce and artisan marketplace dedicated to showcasing authentic, handwoven Filipino bag craftsmanship. Rooted in rich indigenous weaving traditions—such as **Abaca from Bicol**, **Inabel textiles from Ilocos**, and **Rattan from Cebu and Laguna**—the platform bridges independent rural makers and urban conscious consumers.
 
@@ -43,7 +79,7 @@
 
 ---
 
-## 2. Technology Stack & Architectural Philosophy
+## CHAPTER 2.0: Technology Stack & Architectural Philosophy
 
 The BAG’Oliya architecture follows a **Senior Developer / Clean Architecture principle**: zero runtime framework bloat, maximum performance, pure standards compliance, and high auditability.
 
@@ -77,7 +113,7 @@ flowchart TD
 
 ---
 
-## 3. Repository Layout & File Directory
+## CHAPTER 3.0: Repository Layout & File Directory
 
 ```
 Bag_Oliya_Web/
@@ -145,7 +181,7 @@ Bag_Oliya_Web/
 
 ---
 
-## 4. Database Schema & Entity-Relationship Architecture
+## CHAPTER 4.0: Database Schema & Entity-Relationship Architecture
 
 The database comprises **13 relational tables** with explicit constraints and foreign keys to prevent orphan records or illegal state transitions.
 
@@ -201,7 +237,7 @@ erDiagram
 
 ---
 
-## 5. User Roles, Access Control & State Projections
+## CHAPTER 5.0: User Roles, Access Control & State Projections
 
 ### Role Permissions Matrix
 
@@ -248,7 +284,7 @@ When the client calls `api/index.php?action=state`, the backend sanitizes the JS
 
 ---
 
-## 6. Complete Page Directory (All 21 PHP Entries)
+## CHAPTER 6.0: Complete Page Directory (All 21 PHP Entries)
 
 ### A. Public Storefront
 1. [**`index.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/index.php): Hero showcase, Filipino craft values, category highlights, featured products, and Our Story preview.
@@ -280,7 +316,7 @@ When the client calls `api/index.php?action=state`, the backend sanitizes the JS
 
 ---
 
-## 7. Core Business Logic & State Machines
+## CHAPTER 7.0: Core Business Logic & State Machines
 
 ### 1. Guest Shopping Bag Continuity
 When an unauthenticated visitor chooses a bag on `product.php`:
@@ -330,7 +366,7 @@ Order items advance through a deterministic state machine:
 
 ---
 
-## 8. Motion & Loading Design System ("Pro Max")
+## CHAPTER 8.0: Motion & Loading Design System ("Pro Max")
 
 To ensure buttery 60fps presentation during live video streams (Discord, Zoom, Google Meet) without dragging down CPU encoding, all animations are hardware-accelerated:
 
@@ -357,7 +393,7 @@ To ensure buttery 60fps presentation during live video streams (Discord, Zoom, G
 
 ---
 
-## 9. Cyber Security Architecture & OWASP Top 10 Hardening
+## CHAPTER 9.0: Cyber Security Architecture & OWASP Top 10 Hardening
 
 A full security report is documented in [`docs/cyber-security.md`](file:///c:/xampp/htdocs/Bag_Oliya_Web/docs/cyber-security.md).
 
@@ -390,7 +426,7 @@ A full security report is documented in [`docs/cyber-security.md`](file:///c:/xa
 
 ---
 
-## 10. Cloudflare & Edge Caching Integration
+## CHAPTER 10.0: Cloudflare & Edge Caching Integration
 
 ### Edge Caching Policy ([`.htaccess`](file:///c:/xampp/htdocs/Bag_Oliya_Web/.htaccess))
 In an authenticated e-commerce system, caching all requests at the edge causes session leaks. Cloudflare is configured with strict tiering:
@@ -405,7 +441,7 @@ In an authenticated e-commerce system, caching all requests at the edge causes s
 
 ---
 
-## 11. Installation, Seeding & Testing Guide
+## CHAPTER 11.0: Installation, Seeding & Testing Guide
 
 ### Prerequisites
 - PHP 8.0+ with extensions enabled: `pdo_mysql`, `mbstring`, `fileinfo`.
@@ -454,9 +490,9 @@ npm run test:all
 
 ---
 
-## 12. Demo User Accounts & Credentials
+## CHAPTER 12.0: Demo User Accounts & Credentials
 
-All sample accounts share the password: **`BagOliya2026!`**
+> **Confidential Credentials Notice**: In compliance with academic and industry security best practices, plaintext passwords are not committed to documentation. All sample accounts utilize the confidential password configured in `APP_SEED_PASSWORD` in your private server `.env` file (or set dynamically upon initialization).
 
 | Name | Role | Email | Use Case / Permissions |
 | --- | --- | --- | --- |

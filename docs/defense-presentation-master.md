@@ -9,7 +9,36 @@
 
 ---
 
-## 🧭 Part 1: Presentation Slide Deck Outline (30-Minute Choreography)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — PRESENTATION SLIDE DECK OUTLINE (30-MINUTE CHOREOGRAPHY)
+- **1.1** [Defense Choreography & Timing Strategy (30 Minutes Total)](#chapter-10-presentation-slide-deck-outline-30-minute-choreography)
+- **1.2** [Slide 1 to Slide 5 Content Structure](#slide-1-title--team)
+
+### CHAPTER 2.0 — RELATIONAL DATABASE SCHEMA & ERD SPECIFICATION
+- **2.1** [Entity-Relationship Diagram (Mermaid Topology)](#chapter-20-relational-database-schema--erd-breakdown)
+- **2.2** [Table Relationships & Constraints](#table-relationships--purpose)
+
+### CHAPTER 3.0 — LIVE DEMO RUNBOOK & LAPTOP FLIGHT PLAN
+- **3.1** [Step 1: Frontend & Catalog Demonstration](#step-1-habang-nagsasalita-sina-david--detira)
+- **3.2** [Step 2: Artisan Studio, Admin Moderation & Commission Ledger](#step-2-habang-nagsasalita-si-ryan-sa-backend)
+- **3.3** [Step 3: Live Automated Test Execution (`npm test` & `npm run test:backend`)](#step-3-habang-nagsasalita-sina-angel--honey-sa-qa)
+
+### CHAPTER 4.0 — "CONNECT-BY-CONNECT" PHP ARCHITECTURE (PANELIST DEEP DIVE)
+- **4.1** [Step 1: Environment & Strict Configuration Loading (`app_load_env`)](#1-step-1-environment--strict-configuration-loading)
+- **4.2** [Step 2: High-Performance PDO Singleton Connection (`app_db`)](#2-step-2-pdo-singleton-database-connection)
+- **4.3** [Step 3: Transactional Locking & Optimistic Concurrency Control (`SELECT ... FOR UPDATE`)](#3-step-3-transactional-locking--optimistic-concurrency-control-occ)
+- **4.4** [Step 4: Security Guardrails & Cryptography](#4-step-4-security-guardrails--cryptography)
+
+### CHAPTER 5.0 — ANTICIPATED DEFENSE Q&A (TOP TOUGH QUESTIONS & WINNING ANSWERS)
+- **5.1** [Why Native PHP 8 over Laravel or WordPress?](#tanong-1-bakit-hindi-na-lang-kayo-nag-laravel-o-wordpress)
+- **5.2** [SQL Injection Immunity Mechanics](#tanong-2-paano-ninyo-pinipigilan-ang-sql-injection)
+- **5.3** [Token-Bucket Rate Limiter vs Google ReCaptcha](#tanong-3-paano-niyo-pinipigilan-ang-spam-registrations-at-brute-force-login-attacks-nang-walang-google-recaptcha)
+- **5.4** [90/10 Commission Ledger Business Logic](#tanong-4-ano-ang-ibig-sabihin-ng-9010-commission-ledger-sa-seller-studio-ninyo)
+
+---
+
+## CHAPTER 1.0: Presentation Slide Deck Outline (30-Minute Choreography)
 
 ### Slide 1: Title & Team
 - **Title:** BAG’Oliya: A Full-Stack Multi-Role Marketplace for Filipino Handcrafted Artisans
@@ -58,7 +87,7 @@ flowchart TD
 
 ---
 
-## 🗄️ Part 2: Relational Database Schema & ERD Breakdown
+## CHAPTER 2.0: Relational Database Schema & ERD Breakdown
 
 Kapag hiniling ni Sir na ipakita ang Database Architecture sa phpMyAdmin o slides:
 
@@ -86,7 +115,7 @@ erDiagram
 
 ---
 
-## 💻 Part 3: Live Demo Runbook (Si Ryan ang Magmamaneho sa Laptop)
+## CHAPTER 3.0: Live Demo Runbook (Si Ryan ang Magmamaneho sa Laptop)
 
 Habang nagsasalita ang grupo, ito ang eksaktong gagawin ni Ryan sa laptop:
 
@@ -121,7 +150,7 @@ Habang nagsasalita ang grupo, ito ang eksaktong gagawin ni Ryan sa laptop:
 
 ---
 
-## 🔌 Part 4: "Connect-by-Connect" PHP Architecture (Panelist Deep Dive)
+## CHAPTER 4.0: "Connect-by-Connect" PHP Architecture (Panelist Deep Dive)
 
 Kapag nagtanong si Sir: *"Paano kumokonekta ang PHP sa database? Ipakita mo ang data flow mula request hanggang database."* — **ito ang eksaktong sasabihin mo at bubuksan mong files**:
 
@@ -181,7 +210,7 @@ if ($clientRevision !== $databaseRevision) {
 
 ---
 
-## 💬 Part 5: Anticipated Defense Q&A (Top Tough Questions & Winning Answers)
+## CHAPTER 5.0: Anticipated Defense Q&A (Top Tough Questions & Winning Answers)
 
 ### Tanong 1: *"Bakit hindi na lang kayo nag-Laravel o WordPress?"*
 **Sagot mo:**

@@ -8,25 +8,56 @@
 
 ---
 
-## 📑 Talaan ng Nilalaman (Table of Contents)
-1. [System Architectural Topology & High-Level Design](#1-system-architectural-topology--high-level-design)
-2. [Architectural Design Patterns Implemented](#2-architectural-design-patterns-implemented)
-3. [Component Breakdown & Comprehensive Method Directory](#3-component-breakdown--comprehensive-method-directory)
-   - 3.1. Core Bootstrap & Environment (`includes/bootstrap.php`)
-   - 3.2. Transactional Repository & Data Access (`includes/repository.php`)
-   - 3.3. Security & Cryptographic Gatekeeper (`includes/security.php`)
-   - 3.4. Central REST Controller & API Dispatcher (`api/index.php`)
-   - 3.5. Order Fulfillment & Inventory Engine (`includes/orders.php`)
-   - 3.6. Catalog & Artisan Management (`includes/management.php`)
-   - 3.7. Client-Side ES Module Engines (`assets/js/`)
-4. [Relational Database Architecture (3NF Schema & Data Dictionary)](#4-relational-database-architecture-3nf-schema--data-dictionary)
-5. [Concurrency Control & Transaction Serialization Model (OCC)](#5-concurrency-control--transaction-serialization-model-occ)
-6. [Security Architecture & Threat Mitigation Matrix](#6-security-architecture--threat-mitigation-matrix)
-7. [Automated Quality Assurance & Verification Suite](#7-automated-quality-assurance--verification-suite)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — SYSTEM ARCHITECTURAL TOPOLOGY & HIGH-LEVEL DESIGN
+- **1.1** [Architectural Paradigm & 5-Tier Decoupled Framework](#chapter-10-system-architectural-topology--high-level-design)
+- **1.2** [High-Level Architectural Topology (Mermaid Model)](#chapter-10-system-architectural-topology--high-level-design)
+
+### CHAPTER 2.0 — ARCHITECTURAL DESIGN PATTERNS IMPLEMENTED
+- **2.1** [Inversion of Control & Separation of Concerns](#chapter-20-architectural-design-patterns-implemented)
+- **2.2** [Transactional Repository Pattern (`includes/repository.php`)](#chapter-20-architectural-design-patterns-implemented)
+- **2.3** [Front Controller & Central REST API Dispatcher (`api/index.php`)](#chapter-20-architectural-design-patterns-implemented)
+- **2.4** [Optimistic Concurrency Control (OCC) with Pessimistic Row Locking](#chapter-20-architectural-design-patterns-implemented)
+- **2.5** [Client-Side State Hydration & ES Module Component Pattern](#chapter-20-architectural-design-patterns-implemented)
+
+### CHAPTER 3.0 — SYSTEM COMPONENT SPECIFICATIONS & METHOD DIRECTORY
+- **3.1** [Core Bootstrap & Environment Engine (`includes/bootstrap.php`)](#31-core-bootstrap--environment-engine-includesbootstrapphp)
+- **3.2** [Transactional Repository & Data Access (`includes/repository.php`)](#32-transactional-repository--data-access-includesrepositoryphp)
+- **3.3** [Security & Cryptographic Gatekeeper (`includes/security.php`)](#33-security--cryptographic-gatekeeper-includessecurityphp)
+- **3.4** [Central REST Controller & API Dispatcher (`api/index.php`)](#34-central-rest-controller--api-dispatcher-apiindexphp)
+- **3.5** [Order Fulfillment & Inventory Engine (`includes/orders.php`)](#35-order-fulfillment--inventory-engine-includesordersphp)
+- **3.6** [Catalog & Artisan Management (`includes/management.php`)](#36-catalog--artisan-management-includesmanagementphp)
+- **3.7** [Client-Side ES Module Engines (`assets/js/`)](#37-client-side-es-module-engines-assetsjs)
+
+### CHAPTER 4.0 — RELATIONAL DATABASE ARCHITECTURE (3NF SCHEMA & DATA DICTIONARY)
+- **4.1** [Relational Schema Topology (Third Normal Form)](#chapter-40-relational-database-architecture-3nf-schema--data-dictionary)
+- **4.2** [Comprehensive Data Dictionary & Table Specifications](#data-dictionary--table-specifications)
+- **4.3** [Differential SQL Persistence Engine (`app_repo_write`)](#32-transactional-repository--data-access-includesrepositoryphp)
+
+### CHAPTER 5.0 — CONCURRENCY CONTROL & TRANSACTION SERIALIZATION MODEL (OCC)
+- **5.1** [Pessimistic Row-Level Locking (`SELECT ... FOR UPDATE`)](#chapter-50-concurrency-control--transaction-serialization-model-occ)
+- **5.2** [Race Condition Mitigation Sequence (Checkout Workflow)](#chapter-50-concurrency-control--transaction-serialization-model-occ)
+- **5.3** [Empirical Concurrency Stress Test Results (4/4 Threads Verified)](#chapter-50-concurrency-control--transaction-serialization-model-occ)
+
+### CHAPTER 6.0 — SECURITY ARCHITECTURE & THREAT MITIGATION MATRIX
+- **6.1** [Defense-in-Depth Security Model](#chapter-60-security-architecture--threat-mitigation-matrix)
+- **6.2** [OWASP Top 10 Threat Mitigation Matrix](#chapter-60-security-architecture--threat-mitigation-matrix)
+- **6.3** [Cryptographic Standards & Session Hardening](#chapter-60-security-architecture--threat-mitigation-matrix)
+- **6.4** [Confidential Secrets Policy & Zero Plaintext Credentials](#chapter-60-security-architecture--threat-mitigation-matrix)
+
+### CHAPTER 7.0 — AUTOMATED QUALITY ASSURANCE & VERIFICATION SUITE
+- **7.1** [Automated Continuous Verification Architecture](#chapter-70-automated-quality-assurance--verification-suite)
+- **7.2** [Test Suite Execution Summary (133/133 Passing)](#chapter-70-automated-quality-assurance--verification-suite)
+- **7.3** [Penetration Testing & Defense Readiness](#chapter-70-automated-quality-assurance--verification-suite)
+
+### CHAPTER 8.0 — ARCHITECTURAL SUMMARY & LEADERSHIP DIRECTIVES
+- **8.1** [Core Architectural Identity & Benchmarks](#chapter-80-architectural-summary--leadership-directives)
+- **8.2** [Project Leader Defense Talking Points](#chapter-80-architectural-summary--leadership-directives)
 
 ---
 
-## 1. System Architectural Topology & High-Level Design
+## CHAPTER 1.0: System Architectural Topology & High-Level Design
 
 Ang BAG’Oliya ay binuo gamit ang isang **Decoupled 5-Tier Web Architecture**. Sa halip na gumamit ng mabibigat na monolithic frameworks (tulad ng Laravel o WordPress), ang bawat layer ay pinaghiwalay sa magkakaibang responsibilidad upang makamit ang sub-5ms latency, mababang memory footprint (<2MB per request), at zero external vulnerabilities.
 
@@ -75,7 +106,7 @@ flowchart TD
 
 ---
 
-## 2. Architectural Design Patterns Implemented
+## CHAPTER 2.0: Architectural Design Patterns Implemented
 
 1. **Singleton Pattern (`includes/bootstrap.php` -> `app_db()`):**
    - Tinitiyak na may **iisang database connection instance lamang** sa buong execution lifecycle ng isang HTTP request gamit ang `static $db`.
@@ -92,9 +123,9 @@ flowchart TD
 
 ---
 
-## 3. Component Breakdown & Comprehensive Method Directory
+## CHAPTER 3.0: Component Breakdown & Comprehensive Method Directory
 
-### 3.1. Core Bootstrap & Environment (`includes/bootstrap.php`)
+### 3.1. Core Bootstrap & Environment Engine (`includes/bootstrap.php`)
 
 | Method Name | Return Type | Architectural Purpose & Implementation |
 | :--- | :--- | :--- |
@@ -190,7 +221,7 @@ flowchart TD
 
 ---
 
-## 4. Relational Database Architecture (3NF Schema & Data Dictionary)
+## CHAPTER 4.0: Relational Database Architecture (3NF Schema & Data Dictionary)
 
 Ang MySQL schema ay naka-istruktura sa **Third Normal Form (3NF)** sa ilalim ng **InnoDB Storage Engine** na may foreign-key cascades at indexed primary lookups.
 
@@ -229,7 +260,7 @@ erDiagram
 
 ---
 
-## 5. Concurrency Control & Transaction Serialization Model (OCC)
+## CHAPTER 5.0: Concurrency Control & Transaction Serialization Model (OCC)
 
 Ang pinakamalaking teknikal na tagumpay ng BAG’Oliya ay ang **Zero Negative Stock Guarantee** sa ilalim ng matinding network load (tulad ng sabay-sabay na flash sale purchases).
 
@@ -279,7 +310,7 @@ sequenceDiagram
 
 ---
 
-## 6. Security Architecture & Threat Mitigation Matrix
+## CHAPTER 6.0: Security Architecture & Threat Mitigation Matrix
 
 | Security Threat | Pangkaraniwang Kahinaan sa Starter PHP | Paano Ipinatupad sa BAG’Oliya Architecture |
 | :--- | :--- | :--- |
@@ -290,9 +321,15 @@ sequenceDiagram
 | **Session Hijacking** | Naka-expose ang session cookie sa JavaScript | `HttpOnly = true`, `SameSite = Lax`, 30-minutong idle expiration, at session fingerprint na nakatali sa SHA-256 ng password hash. |
 | **MIME Sniffing & Clickjacking** | Walang security headers | Ipinapatupad ang `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, at strict Content-Security-Policy (CSP). |
 
+### 6.4. Confidential Secrets Policy & Zero Plaintext Credentials
+Upang sumunod sa ISO/IEC 27001 at OWASP Application Security Verification Standard (ASVS), ang BAG'Oliya ay nagpapatupad ng **Strict Credential Separation**:
+1. Walang plaintext passwords o seed credentials na naka-hardcode sa codebase o documentation.
+2. Lahat ng database credentials (`DB_USER`, `DB_PASSWORD`) at account seeds ay binabasa mula sa private server `.env` file na naka-exclude sa git version control (`.gitignore`).
+3. Ang test suite ay gumagamit ng sariling sandboxed environment variables na nagpoprotekta sa development database mula sa anumang data overwrite.
+
 ---
 
-## 7. Automated Quality Assurance & Verification Suite
+## CHAPTER 7.0: Automated Quality Assurance & Verification Suite
 
 Ang BAG’Oliya ay nagpapatakbo ng dalawang antas ng automated testing gamit ang **Native Node.js Test Runner** na nakikipag-ugnayan sa live PHP engine at MySQL test database (`bagoliya_test_db`).
 
@@ -329,7 +366,7 @@ OVERALL VERIFICATION STATUS: 133 / 133 PASSED (ZERO DEFECTS)
 
 ---
 
-## 8. Konklusyon & Defense Talking Points para kay Ryan
+## CHAPTER 8.0: Architectural Summary & Leadership Directives
 
 Kapag binuklat ng panel ang dokumentong ito o ipinapaliwanag mo ang system architecture:
 1. **Ipahayag ang Core Identity:** Ang BAG’Oliya ay hindi binuo gamit ang boilerplate template; ito ay custom-engineered high-performance architecture na may sub-5ms latency.

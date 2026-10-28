@@ -50,7 +50,7 @@ JavaScript/CSS remain ordinary assets for DOM behavior and styling. PHP page ini
 
 Start MySQL, run `npm.cmd run setup`, then `npm.cmd run dev`. Setup preserves existing records; clearing browser storage does not reset database data. XAMPP Apache is an alternate runtime at `http://localhost/Bag_Oliya_Web`. The screen hub does not bypass authentication.
 
-Seed demonstration accounts: `maria@example.com`, `lina@example.com`, and `admin@example.com`, each with password `BagOliya2026!` stored as a hash.
+Seed demonstration accounts: `maria@example.com`, `lina@example.com`, and `admin@example.com`, each initialized with the secure credentials configured in `APP_SEED_PASSWORD` in your server `.env` file and stored as cryptographic hashes.
 
 ## October 23–24 — Complete integration verification
 

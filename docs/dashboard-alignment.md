@@ -1,4 +1,4 @@
-﻿# Dashboard and role alignment
+# Dashboard and role alignment
 
 Updated October 23, 2026. The revised role model, item fulfillment, issue workflow, moderation and dashboard presentation now connect to **PHP/MySQL**. Account and marketplace records no longer rely on browser demo storage. Final integration results, browser review and clean-machine installation remain to be completed.
 
@@ -42,7 +42,7 @@ Proposal Personas, CRUD Operations Matrix, Item Status Update validation and rol
 
 Start MySQL, run `npm.cmd run setup`, then `npm.cmd run dev` for PHP on port 4173. Setup creates missing schema and seeds an empty database while preserving existing records. Apache/XAMPP is an alternate runtime at `http://localhost/Bag_Oliya_Web`.
 
-The initial dataset contains ten accounts. `maria@example.com` (Customer), `lina@example.com` (Seller) and `admin@example.com` (Administrator) use local demonstration password `BagOliya2026!`, stored as hashes.
+The initial dataset contains ten accounts. `maria@example.com` (Customer), `lina@example.com` (Seller) and `admin@example.com` (Administrator) use the local demonstration password configured via `APP_SEED_PASSWORD` in `.env`, stored as cryptographic Bcrypt hashes. Plaintext passwords are not committed to documentation.
 
 ## Dashboard/report definitions
 

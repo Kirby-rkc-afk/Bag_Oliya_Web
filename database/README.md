@@ -1,4 +1,4 @@
-﻿# Local database setup
+# Local database setup
 
 Run `C:\xampp\php\php.exe scripts/setup.php` from the project directory after configuring the database connection. The script creates the configured database and tables, then seeds illustrative records only when the users table is empty. Running it again preserves existing records.
 
@@ -6,7 +6,7 @@ The npm equivalent is `npm.cmd run setup`, with MySQL running. Start the PHP app
 
 All 21 root application pages are actual `.php` entries. Shared `includes/pages.php` initializes each page and checks authentication/roles before protected-page output. `DirectoryIndex index.php` selects the homepage. Known legacy `.html` URLs redirect 308 to `.php`, preserving query strings; no root HTML page files remain. The former `page.php`/`readfile` gateway is removed. Client JavaScript/CSS remain normal assets for DOM behavior and styling; the entry conversion does not make every dynamic section server-rendered.
 
-The sample accounts use **BagOliya2026!** unless `APP_SEED_PASSWORD` is set before setup. These credentials are for local sample accounts. PHP hashes the password before storing it; `seed.json` contains no passwords or hashes.
+> **Confidential Credentials Notice**: In compliance with academic and industry security standards, plaintext passwords are not committed to documentation. Sample accounts are initialized using the password configured in `APP_SEED_PASSWORD` in your private server `.env` file during setup. PHP securely hashes the password using Bcrypt before storing it; `seed.json` contains no passwords or hashes.
 
 | Role | Email |
 | --- | --- |

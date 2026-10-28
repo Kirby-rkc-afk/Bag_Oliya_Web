@@ -8,7 +8,45 @@
 
 ---
 
-## 👥 Buod ng Role at Time Allocation
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — DEFENSE ROSTER, TIME ALLOCATION & LIVE ROLES
+- **1.1** [Defense Protocol & Laptop Driver Responsibilities](#panuntunan-sa-defense-30-minutes-total)
+- **1.2** [Master Team Schedule & Speaking Allocations](#chapter-10-defense-roster-time-allocation--live-roles)
+
+### CHAPTER 2.0 — SEKTOR 1: OPENING & MARKETPLACE VISION (00:00 – 03:00)
+- **2.1** [Ryan Kirby Corigal's Project Leader Opening Address](#-magsasalita-ryan-kirby-corigal-project-leader)
+- **2.2** [Laptop Navigation Cue Card (Slide Transitions)](#aksyon-sa-laptop-ryan)
+
+### CHAPTER 3.0 — SEKTOR 2: FRONTEND, UI & UX ENGINEERING (03:00 – 08:00)
+- **3.1** [David's Frontend Architecture & Native ES Modules Script](#-magsasalita-david-frontend-architecture-lead)
+- **3.2** [Detira's UI/UX, Zero-CLS Skeletons & Theme Engine Script](#-magsasalita-detira-uiux--aesthetics-specialist)
+- **3.3** [Laptop Navigation Cue Card (Catalog, Shimmer & Checkout Flow)](#aksyon-sa-laptop-si-ryan-ang-magki-click)
+
+### CHAPTER 4.0 — SEKTOR 3: DATABASE ARCHITECTURE & CONCURRENCY (08:00 – 13:00)
+- **4.1** [Ryan Kirby Corigal's Relational 3NF & Data Modeling Script](#-magsasalita-ryan-kirby-corigal-project-leader--database-architect)
+- **4.2** [High-Performance PDO Singleton & Disabled Emulated Prepares](#-magsasalita-ryan-kirby-corigal-project-leader--database-architect)
+- **4.3** [Optimistic Concurrency Control (OCC) & Row-Level Lock (`FOR UPDATE`)](#-magsasalita-ryan-kirby-corigal-project-leader--database-architect)
+
+### CHAPTER 5.0 — SEKTOR 3B: REST API GATEWAY & CRUD SERVICES (13:00 – 18:00)
+- **5.1** [Erille Rosalin's Backend Engineering & REST API Script](#-magsasalita-erille-rosalin-backend-engineering--crud-lead)
+- **5.2** [6-Entity CRUD Lifecycle, Soft-Deletes & Multi-Vendor State Machine](#-magsasalita-erille-rosalin-backend-engineering--crud-lead)
+- **5.3** [Differential Database Persistence (`app_repo_write`)](#-magsasalita-erille-rosalin-backend-engineering--crud-lead)
+
+### CHAPTER 6.0 — SEKTOR 4: QUALITY ASSURANCE & VERIFICATION (18:00 – 23:00)
+- **6.1** [Angel Hernandez's 58 Frontend Unit Tests Script](#-magsasalita-angel-hernandez-qa--testing-lead)
+- **6.2** [Honey Loi Radoc's 75 Backend Integration Tests & Concurrency Stress Script](#-magsasalita-honey-loi-radoc-security--reliability-qa)
+- **6.3** [Live Terminal Execution Protocol (`npm test` & `npm run test:backend`)](#aksyon-sa-laptop-si-ryan-ang-magki-click-1)
+
+### CHAPTER 7.0 — SEKTOR 5: DEFENSE Q&A & MASTER REBUTTAL SCRIPTS (23:00 – 30:00)
+- **7.1** [Questions 1 to 5: Definitive Rebuttal Answers for the Panel](#-tanong-1-mula-kay-sir--php-specialist)
+
+### CHAPTER 8.0 — PRE-DEFENSE TECHNICAL READINESS CHECKLIST
+- **8.1** [5-Minute Hardware, Browser & Local Server Prep](#chapter-80-pre-defense-technical-readiness-checklist)
+
+---
+
+## CHAPTER 1.0: Defense Roster, Time Allocation & Live Roles
 
 | Miyembro | Opisyal na Tungkulin | Minuto sa Defense | Pangunahing Paksa |
 | :--- | :--- | :--- | :--- |
@@ -21,7 +59,7 @@
 
 ---
 
-## 🎬 SEKTOR 1: Opening & Marketplace Vision (00:00 – 03:00)
+## CHAPTER 2.0: Sektor 1 — Opening & Marketplace Vision (00:00 – 03:00)
 
 ### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Project Leader)
 **Ano ang sasabihin ni Ryan:**
@@ -43,7 +81,7 @@
 
 ---
 
-## 🎨 SEKTOR 2: Frontend, UI & UX Engineering (03:00 – 08:00)
+## CHAPTER 3.0: Sektor 2 — Frontend, UI & UX Engineering (03:00 – 08:00)
 
 ### 🎤 Magsasalita: DAVID (Frontend Architecture Lead)
 **Oras:** 03:00 – 05:30  
@@ -83,7 +121,7 @@
 
 ---
 
-## 🗄️ SEKTOR 3: Database & Systems Architecture (08:00 – 13:00)
+## CHAPTER 4.0: Sektor 3 — Database & Systems Architecture (08:00 – 13:00)
 
 ### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Project Leader & Database Architect)
 **Oras:** 08:00 – 13:00 *(Ang Pundasyon ng Database at Concurrency Lock)*  
@@ -126,7 +164,7 @@
 
 ---
 
-## ⚙️ SEKTOR 3B: REST API Gateway, CRUD Services & Fulfillment (13:00 – 18:00)
+## CHAPTER 5.0: Sektor 3B — REST API Gateway, CRUD Services & Fulfillment (13:00 – 18:00)
 
 ### 🎤 Magsasalita: ERILLE ROSALIN (Backend Engineering & CRUD Lead)
 **Oras:** 13:00 – 18:00 *(Ang API Dispatcher at Business Logic)*  
@@ -157,7 +195,7 @@
 
 ---
 
-## 🧪 SEKTOR 4: Quality Assurance, Automated Tests & Security (18:00 – 23:00)
+## CHAPTER 6.0: Sektor 4 — Quality Assurance, Automated Tests & Security (18:00 – 23:00)
 
 ### 🎤 Magsasalita: ANGEL HERNANDEZ (QA & Testing Lead)
 **Oras:** 18:00 – 20:30  
@@ -211,7 +249,7 @@
 
 ---
 
-## 🏆 SEKTOR 5: Defense Q&A & Panel Rebuttal (23:00 – 30:00)
+## CHAPTER 7.0: Sektor 5 — Defense Q&A & Panel Rebuttal (23:00 – 30:00)
 
 ### 🎤 Pangunahing Tagasagot: RYAN KIRBY CORIGAL (kasama ang buong grupo)
 
@@ -267,13 +305,13 @@ Dito magtatanong ang mga panelists. Kapag nagtanong ang panel, gamitin ang mga s
 
 ---
 
-## 📌 Checklist Bago Pumasok sa Defense Room (5 Mins Before)
+## CHAPTER 8.0: Pre-Defense Technical Readiness Checklist
 
 - [ ] Buksan ang XAMPP Control Panel. Siguraduhing may berdeng ilaw ang **Apache** at **MySQL**.
 - [ ] Buksan ang Google Chrome at ihanda ang 4 na tabs sa iisang window:
   - **Tab 1:** `http://localhost/Bag_Oliya_Web/catalog.php` (Storefront)
-  - **Tab 2:** `http://localhost/Bag_Oliya_Web/seller.php` (Lina Artisan Studio - Credentials: `seller@example.com` / `password`)
-  - **Tab 3:** `http://localhost/Bag_Oliya_Web/admin.php` (Admin Workspace - Credentials: `admin@example.com` / `password`)
+  - **Tab 2:** `http://localhost/Bag_Oliya_Web/seller.php` (Lina Artisan Studio - Account: `lina@example.com` / Password in server `.env`)
+  - **Tab 3:** `http://localhost/Bag_Oliya_Web/admin.php` (Admin Workspace - Account: `admin@example.com` / Password in server `.env`)
   - **Tab 4:** `http://localhost/phpmyadmin` (buksan ang `bagoliya_db` tables)
 - [ ] Buksan ang VS Code sa folder na `C:\xampp\htdocs\Bag_Oliya_Web`. Ihanda sa tabs:
   - `includes/bootstrap.php` (Line 42: `app_db()`)

@@ -10,13 +10,13 @@ Use one chosen base URL throughout: XAMPP Apache at `http://localhost/Bag_Oliya_
 
 Start MySQL and the chosen web server. Confirm the homepage loads actual catalog data, then sign in to each role once. Use only illustrative contact details and approved sample images. Have a JPG/PNG/WebP under 2 MB ready for an upload demonstration. Keep an internet-independent copy of the source and local assets.
 
-| Presenter role | Local sample account | Initial sample password |
+| Presenter role | Local sample account | Password Reference |
 | --- | --- | --- |
-| Customer | `maria@example.com` | `BagOliya2026!` |
-| Seller, Bicol Loom Collective | `lina@example.com` | `BagOliya2026!` |
-| Administrator | `admin@example.com` | `BagOliya2026!` |
+| Customer | `maria@example.com` | `[Configured in server .env (APP_SEED_PASSWORD)]` |
+| Seller, Bicol Loom Collective | `lina@example.com` | `[Configured in server .env (APP_SEED_PASSWORD)]` |
+| Administrator | `admin@example.com` | `[Configured in server .env (APP_SEED_PASSWORD)]` |
 
-These credentials apply to an initial seed with no `APP_SEED_PASSWORD` override. Normal setup does not restore a changed password or reset demonstration records. Sign out before changing roles, or use separate browser profiles so sessions do not overwrite one another. Two ordinary tabs on the same origin share a session; they are not separate role sessions.
+These credentials apply to an initial seed configured via `APP_SEED_PASSWORD` in your private `.env` file (defaults to server configuration). In compliance with data security and thesis submission standards, plaintext passwords are never committed to public documentation. Normal setup does not restore a changed password or reset demonstration records. Sign out before changing roles, or use separate browser profiles so sessions do not overwrite one another. Two ordinary tabs on the same origin share a session; they are not separate role sessions.
 
 Check the current catalog before rehearsing. On a fresh seed, `product.php?id=1` is Lina’s **Isla Abaca Tote**, priced at ₱1,200. Use one available Lina-owned product consistently if the current dataset has changed. Record its actual starting stock and displayed effective price. Never reset `bagoliya_db` to reproduce a screenshot or a scripted result.
 

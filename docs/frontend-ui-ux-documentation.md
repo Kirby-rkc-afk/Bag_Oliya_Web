@@ -9,22 +9,35 @@
 
 ---
 
-## 📑 Talaan ng Nilalaman
-1. [Executive Summary & Technical Stack](#1-executive-summary--technical-stack)
-2. [Frontend Architectural Philosophy (The "No-Build-Tool" Advantage)](#2-frontend-architectural-philosophy-the-no-build-tool-advantage)
-3. [Key UI/UX Modules & Feature Implementations](#3-key-uiux-modules--feature-implementations)
-   - 3.1. Zero-CLS (Cumulative Layout Shift) Skeleton Shimmer Engine
-   - 3.2. Real-Time Multi-Facet Catalog Filtering & Search
-   - 3.3. Cascading Philippine Address & Mobile Number Formatter
-   - 3.4. Modern Indicator Pills & Status Dot Visual Hierarchy
-   - 3.5. Universal Theme Engine (Light & Dark Mode)
-4. [Client-Side Data Hydration & API Communication (`assets/js/backend.js`)](#4-client-side-data-hydration--api-communication-assetsjsbackendjs)
-5. [Frontend Quality Assurance & Unit Test Verification (58 Tests)](#5-frontend-quality-assurance--unit-test-verification-58-tests)
-6. [Frontend Defense Q&A & Talking Points (Para kina David at Detira)](#6-frontend-defense-qa--talking-points-para-kina-david-at-detira)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — EXECUTIVE SUMMARY & FRONTEND PHILOSOPHY
+- **1.1** [Technical Stack & Presentation Architecture](#chapter-10-executive-summary--technical-stack)
+- **1.2** [The "No-Build-Tool" Advantage (Vanilla ES Modules vs Heavy Frameworks)](#12-frontend-architectural-philosophy-the-no-build-tool-advantage)
+
+### CHAPTER 2.0 — KEY UI/UX MODULES & ENGINEERING IMPLEMENTATIONS
+- **2.1** [Zero-CLS (Cumulative Layout Shift) Skeleton Shimmer Engine](#21-zero-cls-cumulative-layout-shift-skeleton-shimmer-engine)
+- **2.2** [Real-Time Multi-Facet Catalog Filtering & Search](#22-real-time-multi-facet-catalog-filtering--search)
+- **2.3** [Cascading Philippine Address & Mobile Number Formatter](#23-cascading-philippine-address--mobile-number-formatter)
+- **2.4** [Modern Indicator Pills & Status Dot Visual Hierarchy](#24-modern-indicator-pills--status-dot-visual-hierarchy)
+- **2.5** [Universal Theme Engine (Light & Dark Mode)](#25-universal-theme-engine-light--dark-mode)
+
+### CHAPTER 3.0 — CLIENT-SIDE DATA HYDRATION & API COMMUNICATION
+- **3.1** [State Hydration & Network Transport (`assets/js/backend.js`)](#chapter-30-client-side-data-hydration--api-communication-assetsjsbackendjs)
+- **3.2** [BroadcastChannel Real-Time Multi-Tab Synchronization](#chapter-30-client-side-data-hydration--api-communication-assetsjsbackendjs)
+- **3.3** [Idle Session Auto-Recovery & CSRF Resilience](#chapter-30-client-side-data-hydration--api-communication-assetsjsbackendjs)
+
+### CHAPTER 4.0 — QUALITY ASSURANCE & UNIT TEST VERIFICATION
+- **4.1** [58 Frontend & Domain Logic Automated Unit Tests](#chapter-40-frontend-quality-assurance--unit-test-verification-58-tests)
+- **4.2** [Regression Prevention & Client Verification Summary](#chapter-40-frontend-quality-assurance--unit-test-verification-58-tests)
+
+### CHAPTER 5.0 — ORAL DEFENSE STRATEGY & TALKING POINTS (DAVID & DETIRA)
+- **5.1** [David's Architecture & ES Module Defense Scripts](#tanong-1-para-kay-david-bakit-hindi-kayo-gumamit-ng-react-nextjs-o-vite-sa-frontend)
+- **5.2** [Detira's UI/UX, Visual Styling & Accessibility Defense Scripts](#tanong-2-para-kay-detira-paano-ninyo-siniguro-na-accessible-at-maayos-ang-ux-ng-inyong-light-at-dark-modes)
 
 ---
 
-## 1. Executive Summary & Technical Stack
+## CHAPTER 1.0: Executive Summary & Technical Stack
 
 Ang Frontend at UI/UX ng **BAG’Oliya** ay binuo upang magbigay ng moderno, mabilis, at de-kalidad na karanasan sa pamimili ng mga tradisyunal na likhang-kamay na bayong ng Pilipinas.
 
@@ -34,9 +47,7 @@ Ang Frontend at UI/UX ng **BAG’Oliya** ay binuo upang magbigay ng moderno, mab
 - **Rendering Model:** Server-Rendered Skeletons (PHP First-Paint) + Client-Side Progressive Hydration (DOM manipulation).
 - **Build Overhead:** **0 Kilobytes** (Walang Webpack, walang Vite, walang Babel, walang npm bundle step).
 
----
-
-## 2. Frontend Architectural Philosophy (The "No-Build-Tool" Advantage)
+### 1.2. Frontend Architectural Philosophy (The "No-Build-Tool" Advantage)
 
 Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, Vue, o Angular na nangangailangan ng daan-daang megabytes ng `node_modules`, pinili ng team ang **Native ES Modules**:
 
@@ -46,9 +57,9 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-## 3. Key UI/UX Modules & Feature Implementations
+## CHAPTER 2.0: Key UI/UX Modules & Feature Implementations
 
-### 3.1. Zero-CLS (Cumulative Layout Shift) Skeleton Shimmer Engine
+### 2.1. Zero-CLS (Cumulative Layout Shift) Skeleton Shimmer Engine
 * **Ang Suliranin:** Sa tradisyunal na web apps, kapag naglo-load pa ang data, biglang tumatalon ang layout kapag pumasok na ang mga litrato at presyo (mataas na CLS score na nakakainis sa user).
 * **Ating Solusyon:**
   - Bago pa man mag-execute ang JavaScript, naglalabas na ang PHP server ng wireframe placeholder gamit ang `app_loading_skeleton()` sa [`includes/loading.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/loading.php).
@@ -57,7 +68,7 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-### 3.2. Real-Time Multi-Facet Catalog Filtering & Search
+### 2.2. Real-Time Multi-Facet Catalog Filtering & Search
 * **Lokasyon ng Code:** [`catalog.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/catalog.php) & [`assets/js/catalog-data.js`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/catalog-data.js)
 * **Kilos ng Interface:**
   - Pinapayagan ang mamimili na mag-filter batay sa:
@@ -68,7 +79,7 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-### 3.3. Cascading Philippine Address & Mobile Number Formatter
+### 2.3. Cascading Philippine Address & Mobile Number Formatter
 * **Lokasyon ng Code:** [`checkout.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/checkout.php) & [`assets/js/shopping-ui.js`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/shopping-ui.js) & [`assets/js/ui-utils.js`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/ui-utils.js)
 * **Kilos ng Interface:**
   - **Cascading Dropdowns:** Kapag pinili ng customer ang **Province** (hal. *Laguna* o *Albay*), awtomatikong magfi-filter ang **City / Municipality** dropdown.
@@ -77,7 +88,7 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-### 3.4. Modern Indicator Pills & Status Dot Visual Hierarchy
+### 2.4. Modern Indicator Pills & Status Dot Visual Hierarchy
 * **Lokasyon ng Code:** [`assets/css/workspace.css`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/css/workspace.css) & [`assets/css/admin.css`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/css/admin.css) & [`assets/js/admin-ui.js`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/admin-ui.js)
 * **Kilos ng Interface:**
   - Sa Admin at Seller workspaces, ang bawat produkto at order item ay may **Status Pill** na may **6px circular indicator dot** (`::before` pseudoelement gamit ang `currentColor`).
@@ -89,7 +100,7 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-### 3.5. Universal Theme Engine (Light & Dark Mode)
+### 2.5. Universal Theme Engine (Light & Dark Mode)
 * **Lokasyon ng Code:** [`assets/css/tokens.css`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/css/tokens.css) & [`assets/js/theme.js`](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/theme.js)
 * **Kilos ng Interface:**
   - Ganap na suporta sa **One-Click Theme Switcher** (Sun/Moon icon).
@@ -100,7 +111,7 @@ Sa halip na gumamit ng mabibigat na single-page app frameworks tulad ng React, V
 
 ---
 
-## 4. Client-Side Data Hydration & API Communication (`assets/js/backend.js`)
+## CHAPTER 3.0: Client-Side Data Hydration & API Communication (`assets/js/backend.js`)
 
 Ang [**`assets/js/backend.js`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js/backend.js) ang tulay ng frontend papuntang backend PHP:
 
@@ -121,7 +132,7 @@ Ang [**`assets/js/backend.js`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/assets/js
 
 ---
 
-## 5. Frontend Quality Assurance & Unit Test Verification (58 Tests)
+## CHAPTER 4.0: Frontend Quality Assurance & Unit Test Verification (58 Tests)
 
 Ang buong frontend logic ay sinubok at pinatunayan sa pamamagitan ng **58 Automated Unit Tests** gamit ang Node.js test runner (`npm test`):
 
@@ -150,7 +161,7 @@ TOTAL: 58 passed, 0 failed, 0 skipped (Exit Code: 0)
 
 ---
 
-## 6. Frontend Defense Q&A & Talking Points (Para kina David at Detira)
+## CHAPTER 5.0: Frontend Defense Q&A & Talking Points (Para kina David at Detira)
 
 ### Tanong 1 (Para kay David): *"Bakit hindi kayo gumamit ng React, Next.js, o Vite sa frontend?"*
 **Sagot ni David:**

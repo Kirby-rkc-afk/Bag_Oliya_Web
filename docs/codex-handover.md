@@ -59,9 +59,9 @@ The backend lifecycle suite timeout was raised to `300000ms` to accommodate the 
 Use an isolated test/demo environment for any write rehearsal; ordinary development data can differ from the initial seed. Open the configured local Apache project URL or the PHP development server described in [README](../README.md).
 
 1. Browse `index.php` and open `product.php?id=1` (seed product: Isla Abaca Tote). As a Guest, choose a quantity and add it to the bag; signing in is required before opening the account bag.
-2. Sign in as Customer `maria@example.com` with `BagOliya2026!`. Confirm that the pending guest selection is merged into the bag, then review quantities and checkout. Payments are Cash on Delivery or simulated confirmation, not a live payment gateway.
-3. For an order containing seed product 1, sign in as its owning Seller, `lina@example.com` with `BagOliya2026!`, and move only that Seller's item through Pending -> Packed -> Shipped -> Delivered. If the catalog was edited, select the account owning the actual ordered product.
-4. Sign in as Administrator `admin@example.com` with `BagOliya2026!` to review moderation, applications and issue resolution according to [dashboard alignment](dashboard-alignment.md).
+2. Sign in as Customer `maria@example.com` using the confidential password configured in server `.env` (`APP_SEED_PASSWORD`). Confirm that the pending guest selection is merged into the bag, then review quantities and checkout. Payments are Cash on Delivery or simulated confirmation, not a live payment gateway.
+3. For an order containing seed product 1, sign in as its owning Seller, `lina@example.com` using the confidential password configured in server `.env`, and move only that Seller's item through Pending -> Packed -> Shipped -> Delivered. If the catalog was edited, select the account owning the actual ordered product.
+4. Sign in as Administrator `admin@example.com` using the confidential password configured in server `.env` to review moderation, applications and issue resolution according to [dashboard alignment](dashboard-alignment.md).
 5. Review [demo and submission guidance](demo-and-submission.md) before a packaged-copy rehearsal. Do not reset `bagoliya_db` to restore sample records.
 
-These are seeded local demonstration credentials, not accounts or credentials for a public deployment.
+These are seeded local demonstration accounts initialized from server `.env`, not public accounts. Plaintext credentials are not committed to source control.

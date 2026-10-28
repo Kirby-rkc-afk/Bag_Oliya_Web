@@ -12,24 +12,45 @@
 
 ---
 
-## 📑 Talaan ng Nilalaman
-1. [Executive Summary & Role Definition](#1-executive-summary--role-definition)
-2. [Central REST API Architecture & Request Lifecycle (`api/index.php`)](#2-central-rest-api-architecture--request-lifecycle-apiindexphp)
-3. [Comprehensive CRUD Operations Breakdown](#3-comprehensive-crud-operations-breakdown)
-   - 3.1. Product CRUD (Create, Read, Update, Delete/Soft-Remove)
-   - 3.2. User & Authentication CRUD (Register, Login, Password Rotation)
-   - 3.3. Creator & Shop Profile CRUD
-   - 3.4. Order & Fulfillment CRUD
-   - 3.5. Order Issues & Dispute Resolution CRUD
-   - 3.6. Shopping Bag & Wishlist Persistence CRUD
-4. [Differential Database Persistence (`app_repo_write`)](#4-differential-database-persistence-app_repo_write)
-5. [Multi-Vendor Order Fulfillment State Machine](#5-multi-vendor-order-fulfillment-state-machine)
-6. [75 Backend Integration Tests Verification](#6-75-backend-integration-tests-verification)
-7. [Erille Rosalin's Defense Talking Points & Panel Q&A](#7-erille-rosalins-defense-talking-points--panel-qa)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — EXECUTIVE SUMMARY & BACKEND ROLE DEFINITION
+- **1.1** [Role Definition & Engineering Responsibilities](#chapter-10-executive-summary--role-definition)
+- **1.2** [Core Backend Modules & File Directory](#chapter-10-executive-summary--role-definition)
+
+### CHAPTER 2.0 — CENTRAL REST API ARCHITECTURE & REQUEST LIFECYCLE
+- **2.1** [Front Controller Pattern & Central Dispatcher (`api/index.php`)](#chapter-20-central-rest-api-architecture--request-lifecycle-apiindexphp)
+- **2.2** [8-Stage API Request Lifecycle (Mermaid Flowchart)](#chapter-20-central-rest-api-architecture--request-lifecycle-apiindexphp)
+- **2.3** [Security Handshake & Error Code Protocol (401, 403, 409, 422)](#mga-hakbang-sa-lifecycle)
+
+### CHAPTER 3.0 — COMPREHENSIVE CRUD OPERATIONS SPECIFICATION
+- **3.1** [Product Catalog CRUD (Soft-Removal & Moderation)](#31-product-crud-includesmanagementphp)
+- **3.2** [User Authentication & Profile CRUD (Bcrypt & Password Rotation)](#32-user--authentication-crud-apiindexphp)
+- **3.3** [Creator & Artisan Studio Profile CRUD (KYC Vetting)](#33-creator--shop-profile-crud-includesmanagementphp)
+- **3.4** [Order & Multi-Vendor Fulfillment CRUD (`includes/orders.php`)](#34-order--fulfillment-crud-includesordersphp)
+- **3.5** [Order Issues & Dispute Resolution CRUD](#35-order-issues--dispute-resolution-crud)
+- **3.6** [Shopping Bag & Wishlist Persistence CRUD (`cart_items`, `wishlist_items`)](#36-shopping-bag--wishlist-persistence-crud-includesrepositoryphp)
+
+### CHAPTER 4.0 — DIFFERENTIAL DATABASE PERSISTENCE (`app_repo_write`)
+- **4.1** [Dirty-Checking Algorithm & Elimination of Redundant Disk I/O](#chapter-40-differential-database-persistence-app_repo_write)
+- **4.2** [Parameterized Single-Row Mutation Mechanics](#bakit-ito-napakahalaga)
+
+### CHAPTER 5.0 — MULTI-VENDOR ORDER FULFILLMENT STATE MACHINE
+- **5.1** [State Progression: Pending → Packed → Shipped → Delivered](#chapter-50-multi-vendor-order-fulfillment-state-machine)
+- **5.2** [Artisan Ownership Verification & Boundary Enforcement](#chapter-50-multi-vendor-order-fulfillment-state-machine)
+- **5.3** [Derived Parent Order Status Computation](#chapter-50-multi-vendor-order-fulfillment-state-machine)
+
+### CHAPTER 6.0 — VERIFICATION & BACKEND INTEGRATION TESTING
+- **6.1** [75 Automated Backend API Tests Breakdown](#chapter-60-75-backend-integration-tests-verification)
+- **6.2** [Database Isolation & Sandbox Test Execution](#chapter-60-75-backend-integration-tests-verification)
+
+### CHAPTER 7.0 — ORAL DEFENSE STRATEGY & PANELIST Q&A (ERILLE ROSALIN)
+- **7.1** [Erille's Official Speaking Repertoire & System Introduction](#chapter-70-erille-rosalins-defense-talking-points--panel-qa)
+- **7.2** [Winning Answers to Technical Panelist Inquiries](#top-panel-questions-para-kay-erille)
 
 ---
 
-## 1. Executive Summary & Role Definition
+## CHAPTER 1.0: Executive Summary & Role Definition
 
 Bilang **Backend Engineering, REST API & CRUD Operations Lead**, ako ang responsable sa pagpapatakbo ng lohika ng data sa server:
 1. **Central REST API Dispatcher:** Paghawak sa nag-iisang entry point (`api/index.php`) para sa lahat ng requests mula sa frontend papuntang server.
@@ -39,7 +60,7 @@ Bilang **Backend Engineering, REST API & CRUD Operations Lead**, ako ang respons
 
 ---
 
-## 2. Central REST API Architecture & Request Lifecycle (`api/index.php`)
+## CHAPTER 2.0: Central REST API Architecture & Request Lifecycle (`api/index.php`)
 
 Lahat ng komunikasyon sa pagitan ng browser at ng MySQL database ay dumadaan sa [**`api/index.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/api/index.php).
 
@@ -83,7 +104,7 @@ flowchart TD
 
 ---
 
-## 3. Comprehensive CRUD Operations Breakdown
+## CHAPTER 3.0: Comprehensive CRUD Operations Breakdown
 
 ### 3.1. Product CRUD (`includes/management.php`)
 * **Create (C):** Kapag nagdagdag ang approved Seller ng bagong bayong sa `seller.php?view=product-form`, ini-validate ang product name, price, stock, category ID, at uploaded product photo bago i-insert sa `products` table.
@@ -133,7 +154,7 @@ flowchart TD
 
 ---
 
-## 4. Differential Database Persistence (`app_repo_write`)
+## CHAPTER 4.0: Differential Database Persistence (`app_repo_write`)
 
 Isa sa mga pinakamalaking teknikal na asset na hawak ko bilang Backend Lead ay ang aming **Differential Table Writer** sa [`includes/repository.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/repository.php):
 
@@ -162,7 +183,7 @@ function app_repo_write(PDO $db, string $table, array $rows): void {
 
 ---
 
-## 5. Multi-Vendor Order Fulfillment State Machine
+## CHAPTER 5.0: Multi-Vendor Order Fulfillment State Machine
 
 Sa BAG'Oliya, ang isang customer ay maaaring bumili ng bayong mula sa dalawang magkaibang artisan (halimbawa: 1 Abaca Tote mula kay Lina sa Bicol, at 1 Rattan Crossbody mula kay Carlo sa Pangasinan).
 
@@ -178,7 +199,7 @@ Paano ito hinahawakan ng ating CRUD engine?
 
 ---
 
-## 6. 75 Backend Integration Tests Verification
+## CHAPTER 6.0: 75 Backend Integration Tests Verification
 
 Ang buong API at CRUD services na aking pinangangasiwaan ay nasubok at 100% pumasa sa **75 Automated Backend Tests** (`npm run test:backend`):
 
@@ -201,7 +222,7 @@ TOTAL: 75 passed, 0 failed, 0 skipped (Duration: ~54s)
 
 ---
 
-## 7. Erille Rosalin's Defense Talking Points & Panel Q&A
+## CHAPTER 7.0: Erille Rosalin's Defense Talking Points & Panel Q&A
 
 ### 🎤 Ang Sasabihin Mo sa Live Defense:
 > *"Magandang araw po sa ating mga panelists at kay Sir. Ako po si **Erille Rosalin**, ang Lead para sa Backend Engineering, REST API, at CRUD Operations.*  

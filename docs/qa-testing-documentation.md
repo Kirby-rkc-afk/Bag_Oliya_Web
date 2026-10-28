@@ -10,25 +10,41 @@
 
 ---
 
-## 📑 Talaan ng Nilalaman
-1. [Executive Summary & QA Philosophy](#1-executive-summary--qa-philosophy)
-2. [Testing Architecture & Database Isolation (`bagoliya_test_db`)](#2-testing-architecture--database-isolation-bagoliya_test_db)
-3. [Module 1: Frontend & Logic Unit Testing (58 Tests — Angel Hernandez)](#3-module-1-frontend--logic-unit-testing-58-tests--angel-hernandez)
-   - 3.1. Shopping Bag Mathematics & Subtotal Precision
-   - 3.2. Philippine Mobile Number Formatter & Address Validation
-   - 3.3. Email Typo Suggestion Algorithm
-   - 3.4. Session Expiry & CSRF Auto-Recovery
-4. [Module 2: Backend Integration & Security Testing (75 Tests — Honey Loi Radoc)](#4-module-2-backend-integration--security-testing-75-tests--honey-loi-radoc)
-   - 4.1. Account Ownership & Role Privilege Escalation Testing
-   - 4.2. Concurrency Race Condition & Overselling Stress Test (4/4 Passed)
-   - 4.3. Anti-CSRF & SQL Injection Penetration Verification
-   - 4.4. Token-Bucket Rate Limiter & Brute-Force Defense
-5. [Terminal Execution Guide for Defense (Step-by-Step Commands)](#5-terminal-execution-guide-for-defense-step-by-step-commands)
-6. [QA Team Speaking Scripts & Winning Defense Q&A (Angel & Honey)](#6-qa-team-speaking-scripts--winning-defense-qa-angel--honey)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — EXECUTIVE SUMMARY & QUALITY ASSURANCE PHILOSOPHY
+- **1.1** [Quality Assurance Paradigm & Continuous Verification](#chapter-10-executive-summary--qa-philosophy)
+- **1.2** [The Imperative of Automated vs Manual Testing (Regression Elimination)](#bakit-hindi-sapat-ang-manual-testing)
+
+### CHAPTER 2.0 — TESTING ARCHITECTURE & DATABASE ISOLATION
+- **2.1** [Strict Sandbox Isolation Policy (`bagoliya_test_db` vs `bagoliya_db`)](#chapter-20-testing-architecture--database-isolation-bagoliya_test_db)
+- **2.2** [Ephemeral Session Namespacing & Safe Rollback Mechanics](#mga-panuntunan-sa-test-sandbox)
+
+### CHAPTER 3.0 — MODULE 1: FRONTEND & DOMAIN LOGIC UNIT TESTING (58 TESTS)
+- **3.1** [Shopping Bag Mathematics & Subtotal Precision](#31-shopping-bag-mathematics--subtotal-precision)
+- **3.2** [Philippine Mobile Number Formatter & Address Validation](#32-philippine-mobile-number-formatter--address-validation)
+- **3.3** [Email Typo Suggestion Algorithm & Domain Verification](#33-email-typo-suggestion-algorithm)
+- **3.4** [Session Expiry & CSRF Handshake Auto-Recovery](#34-session-expiry--csrf-auto-recovery)
+
+### CHAPTER 4.0 — MODULE 2: BACKEND INTEGRATION & SECURITY TESTING (75 TESTS)
+- **4.1** [Account Ownership & Role Privilege Escalation Testing](#41-account-ownership--role-privilege-escalation-testing)
+- **4.2** [Concurrency Race Condition & Overselling Stress Test (4/4 Passed)](#42-concurrency-race-condition--overselling-stress-test-44-passed)
+- **4.3** [Anti-CSRF & SQL Injection Penetration Verification](#43-anti-csrf--sql-injection-penetration-verification)
+- **4.4** [Token-Bucket Rate Limiter & Brute-Force Defense](#44-token-bucket-rate-limiter--brute-force-defense)
+
+### CHAPTER 5.0 — LIVE TERMINAL EXECUTION GUIDE FOR DEFENSE
+- **5.1** [Frontend Unit Test Execution Command (`npm test`)](#hakbang-1-patakbuhin-ang-frontend-unit-tests)
+- **5.2** [Backend Integration Test Execution Command (`npm run test:backend`)](#hakbang-2-patakbuhin-ang-backend-integration--concurrency-tests)
+- **5.3** [Full Suite Unified Command (`npm run test:all`)](#hakbang-3-kung-nais-patakbuhin-ang-lahat-sa-isang-pindutan)
+
+### CHAPTER 6.0 — QA TEAM ORAL DEFENSE SCRIPTS & PANELIST Q&A
+- **6.1** [Angel Hernandez's Presentation Repertoire (Frontend & Logic QA)](#-magsasalita-angel-hernandez-qa-lead--frontend--domain-logic)
+- **6.2** [Honey Loi Radoc's Presentation Repertoire (Security & Concurrency QA)](#-magsasalita-honey-loi-radoc-security--reliability-qa)
+- **6.3** [Top Technical Panelist Inquiries & Authoritative Answers](#top-panel-questions-para-kina-angel-at-honey)
 
 ---
 
-## 1. Executive Summary & QA Philosophy
+## CHAPTER 1.0: Executive Summary & QA Philosophy
 
 Sa pangunguna nina **Angel Hernandez** at **Honey Loi Radoc**, ang kalidad ng **BAG’Oliya** ay hindi lamang sumailalim sa simpleng manual testing. Nagpatupad kami ng isang **Automated Continuous Verification Architecture** gamit ang native Node.js test runner at PHP test fixtures.
 
@@ -37,7 +53,7 @@ Sa mga komplikadong multi-role marketplaces na may magkahiwalay na Customer, Sel
 
 ---
 
-## 2. Testing Architecture & Database Isolation (`bagoliya_test_db`)
+## CHAPTER 2.0: Testing Architecture & Database Isolation (`bagoliya_test_db`)
 
 Upang matiyak na hindi masisira ang totoong datos sa development database (`bagoliya_db`), gumawa kami ng **Strict Database Isolation Policy**:
 
@@ -62,7 +78,7 @@ flowchart LR
 
 ---
 
-## 3. Module 1: Frontend & Logic Unit Testing (58 Tests — Angel Hernandez)
+## CHAPTER 3.0: Module 1 — Frontend & Logic Unit Testing (58 Tests — Angel Hernandez)
 
 Pinangasiwaan ni **Angel Hernandez** ang **58 Frontend Unit Tests** (`npm test`). Nakatuon ito sa pagsusuri ng computation, validation rules, at client-side security:
 
@@ -85,7 +101,7 @@ Pinangasiwaan ni **Angel Hernandez** ang **58 Frontend Unit Tests** (`npm test`)
 
 ---
 
-## 4. Module 2: Backend Integration & Security Testing (75 Tests — Honey Loi Radoc)
+## CHAPTER 4.0: Module 2 — Backend Integration & Security Testing (75 Tests — Honey Loi Radoc)
 
 Pinangasiwaan ni **Honey Loi Radoc** ang **75 Backend Integration Tests** (`npm run test:backend`). Nakatuon ito sa pagsusuri ng API endpoints, database locks, at security vulnerabilities:
 
@@ -125,7 +141,7 @@ Ito ang pinakamalaking teknikal na tagumpay na ipinagmamalaki sa panel. Nagpadal
 
 ---
 
-## 5. Terminal Execution Guide for Defense (Step-by-Step Commands)
+## CHAPTER 5.0: Terminal Execution Guide for Defense (Step-by-Step Commands)
 
 Ito ang eksaktong ita-type sa terminal habang nagde-demo sa harap ng panel:
 
@@ -149,7 +165,7 @@ npm run test:all
 
 ---
 
-## 6. QA Team Speaking Scripts & Winning Defense Q&A (Angel & Honey)
+## CHAPTER 6.0: QA Team Speaking Scripts & Winning Defense Q&A (Angel & Honey)
 
 ### 🎤 Magsasalita: ANGEL HERNANDEZ (QA Lead — Frontend & Domain Logic)
 > *"Magandang araw po sa ating mga panelists at kay Sir. Ako po si **Angel Hernandez**, kasama si Honey Loi Radoc para sa Quality Assurance at Technical Documentation.*  

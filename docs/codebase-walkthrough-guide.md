@@ -6,7 +6,42 @@
 
 ---
 
-## 🏛️ Ang 6 na Layer ng Ating Web App
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — SYSTEM OVERVIEW & 6-TIER DECOUPLED ARCHITECTURE
+- **1.1** [High-Level Architectural Topology (Mermaid Model)](#chapter-10-system-overview--6-tier-decoupled-architecture)
+- **1.2** [Component Communication & Data Flow](#chapter-10-system-overview--6-tier-decoupled-architecture)
+
+### CHAPTER 2.0 — LAYER 1: DATABASE RUNTIME & CONNECTION BOOTSTRAP (`includes/bootstrap.php`)
+- **2.1** [Zero-Dependency `.env` Parser Mechanics](#1-paano-binabasa-ang-env-nang-walang-composer-package)
+- **2.2** [The PDO Singleton Pattern (`app_db`)](#2-paano-gumagana-ang-app_db-ang-pdo-singleton)
+- **2.3** [Native MySQL Binary Prepared Statements (`ATTR_EMULATE_PREPARES => false`)](#2-paano-gumagana-ang-app_db-ang-pdo-singleton)
+
+### CHAPTER 3.0 — LAYER 2: CRYPTOGRAPHIC VAULT & SECURITY BARRIERS (`includes/security.php`)
+- **3.1** [Bcrypt Password Hashing & Per-User Salt](#1-paano-ini-encrypt-ang-password)
+- **3.2** [Cryptographic CSRF Verification & Constant-Time `hash_equals`](#2-paano-gumagana-ang-csrf-token)
+- **3.3** [Server-Side Token-Bucket Rate Limiter (`app_login_rate`)](#3-paano-pinipigilan-ang-brute-force-logins-app_login_rate)
+
+### CHAPTER 4.0 — LAYER 3: CONCURRENCY PROTECTION & RACE SERIALIZATION (`includes/repository.php`)
+- **4.1** [Optimistic Concurrency Control (OCC) & Row-Level Locking](#chapter-40-layer-3-concurrency-at-race-condition-protection-includesrepositoryphp)
+- **4.2** [Pessimistic Row Lock (`SELECT ... FOR UPDATE`) Mechanics](#paano-pinipigilan-ang-double-spending-at-negative-stock)
+- **4.3** [Zero Negative Stock Mathematical Guarantee](#paano-pinipigilan-ang-double-spending-at-negative-stock)
+
+### CHAPTER 5.0 — LAYER 4: CENTRAL REST API ROUTER & LIFECYCLE (`api/index.php`)
+- **5.1** [Front Controller Pattern & Action Whitelisting](#chapter-50-layer-4-ang-central-api-router-apiindexphp)
+- **5.2** [8-Stage Request Lifecycle & Atomic Transaction Boundary](#ang-request-lifecycle-hakbang-hakbang)
+
+### CHAPTER 6.0 — LAYER 5: FRONTEND ARCHITECTURE & ZERO-CLS SKELETONS
+- **6.1** [Vanilla ES Modules Philosophy (No-Build-Tool Advantage)](#1-bakit-vanilla-es-modules-assetsjs)
+- **6.2** [Server-Rendered Wireframe Skeletons & Shimmer Sweep Engine](#2-paano-gumagana-ang-wireframe-skeleton-shimmer)
+
+### CHAPTER 7.0 — ARCHITECTURAL CHEAT SHEET & DEFENSE SUMMARY
+- **7.1** [Core Architectural Patterns Quick Reference](#chapter-70-quick-summary-cheat-sheet-para-kay-sir)
+- **7.2** [Panelist Defense Stance](#chapter-70-quick-summary-cheat-sheet-para-kay-sir)
+
+---
+
+## CHAPTER 1.0: System Overview & 6-Tier Decoupled Architecture
 
 Bago tayo pumunta sa bawat linya ng code, narito ang kabuuang litrato kung paano nag-uusap ang bawat parte:
 
@@ -48,7 +83,7 @@ flowchart TD
 
 ---
 
-## 🔌 LAYER 1: Paano Kumokonekta ang PHP sa Database (`includes/bootstrap.php`)
+## CHAPTER 2.0: Layer 1 — Database Runtime & Connection Bootstrap (`includes/bootstrap.php`)
 
 Ang [**`includes/bootstrap.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/bootstrap.php) ang pinakapuso ng system initialization. Bawat pahina at API request ay ito ang unang binabasa.
 
@@ -98,7 +133,7 @@ function app_db(): PDO {
 
 ---
 
-## 🔒 LAYER 2: Security, CSRF, at Anti-Bot (`includes/security.php`)
+## CHAPTER 3.0: Layer 2 — Cryptographic Vault & Security Barriers (`includes/security.php`)
 
 Ang [**`includes/security.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/security.php) ang security vault natin.
 
@@ -109,7 +144,7 @@ function app_password(string $plain): string {
 }
 ```
 - Gumagamit ito ng **Bcrypt algorithm** (`$2y$10$...`).
-- Bawat hash ay may kasamang **random salt**. Ibig sabihin, kahit 10 customer ang magkapareho ng password (hal. `BagOliya2026!`), magkakaiba ang magiging itsura ng hash nila sa database. Hindi ito pwedeng i-crack gamit ang Rainbow Tables.
+- Bawat hash ay may kasamang **random salt**. Ibig sabihin, kahit 10 customer ang magkapareho ng password (hal. `SamplePass123!`), magkakaiba ang magiging itsura ng hash nila sa database. Hindi ito pwedeng i-crack gamit ang Rainbow Tables.
 - Chine-check ito gamit ang `password_verify($plain, $hash)`.
 
 ### 2. Paano gumagana ang CSRF Token?
@@ -134,7 +169,7 @@ function app_password(string $plain): string {
 
 ---
 
-## ⚡ LAYER 3: Concurrency at Race Condition Protection (`includes/repository.php`)
+## CHAPTER 4.0: Layer 3 — Concurrency at Race Condition Protection (`includes/repository.php`)
 
 Ito ang isa sa pinakamalaking strength ng BAG’Oliya na madalas ipagmalaki sa Capstone defense: **Optimistic Concurrency Control (OCC) + Row-Level Locking**.
 
@@ -167,7 +202,7 @@ Isipin mo: May 1 pirasong bayong na lang na natitira. Dalawang buyer (si Maria a
 
 ---
 
-## 🚦 LAYER 4: Ang Central API Router (`api/index.php`)
+## CHAPTER 5.0: Layer 4 — Ang Central API Router (`api/index.php`)
 
 Lahat ng dynamic actions (Login, Register, Add to Bag, Checkout, Status Changes, Product Moderation) ay pumapasok sa [**`api/index.php`**](file:///c:/xampp/htdocs/Bag_Oliya_Web/api/index.php).
 
@@ -191,7 +226,7 @@ Lahat ng dynamic actions (Login, Register, Add to Bag, Checkout, Status Changes,
 
 ---
 
-## 🎨 LAYER 5: Frontend Architecture at Zero-CLS Skeletons
+## CHAPTER 6.0: Layer 5 — Frontend Architecture at Zero-CLS Skeletons
 
 Sa frontend, **hindi tayo gumamit ng mabibigat na frontend frameworks tulad ng React o Vue na nangangailangan ng 500MB `node_modules` at Vite build**.
 
@@ -211,7 +246,7 @@ Sa frontend, **hindi tayo gumamit ng mabibigat na frontend frameworks tulad ng R
 
 ---
 
-## 💡 Quick Summary Cheat Sheet para kay Sir:
+## CHAPTER 7.0: Quick Summary Cheat Sheet para kay Sir:
 
 | Konsepto | Paano Natin Ginawa sa BAG'Oliya | Bakit Ito ang Best Practice? |
 | :--- | :--- | :--- |

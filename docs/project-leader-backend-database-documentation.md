@@ -10,29 +10,66 @@
 
 ---
 
-## 📑 Talaan ng Nilalaman
-1. [Executive Summary & Leadership Overview](#1-executive-summary--leadership-overview)
-2. [Architectural Foundation: Bakit Native PHP 8 at Hindi Laravel?](#2-architectural-foundation-bakit-native-php-8-at-hindi-laravel)
-3. [Relational Database Architecture (3NF Schema & Data Modeling)](#3-relational-database-architecture-3nf-schema--data-modeling)
-4. [PHP & MySQL "Connect-by-Connect" Architecture (`includes/bootstrap.php`)](#4-php--mysql-connect-by-connect-architecture-includesbootstrapphp)
-5. [Transactional Repository & Persistence Overview (`includes/repository.php`)](#5-transactional-repository--persistence-overview-includesrepositoryphp)
-6. [Advanced Concurrency Control & Double-Spending Defense (OCC)](#6-advanced-concurrency-control--double-spending-defense-occ)
-7. [Security Cryptography, Anti-Timing Attacks & Rate Limiting (`includes/security.php`)](#7-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
-8. [Automated Quality Assurance & System Verification Overview](#8-automated-quality-assurance--system-verification-overview)
-9. [Ryan's Master Defense Repertoire (Panalong Sagot sa Panel at kay Sir)](#9-ryans-master-defense-repertoire-panalong-sagot-sa-panel-at-kay-sir)
+## 📑 Talaan ng Nilalaman (Academic Table of Contents)
+
+### CHAPTER 1.0 — EXECUTIVE LEADERSHIP & ARCHITECTURAL FOUNDATION
+- **1.1** [Project Governance & Systems Architecture Leadership](#chapter-10-executive-leadership--architectural-foundation)
+- **1.2** [Architectural Foundation: The Case for Native PHP 8 vs Monolithic Frameworks](#12-architectural-foundation-bakit-native-php-8-at-hindi-laravel)
+
+### CHAPTER 2.0 — RELATIONAL DATABASE ARCHITECTURE & 3NF MODELING
+- **2.1** [Relational Schema Topology (Entity-Relationship Model)](#chapter-20-relational-database-architecture-3nf-schema--data-modeling)
+- **2.2** [Third Normal Form (3NF) Relational Entities & Constraints](#detalye-ng-relational-tables)
+- **2.3** [Concurrency Anchor Table (`app_revision`)](#detalye-ng-relational-tables)
+
+### CHAPTER 3.0 — RUNTIME DATABASE CONNECTIVITY & SYSTEM BOOTSTRAP
+- **3.1** [Zero-Dependency Environment Parser (`app_load_env`)](#31-ang-custom-env-parser-app_load_env)
+- **3.2** [High-Performance PDO Singleton Engine (`app_db`)](#32-ang-pdo-singleton-connection-app_db)
+- **3.3** [Role-Based Access Control Projection Shield (`app_project`)](#33-ang-rbac-data-projection-shield-app_project)
+
+### CHAPTER 4.0 — TRANSACTIONAL REPOSITORY & DIFFERENTIAL PERSISTENCE
+- **4.1** [In-Memory State Hydration Engine (`app_load_state`)](#chapter-40-transactional-repository--differential-persistence-includesrepositoryphp)
+- **4.2** [Differential SQL Writer (`app_repo_write`) & Zero Redundant I/O](#chapter-40-transactional-repository--differential-persistence-includesrepositoryphp)
+- **4.3** [Atomic Transaction Commitment & Revision Advancement](#chapter-40-transactional-repository--differential-persistence-includesrepositoryphp)
+
+### CHAPTER 5.0 — CENTRAL REST CONTROLLER & API REQUEST LIFECYCLE
+- **5.1** [Front Controller Pattern & Single Gateway Architecture](#chapter-50-central-rest-controller--api-lifecycle-apiindexphp)
+- **5.2** [7-Stage Atomic Request Lifecycle Flowchart](#chapter-50-central-rest-controller--api-lifecycle-apiindexphp)
+
+### CHAPTER 6.0 — ADVANCED CONCURRENCY CONTROL & OVERSOLD PREVENTION
+- **6.1** [Pessimistic Row-Level Locking Mechanics (`SELECT ... FOR UPDATE`)](#chapter-60-advanced-concurrency-control--double-spending-defense-occ)
+- **6.2** [Optimistic Concurrency Control (OCC) Revision Serialization](#chapter-60-advanced-concurrency-control--double-spending-defense-occ)
+- **6.3** [Zero Negative Stock Mathematical Guarantee](#chapter-60-advanced-concurrency-control--double-spending-defense-occ)
+
+### CHAPTER 7.0 — MULTI-VENDOR FULFILLMENT & ECONOMIC LEDGER
+- **7.1** [Exact Integer Cents Financial Arithmetic](#chapter-70-multi-vendor-fulfillment--9010-economic-ledger-includesordersphp)
+- **7.2** [Multi-Vendor Line Item Segregation & Independent Dispatch](#chapter-70-multi-vendor-fulfillment--9010-economic-ledger-includesordersphp)
+- **7.3** [90/10 Commission Ledger Implementation](#chapter-70-multi-vendor-fulfillment--9010-economic-ledger-includesordersphp)
+- **7.4** [Idempotent Stock Restoration Protocol](#chapter-70-multi-vendor-fulfillment--9010-economic-ledger-includesordersphp)
+
+### CHAPTER 8.0 — SECURITY CRYPTOGRAPHY & DEFENSE-IN-DEPTH
+- **8.1** [Anti-Timing Attack Protection via Constant-Time Dummy Hash Operations](#chapter-80-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
+- **8.2** [Cryptographic CSRF Verification (`hash_equals`)](#chapter-80-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
+- **8.3** [Server-Side Token-Bucket Rate Limiter & Brute-Force Immunity](#chapter-80-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
+- **8.4** [Zero Plaintext Credentials & Confidential Environment Policy](#chapter-80-security-cryptography-anti-timing-attacks--rate-limiting-includessecurityphp)
+
+### CHAPTER 9.0 — BACKEND VERIFICATION & CONCURRENCY TEST SUITE
+- **9.1** [Automated Continuous Testing Methodology (`bagoliya_test_db`)](#chapter-90-75-backend-integration-tests--concurrency-verification)
+- **9.2** [75 Automated Backend Tests Execution Summary](#chapter-90-75-backend-integration-tests--concurrency-verification)
+
+### CHAPTER 10.0 — ORAL DEFENSE STRATEGY & PANELIST REPERTOIRE
+- **10.1** [Project Leader Core Identity & Technical Stance](#chapter-100-ryans-master-defense-repertoire-panalong-sagot-sa-panel-at-kay-sir)
+- **10.2** [Four Unbeatable Answers to Hard Panelist Questions](#chapter-100-ryans-master-defense-repertoire-panalong-sagot-sa-panel-at-kay-sir)
 
 ---
 
-## 1. Executive Summary & Leadership Overview
+## CHAPTER 1.0: Executive Leadership & Architectural Foundation
 
 Bilang **Project Leader**, pinangunahan ko ang pagbuo ng **BAG’Oliya**—isang full-stack multi-role marketplace na nag-uugnay sa tatlong magkakaibang uri ng gumagamit:
 1. **Mga Mamimili (Shoppers):** Nakakabili ng authentic handcrafted bayong mula sa iba't ibang rehiyon (Bicol Abaca, Pangasinan Rattan, Laguna Pandan) na may seamless 3-step checkout at real-time order tracking.
 2. **Mga Lokal na Artisan (Sellers):** May sariling self-service Studio kung saan sila lamang ang nagma-manage ng kanilang produkto, nagpa-pack, nagshi-ship, at tumatanggap ng **90% net payout** sa bawat naibentang bayong.
 3. **Administrador ng Plataporma:** May hawak sa global moderation, KYC verification ng mga aplikanteng artisan, dispute resolution, at audit logs.
 
----
-
-## 2. Architectural Foundation: Bakit Native PHP 8 at Hindi Laravel?
+### 1.2. Architectural Foundation: Bakit Native PHP 8 at Hindi Laravel?
 
 Isa sa mga pinakamalaking desisyon ko bilang Lead Architect ay ang **hindi paggamit ng Laravel o WordPress**. Kapag tinanong ako ni Sir kung bakit, ito ang aking opisyal na tindig:
 
@@ -42,7 +79,7 @@ Isa sa mga pinakamalaking desisyon ko bilang Lead Architect ay ang **hindi pagga
 
 ---
 
-## 3. Relational Database Architecture (3NF Schema & Data Modeling)
+## CHAPTER 2.0: Relational Database Architecture (3NF Schema & Data Modeling)
 
 Ang database ay pinangalanang **`bagoliya_db`** (at **`bagoliya_test_db`** para sa automated tests), gumagamit ng **InnoDB Engine** at **`utf8mb4`** character set.
 
@@ -76,11 +113,11 @@ erDiagram
 
 ---
 
-## 4. PHP & MySQL "Connect-by-Connect" Architecture (`includes/bootstrap.php`)
+## CHAPTER 3.0: PHP & MySQL Runtime Architecture (`includes/bootstrap.php`)
 
 Dito nagsisimula ang komunikasyon ng PHP sa MySQL:
 
-### 1. Ang Custom `.env` Parser (`app_load_env`)
+### 3.1. Ang Custom `.env` Parser (`app_load_env`)
 Sa halip na mag-install ng `vlucas/phpdotenv`, gumawa ako ng lightweight parser na nagbabasa ng `.env` line-by-line, nagtatanggal ng comments, at nag-e-export sa `$_ENV` at `putenv()`:
 ```php
 function app_load_env(?string $path = null): void {
@@ -95,7 +132,7 @@ function app_load_env(?string $path = null): void {
 }
 ```
 
-### 2. Ang PDO Singleton Connection (`app_db`)
+### 3.2. Ang PDO Singleton Connection (`app_db`)
 Ito ang pinakamahalagang function para sa panel:
 ```php
 function app_db(): PDO {
@@ -119,14 +156,14 @@ function app_db(): PDO {
 * **Bakit `PDO::ATTR_EMULATE_PREPARES => false`?** Pinuwersa natin ang MySQL na gumamit ng **Native Binary Protocol Prepared Statements**. Hindi si PHP ang nag-i-inject ng string. **100% immune tayo sa SQL Injection.**
 * **Bakit `ERRMODE_EXCEPTION`?** Lahat ng database error ay nagiging `PDOException`, kaya ligtas nating mai-rollback ang transactions.
 
-### 3. Ang RBAC Data Projection Shield (`app_project`)
+### 3.3. Ang RBAC Data Projection Shield (`app_project`)
 Bago ibalik ang JSON sa browser, sinasala muna ang data:
 - **Tinatanggal ang `passwordHash`** upang hindi mag-leak sa JavaScript.
 - Inihihiwalay ang orders: Customer = sariling orders lang; Seller = sariling products lang; Admin = global view.
 
 ---
 
-## 5. Transactional Repository & Differential Persistence (`includes/repository.php`)
+## CHAPTER 4.0: Transactional Repository & Differential Persistence (`includes/repository.php`)
 
 Ang repository layer ang namamahala sa pagbasa at pagsulat sa MySQL:
 
@@ -141,7 +178,7 @@ Ang repository layer ang namamahala sa pagbasa at pagsulat sa MySQL:
 
 ---
 
-## 6. Central REST Controller & API Lifecycle (`api/index.php`)
+## CHAPTER 5.0: Central REST Controller & API Lifecycle (`api/index.php`)
 
 Lahat ng API calls ay dumadaan sa iisang lifecycle:
 
@@ -162,7 +199,7 @@ flowchart TD
 
 ---
 
-## 7. Advanced Concurrency Control & Double-Spending Defense (OCC)
+## CHAPTER 6.0: Advanced Concurrency Control & Double-Spending Defense (OCC)
 
 Paano natin pinipigilan ang **Overselling** kapag 2 mamimili ang sabay na bumili sa huling 1 stock ng bayong?
 
@@ -182,7 +219,7 @@ if ($submittedRevision !== $revision) {
 
 ---
 
-## 8. Multi-Vendor Fulfillment & 90/10 Economic Ledger (`includes/orders.php`)
+## CHAPTER 7.0: Multi-Vendor Fulfillment & 90/10 Economic Ledger (`includes/orders.php`)
 
 1. **Exact Integer Cents Arithmetic:**
    - Upang maiwasan ang floating-point errors (hal. `0.1 + 0.2 = 0.30000000000000004`), lahat ng kalkulasyon ay ginagawa sa integer cents:
@@ -199,7 +236,7 @@ if ($submittedRevision !== $revision) {
 
 ---
 
-## 9. Security Cryptography, Anti-Timing Attacks & Rate Limiting (`includes/security.php`)
+## CHAPTER 8.0: Security Cryptography, Anti-Timing Attacks & Rate Limiting (`includes/security.php`)
 
 1. **Anti-Timing Attack & Dummy Bcrypt Check:**
    - Kapag nag-login ang user gamit ang email na wala sa database, **nagpapatakbo pa rin si PHP ng dummy Bcrypt calculation**:
@@ -212,10 +249,12 @@ if ($submittedRevision !== $revision) {
 3. **Server-Side Token-Bucket Rate Limiter (`app_login_rate`):**
    - 60 attempts bawat IP, 10 attempts bawat email sa loob ng 5 minuto.
    - Naka-store sa disk na may `flock(LOCK_EX)` para protektado sa race conditions. Nagtatapon ng `HTTP 429 Too Many Requests`.
+4. **Zero Plaintext Credentials Policy:**
+   - Lahat ng server secrets at initial seed passwords ay nakahiwalay sa pribadong `.env` (`APP_SEED_PASSWORD`). Walang credentials na naka-hardcode sa source control o documentation.
 
 ---
 
-## 10. 75 Backend Integration Tests & Concurrency Verification
+## CHAPTER 9.0: 75 Backend Integration Tests & Concurrency Verification
 
 Bilang Lead Backend Architect, tiniyak ko ang reliability ng aming code sa pamamagitan ng **75 Automated Backend Tests** (`npm run test:backend`):
 
@@ -238,7 +277,7 @@ TOTAL: 75 passed, 0 failed, 0 skipped (Duration: ~54s)
 
 ---
 
-## 11. Ryan's Master Defense Repertoire (Panalong Sagot sa Panel at kay Sir)
+## CHAPTER 10.0: Ryan's Master Defense Repertoire (Panalong Sagot sa Panel at kay Sir)
 
 ### 🔥 Tanong 1: *"Paano ninyo pinipigilan ang SQL Injection sa inyong PHP code?"*
 **Sagot mo:**
