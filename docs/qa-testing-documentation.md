@@ -182,3 +182,4 @@ npm run test:all
 #### Tanong 3 (Para kay Honey): *"Ano ang nangyayari sa test database kapag nagpatakbo kayo ng `npm run test:backend`?"*
 **Sagot ni Honey:**
 > *"Sir, mayroon po kaming strict isolation. Lahat ng tests ay tumatakbo sa `bagoliya_test_db` at hindi sa live development database. Sa bawat run, nagpapatakbo ang aming runner ng non-destructive setup at bawat test transaction ay nagko-commit o nagro-rollback nang ligtas, kaya't hindi nadadamay ang mga totoong produkto at orders sa aming demo."*
+
