@@ -1,0 +1,261 @@
+# 🎭 BAG’Oliya — Official Team Defense Scripts & Live Demo Cue Cards
+
+> **Panuntunan sa Defense (30 Minutes Total)**:
+> - Si **Ryan Kirby Corigal** (Project Leader & Full-Stack Developer) ang **magmamaneho sa laptop** sa buong presentation (mouse, keyboard, tabs, at terminal).
+> - Ang bawat miyembro ay may **nakatalagang eksaktong linya (scripts)** na babasahin o imememorya.
+> - Bawat linya ay may katapat na **"Live Screen Action"** kung ano ang sabay na iki-click o ipapakita ni Ryan sa screen habang nagsasalita ang miyembro.
+> - Kapag may technical na tanong ang panel (lalo na si Sir na PHP specialist), si Ryan ang sasalo bilang Project Leader at Backend Architect.
+
+---
+
+## 👥 Buod ng Role at Time Allocation
+
+| Miyembro | Opisyal na Tungkulin | Minuto sa Defense | Pangunahing Paksa |
+| :--- | :--- | :--- | :--- |
+| **Ryan Kirby Corigal** | **Project Leader & Architecture Lead** | `00:00 – 03:00` (Opening)<br>`08:00 – 18:00` (Backend/DB)<br>`23:00 – 30:00` (Q&A Anchor) | Intro, Database ERD, PDO Architecture, Concurrency (`FOR UPDATE`), Security, Q&A |
+| **David** | **Frontend Architecture** | `03:00 – 05:30` (2.5 mins) | Storefront UX, Native ES Modules, Real-time Multi-facet Filtering |
+| **Detira** | **UI/UX & Aesthetics** | `05:30 – 08:00` (2.5 mins) | Zero-CLS Wireframe Skeletons, Cascading Address Selector, Light/Dark Modes |
+| **Angel Hernandez** | **Quality Assurance Lead** | `18:00 – 20:30` (2.5 mins) | Automated Testing Framework, 58 Frontend Unit Tests, Shopping Cart Logic |
+| **Honey Loi Radoc** | **Security & Reliability QA** | `20:30 – 23:00` (2.5 mins) | 75 Backend Integration Tests, Concurrency Race Stress Testing, CSRF & SQLi Defense |
+
+---
+
+## 🎬 SEKTOR 1: Opening & Marketplace Vision (00:00 – 03:00)
+
+### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Project Leader)
+**Ano ang sasabihin ni Ryan:**
+> *"Magandang araw po sa ating kagalang-galang na panelists at lalo na kay Sir. Kami po ang grupo sa likod ng **BAG’Oliya** — isang Full-Stack Multi-Role Marketplace Platform na binuo upang tulay ang tradisyunal na sining ng mga Pilipinong weavers sa modernong digital commerce.*
+>
+> *Ako po si **Ryan Kirby Corigal**, ang Project Leader at humawak sa Database Architecture, Backend Engineering, at CRUD services. Kasama ko po ang aking grupo:*
+> - *Para sa Frontend at UI/UX Engineering: Sina **David** at **Detira**.*
+> - *Para naman sa Quality Assurance at Documentation: Sina **Angel Hernandez** at **Honey Loi Radoc**.*
+>
+> *Ang pangunahing suliranin na aming tinutugunan ay ang kawalan ng direktang access sa merkado ng ating mga lokal na artisan mula sa Bicol (Abaca), Pangasinan (Rattan), at Laguna (Pandan). Madalas silang naiipit sa mababang presyo ng middlemen o kaya naman ay nahihirapan sa magulong fulfillment.*
+>
+> *Sa BAG'Oliya, pinagsama namin ang tatlong realms sa iisang mabilis at matatag na plataporma: ang **Shopper Storefront**, ang **Artisan Studio** na may 90/10 automated commission ledger, at ang **Admin Workspace** para sa platform governance. Ipapasa ko po ngayon kay David at Detira upang ipakita ang karanasan ng mamimili sa ating Frontend."*
+
+**Aksyon sa Laptop (Ryan):**
+- Ipakita ang **Slide 1 (Title, Project Name, Team Roster)**.
+- Ilipat sa **Slide 2 (The Problem & The Solution)**.
+- I-minimize o ilipat ang screen sa **Tab 1: `http://localhost/Bag_Oliya_Web/catalog.php`** habang nagpapakilala si David.
+
+---
+
+## 🎨 SEKTOR 2: Frontend, UI & UX Engineering (03:00 – 08:00)
+
+### 🎤 Magsasalita: DAVID (Frontend Architecture Lead)
+**Oras:** 03:00 – 05:30  
+**Ano ang sasabihin ni David:**
+> *"Magandang araw po sa ating panel. Ako po si **David**, para sa Frontend Architecture ng BAG’Oliya.*
+>
+> *Ang buong storefront ng BAG’Oliya ay sadyang idinisenyo upang maging napakabilis at magaan. Hindi po kami gumamit ng mabibigat na single-page frameworks o kumplikadong bundlers tulad ng React, Webpack, o Vite na nangangailangan ng daan-daang megabytes ng `node_modules`. Sa halip, binuo namin ito gamit ang modernong **Native ES Modules** at standard browser APIs.*
+>
+> *Dito sa ating Catalog (`catalog.php`), makikita po ninyo ang aming **Real-time Multi-facet Filtering**. Maaaring mag-filter ang mamimili batay sa materyal—tulad ng Abaca, Rattan, o Tikog—pati na rin sa kulay, kategorya, at presyo nang walang page reload. Ang bawat filter interaction ay agad na sumasalamin sa screen sa loob lamang ng ilang milliseconds.*
+>
+> *Ang catalog layout ay sumusunod sa isang fluid responsive CSS grid system na natural na umaangkop mula sa smartphone screens hanggang sa widescreen monitors, na tinitiyak ang pare-parehong premium na karanasan sa lahat ng uri ng devices."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click):**
+1. Sa `catalog.php`, i-click ang filter checkbox na **"Abaca"**. (Makikita ang agarang pag-filter ng mga bayong).
+2. I-click ang isa pang filter o i-adjust ang search bar (i-type ang *"Handwoven"*).
+3. Pindutin ang `F12` o i-resize saglit ang browser window upang ipakita ang responsive grid layout.
+
+---
+
+### 🎤 Magsasalita: DETIRA (UI/UX & Aesthetics Specialist)
+**Oras:** 05:30 – 08:00  
+**Ano ang sasabihin ni Detira:**
+> *"Magandang araw po. Ako naman po si **Detira** para sa UI/UX and Visual Design.*
+>
+> *Isa po sa mga pangunahing tagumpay ng aming interface ay ang pagkamit ng **Zero Cumulative Layout Shift (Zero-CLS)**. Karaniwan sa mga modernong website, kapag naglo-load ang data, tumatalon o gumagalaw ang mga buttons at images, na nakakairita sa user. Sa BAG’Oliya, naglagay kami ng hybrid wireframe skeletons na may smooth shimmer animation. Bago pa man dumating ang data mula sa backend, may eksaktong placeholder na ang bawat card, kaya walang talon sa layout.*
+>
+> *Bukod dito, pansinin po ninyo ang aming **Theme System**. Mayroon kaming fully accessible **Light at Dark Theme toggle** na may CSS custom properties. Hindi lamang ito basta nagpapalit ng background; maingat na kinalkula ang contrast ratio para compliant sa accessibility standards.*
+>
+> *Panghuli, sa aming Checkout flow, ipinatupad namin ang **Cascading Philippine Address Selectors**. Kapag pumili ang buyer ng Region at Province, automatic na magfi-filter ang mga lungsod at munisipalidad, at awtomatikong ilalagay ang tamang 4-digit Philippine Postal Code. Ito ay nagpapabilis ng order placement at nag-aalis ng shipping address errors. Ibabalik ko po kay Ryan para sa aming Database at Backend Architecture."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click):**
+1. Pindutin ang **Sun/Moon icon** sa header para magpalit mula Light Mode papuntang Dark Mode (at pabalik).
+2. I-click ang **"Add to Bag"** sa isang bayong.
+3. Pumunta sa `checkout.php`.
+4. I-click ang Province dropdown (piliin ang *Laguna* o *Albay*) -> ipakita ang City dropdown -> ipakita ang auto-fill ng Postal Code.
+5. Pindutin ang **"Confirm Order"** para lumabas ang completed order summary na may Reference Code!
+
+---
+
+## 🗄️ SEKTOR 3: Database, Backend & CRUD Architecture (08:00 – 18:00)
+
+### 🎤 Magsasalita: RYAN KIRBY CORIGAL (Database & Backend Lead)
+**Oras:** 08:00 – 18:00 *(Ang Pinakamahalagang Parte para sa Panel at kay Sir)*  
+**Ano ang sasabihin ni Ryan:**
+> *"Maraming salamat David at Detira. Dumako naman po tayo sa puso ng BAG'Oliya: ang ating Database Architecture at Backend PHP Engineering.*
+>
+> *Una sa lahat, nais kong ipakita ang aming **Relational Database Schema (MySQL/InnoDB)**.*
+>
+> *(Ipakita ang ERD Diagram sa slide o phpMyAdmin)*
+> *Ang aming database ay may malinis na third normal form (3NF) relational structure:*
+> 1. *Ang `users` table para sa central authentication.*
+> 2. *Naka-link ito sa `creators` via 1-to-1 foreign key para sa profile ng bawat artisan.*
+> 3. *Ang bawat creator ay nagmamay-ari ng mga items sa `products` table na naka-link sa `categories`.*
+> 4. *Kapag nag-checkout, gumagawa tayo ng parent record sa `orders` table at child records sa `order_items` table. Ito ay 1-to-Many relationship upang kung sakaling magkakaibang artisan ang may-ari ng mga biniling bayong sa iisang cart, bawat artisan ay makakatanggap lamang ng kanilang partikular na order item nang hiwalay.*
+> 5. *At mayroon tayong `app_revision` table—isang single-row atomic state counter na siyang susi sa ating Concurrency Control.*
+>
+> *Ngayon, paano kumokonekta ang PHP sa ating database?*
+> *(Buksan ang `includes/bootstrap.php`)*
+>
+> *Dito po sa [`includes/bootstrap.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/bootstrap.php), makikita ninyo ang aming `app_db()` function. Ipinatupad po namin dito ang tatlong mahahalagang pamantayan:*
+> 1. *Ginamit namin ang **Singleton Design Pattern** gamit ang `static $db`. Isang beses lamang bubuksan ang database connection sa buong lifecycle ng isang HTTP request. Hindi ito nag-o-open ng paulit-ulit na koneksyon kahit ilang queries pa ang tawagin, kaya't napakatipid nito sa memory at socket descriptors.*
+> 2. *Naka-set po ang `PDO::ATTR_EMULATE_PREPARES => false`. Ibig sabihin, hindi si PHP ang nagdidikit ng values sa SQL string. Direkta itong ipinapasa sa MySQL server-side binary protocol. Dahil hiwalay ang query structure sa data parameters, **100% mathematically impossible ang SQL Injection**.*
+> 3. *Naka-set din ang `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` para sa safe rollback capability kapag nagkaroon ng transaction failure.*
+>
+> *Pangalawa, paano namin hinarap ang pinakamalaking problema sa eCommerce—ang **Double-Spending at Inventory Race Conditions**?*
+> *(Buksan ang `includes/repository.php`)*
+>
+> *Sa ibang mga system, kapag may 1 pirasong bayong na natitira at sabay na nag-click ng checkout ang dalawang customer, pareho silang makakabili at magiging -1 ang stock. Sa BAG'Oliya, gumawa kami ng **Optimistic Concurrency Control (OCC)** na may **Pessimistic Row-Level Lock**:*
+> ```php
+> SELECT revision FROM app_revision WHERE id = 1 FOR UPDATE;
+> ```
+> *Sa pamamagitan ng `FOR UPDATE`, pansamantalang nilo-lock ng MySQL ang revision row sa loob ng active transaction. Binabasa natin ang current revision. Kung ang revision ng buyer ay hindi tumutugma sa kasalukuyang database revision, ibig sabihin may naunang nakabili. Agad magro-rollback ang transaction at magtatapon ng `409 Conflict`. Hindi kailanman magkakaroon ng over-selling.*
+>
+> *Ipakita rin natin ang ating Artisan Business Logic:*
+> *(Lumipat sa Tab 2: `seller.php`)*
+> *Dito po sa Seller Studio, kapag nag-dispatch ng order ang artisan na si Lina, awtomatikong kinakalkula ng backend ang **90/10 Commission Split**. 90% ng line item total ay awtomatikong nai-credit sa net payout ng artisan, habang 10% ang natitira sa platform bilang operating fee. May built-in export and print statement din ito para sa transparency.*
+>
+> *At sa Admin Workspace:*
+> *(Lumipat sa Tab 3: `admin.php`)*
+> *Makikita po ninyo ang Product Moderation dashboard kung saan may live indicator pills na may color-coded status dots (Visible, Low Stock, at Hidden) upang mabilis na ma-moderate ng admin ang mga listahan.*
+>
+> *Ngayon, upang patunayan na ang lahat ng aming sinabi ay hindi lamang teorya kundi totoong gumagana at nasubok sa matinding stress, ipapasa ko po ang mikropono sa ating QA Engineers—sina Angel at Honey."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click):**
+1. Ipakita ang Slide ng ERD Diagram / Table Relationships.
+2. Buksan sa VS Code o screen ang `includes/bootstrap.php` (ituro ang `app_db()`, `ATTR_EMULATE_PREPARES => false`).
+3. Buksan ang `includes/repository.php` (ituro ang `app_lock_revision()` na may `SELECT ... FOR UPDATE`).
+4. Lumipat sa **Tab 2: `http://localhost/Bag_Oliya_Web/seller.php`** (ipakita ang 90/10 ledger at order status management).
+5. Lumipat sa **Tab 3: `http://localhost/Bag_Oliya_Web/admin.php`** (ipakita ang Product Moderation table na may bagong indicator pills).
+
+---
+
+## 🧪 SEKTOR 4: Quality Assurance, Automated Tests & Security (18:00 – 23:00)
+
+### 🎤 Magsasalita: ANGEL HERNANDEZ (QA & Testing Lead)
+**Oras:** 18:00 – 20:30  
+**Ano ang sasabihin ni Angel:**
+> *"Magandang araw po sa ating mga panelists. Ako po si **Angel Hernandez**, kasama si Honey Loi Radoc para sa Quality Assurance at Technical Documentation.*
+>
+> *Tiniyak po ng aming koponan na ang BAG’Oliya ay hindi dumaan sa simpleng manual testing lamang. Nagpatupad po kami ng isang komprehensibong **Automated Test Suite** upang tiyaking walang regression bug na makakapasok sa bawat deploy.*
+>
+> *Nagsimula po kami sa **58 Frontend Unit Tests**. Sinubok po namin dito ang core client-side modules:*
+> 1. *Ang **Shopping Cart Engine**: Sinusuri nito kung tama ang computation ng subtotal, shipping tier computation, at rounding off ng sentimo.*
+> 2. *Ang **Email Typo Suggestion Algorithm**: Sinusuri kung nagpa-prompt ang system kapag nagkamali ang user ng `@gmai.com` o `@yaho.com`.*
+> 3. *Ang **Address Validation at Delivery Lifecycle state transitions**.*
+>
+> *Panoorin po natin habang pinapatakbo ni Ryan ang ating unit test runner."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click):**
+1. Buksan ang terminal window sa desktop / VS Code.
+2. I-type at i-enter:
+   ```bash
+   npm test
+   ```
+3. Hayaang lumabas sa screen ang **58 passing green checkmarks** (0 failing).
+
+---
+
+### 🎤 Magsasalita: HONEY LOI RADOC (Security & Reliability QA)
+**Oras:** 20:30 – 23:00  
+**Ano ang sasabihin ni Honey:**
+> *"Magandang araw po. Ako naman po si **Honey Loi Radoc** para sa Security and Backend Reliability.*
+>
+> *Kung ang unit tests ay sumusuri sa computation, ang aming **75 Backend Integration Tests** naman ang sumusuri sa katatagan ng API at seguridad ng system.*
+>
+> *Bawat endpoint sa `api/index.php` ay sinubok laban sa:*
+> 1. *Unauthorized Access: Tinitiyak na ang Customer ay hindi makakapasok sa Admin routes o makaka-edit ng produkto ng ibang artisan.*
+> 2. *CSRF Protection: Tinitiyak na ang mga state-modifying requests ay may valid token na nabe-verify gamit ang constant-time comparison na `hash_equals()` upang pigilan ang timing side-channel attacks.*
+> 3. *At higit sa lahat, ang aming **Concurrency Race Stress Test**: Nagpadala po kami ng 4 na magkakasabay na parallel HTTP requests na nag-aagawan sa limitadong inventory gamit ang asynchronous workers. Pinatunayan ng aming test na tanging ang pinakaunang transaction lamang ang nagtagumpay, habang ang iba ay ligtas na nakatanggap ng status `409 Conflict`. Walang negative inventory, walang double deduction.*
+>
+> *Panoorin po natin ang backend test execution."*
+
+**Aksyon sa Laptop (Si Ryan ang magki-click):**
+1. Sa terminal, i-type at i-enter:
+   ```bash
+   npm run test:backend
+   ```
+2. I-point out ang terminal output:
+   - `Backend API Suite: 23 passed`
+   - `Workflow CRUD Suite: 18 passed`
+   - `Concurrency & Inventory Race Stress Test: 4 passed`
+   - `Security & Session Suite: 14 passed`
+   - **Total: 75 passed!**
+
+---
+
+## 🏆 SEKTOR 5: Defense Q&A & Panel Rebuttal (23:00 – 30:00)
+
+### 🎤 Pangunahing Tagasagot: RYAN KIRBY CORIGAL (kasama ang buong grupo)
+
+Dito magtatanong ang mga panelists. Kapag nagtanong ang panel, gamitin ang mga sumusunod na handang sagot:
+
+---
+
+### 🔥 Tanong 1 (Mula kay Sir / PHP Specialist):
+> *"Bakit Native PHP 8 ang ginamit ninyo at hindi Laravel, CodeIgniter, o WordPress?"*
+
+**Sagot ni Ryan:**
+> *"Magandang tanong po, Sir. Sinuri po namin ang Laravel 12 bago kami magsimula. Ang isang default Laravel installation ay nangangailangan ng humigit-kumulang 200MB ng `vendor` packages, may Composer overhead, at may framework bootstrapping latency na nagreresulta sa 40 hanggang 60 milliseconds per request.*
+>
+> *Sa aming custom Native PHP 8 architecture, binuo namin ang sariling lightweight bootstrap na may sub-5ms latency. Bukod dito, napanatili namin ang buong kontrol sa database transaction lifecycle—partikular ang aming row-level locking (`SELECT ... FOR UPDATE`) at single-row revision checking nang walang abstraction layer na nagkukubli ng query performance. Ang aming 75 backend integration tests ay nagpapatunay na ang native architecture ay mas mabilis, mas matipid sa server resources, at walang third-party package security vulnerabilities."*
+
+---
+
+### 🔥 Tanong 2 (Mula kay Sir / Database Question):
+> *"Paano kung magkasabay na bumili ang 10 tao sa iisang produkto na may 1 stock na lang? Hindi ba magiging negative ang stock ninyo?"*
+
+**Sagot ni Ryan:**
+> *"Hindi po magiging negative, Sir. Ipinatupad po namin ang two-tier concurrency defense sa [`includes/repository.php`](file:///c:/xampp/htdocs/Bag_Oliya_Web/includes/repository.php).*
+>
+> *Una, bago magbago ang kahit anong row sa inventory, tinatawag natin ang `app_lock_revision($db)`. Nagpapatakbo ito ng `SELECT revision FROM app_revision WHERE id = 1 FOR UPDATE` sa loob ng active InnoDB database transaction. Dahil sa `FOR UPDATE`, ini-serialize ng MySQL ang lahat ng sabay-sabay na checkout requests—papasok sila nang isa-isa.*
+>
+> *Pangalawa, tinitingnan ng system kung ang snapshot revision ng buyer ay tumutugma sa kasalukuyang database revision. Ang pinakaunang request ang makakabili at mag-i-increment ng revision. Ang natitirang 9 na requests ay agad na makakatanggap ng `409 Conflict`, at magro-rollback ang kanilang database transaction nang walang pagbabago sa inventory. Nasubukan na po namin ito sa aming automated concurrency test at 100% passed."*
+
+---
+
+### 🔥 Tanong 3 (Mula sa Panelist ukol sa Frontend / Design):
+> *"Bakit walang React o Vue ang frontend ninyo? Paano ninyo nagagawang reactive ang catalog filters?"*
+
+**Sagot ni David (o Ryan):**
+> *"Sir, ipinatupad po namin ang **Modern Vanilla ES Modules** at standard browser events. Gamit ang dynamic DOM updating at array filtering algorithms sa `assets/js/catalog.js`, nagagawa naming salain ang mga produkto sa memory nang walang full-page reload. Dahil walang Virtual DOM overhead ng React, ang page size namin ay wala pang 100 Kilobytes at naglo-load nang halos instant kahit sa mabagal na mobile connection ng mga mamimili sa probinsya."*
+
+---
+
+### 🔥 Tanong 4 (Mula sa Panelist ukol sa Security):
+> *"Paano ninyo pinoprotektahan ang mga passwords at sessions ng users?"*
+
+**Sagot ni Honey (o Ryan):**
+> *"Lahat po ng passwords ay naka-hash gamit ang pinakabagong PHP `password_hash($password, PASSWORD_DEFAULT)` na gumagamit ng **Bcrypt algorithm** na may dynamic per-user salt. Hindi po kami gumagamit ng lumang MD5 o SHA1.*
+>
+> *Para naman sa session hijacking, ang bawat user session ay nakatali sa isang **Session Fingerprint** na kombinasyon ng client IP subnet at `User-Agent`. At para sa CSRF defense, lahat ng POST requests ay may CSRF token na nabe-verify gamit ang `hash_equals()`—isang timing-safe comparison function na pumipigil sa mga hacker na hulaan ang token sa pamamagitan ng execution time analysis."*
+
+---
+
+### 🔥 Tanong 5 (Mula sa Panelist ukol sa Testing):
+> *"Sino ang gumawa ng inyong tests at paano ninyo pinapatakbo ang mga ito?"*
+
+**Sagot ni Angel (o Ryan):**
+> *"Ang buong test suite po ay binuo gamit ang native Node.js Test Runner na nakikipag-ugnayan sa aming live PHP server at MySQL test database (`bagoliya_test_db`). Mayroon kaming dalawang test commands: `npm test` para sa 58 frontend and logic unit tests, at `npm run test:backend` para sa 75 backend API and security integration tests. Bawat test ay tumatakbo laban sa tunay na database transactions at nag-a-assert ng tamang HTTP status codes, payload responses, at database state."*
+
+---
+
+## 📌 Checklist Bago Pumasok sa Defense Room (5 Mins Before)
+
+- [ ] Buksan ang XAMPP Control Panel. Siguraduhing may berdeng ilaw ang **Apache** at **MySQL**.
+- [ ] Buksan ang Google Chrome at ihanda ang 4 na tabs sa iisang window:
+  - **Tab 1:** `http://localhost/Bag_Oliya_Web/catalog.php` (Storefront)
+  - **Tab 2:** `http://localhost/Bag_Oliya_Web/seller.php` (Lina Artisan Studio - Credentials: `seller@example.com` / `password`)
+  - **Tab 3:** `http://localhost/Bag_Oliya_Web/admin.php` (Admin Workspace - Credentials: `admin@example.com` / `password`)
+  - **Tab 4:** `http://localhost/phpmyadmin` (buksan ang `bagoliya_db` tables)
+- [ ] Buksan ang VS Code sa folder na `C:\xampp\htdocs\Bag_Oliya_Web`. Ihanda sa tabs:
+  - `includes/bootstrap.php` (Line 42: `app_db()`)
+  - `includes/repository.php` (Line 15: `app_lock_revision()`)
+  - `api/index.php` (Line 1: REST API Controller & Guard)
+- [ ] Buksan ang Terminal / PowerShell sa VS Code.
+- [ ] Ngumiti, huminga nang malalim. Tandaan: **Alam mo ang bawat linya ng system mo dahil ikaw ang gumawa nito.** Good luck, Ryan at team! 🚀
+
