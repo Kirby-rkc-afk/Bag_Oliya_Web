@@ -166,3 +166,13 @@ npm run test:all
 npm run test:e2e
 ```
 
+---
+
+## 👥 Project Team & Contributors
+
+| Name | Role | Core Responsibilities |
+| :--- | :--- | :--- |
+| **Ryan Kirby Corigal** | **Project Leader & Backend Lead** | System architecture, Database schema (MySQL), Backend engine (PHP PDO), REST API & CRUD services |
+| **David & Detira** | **Frontend, UI & UX Engineering** | Storefront & workspace templates, wireframe skeletons, responsive layouts, theme system |
+| **Angel Hernandez & Honey Loi Radoc** | **Documentation & Quality Assurance** | QA test suite verification, security audit, user manuals, project documentation |
+
