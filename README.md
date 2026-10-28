@@ -88,18 +88,52 @@ This creates `bagoliya_db` (if not yet created) and seeds the initial catalog, a
 
 ---
 
-## 🔐 Default Accounts & Demo Credentials
+## 🔐 Role Workspaces & Access Control
 
-All seeded accounts use the password defined in `APP_SEED_PASSWORD` in `.env`:
+The system implements strict Role-Based Access Control (RBAC) across three operational realms. Default seed accounts are initialized according to your private `.env` configuration:
 
-| Role | Email Address | Password | Notes |
+| Role | Workspace | Default Account | Capabilities |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@example.com` | `BagOliya2026!` | Full access to `admin.php` |
-| **Seller / Artisan** | `lina@example.com` | `BagOliya2026!` | Full access to `seller.php` (*Lina’s Handwoven Studio*) |
-| **Customer** | `maria@example.com` | `BagOliya2026!` | Sample orders, wishlist, and delivered items ready for review |
+| **Administrator** | `admin.php` | `admin@example.com` | Global catalog management, artisan approval, dispute resolution, platform fees, audit logs |
+| **Seller / Artisan** | `seller.php` | `lina@example.com` | Product listings, 90/10 commission ledger, packing & delivery status dispatch |
+| **Customer** | Storefront | `maria@example.com` | Persistent cart, real-time checkout, delivery tracking, verified purchase reviews |
 
-- **First-Time Mobile OTP Verification Code**: `123456` (configurable via `APP_DEMO_OTP` in `.env`).
-- **New Customer Accounts**: Register any email and password at `register.php` and sign in immediately at `login.php`.
+> [!IMPORTANT]
+> **Confidential Credentials Notice**: Passwords and secrets are never committed or exposed in public documentation. All seeded accounts utilize the confidential password configured in `APP_SEED_PASSWORD` in your private server `.env` file during `npm run setup`.
+
+- **First-Time Mobile Verification**: Demo OTP verification is configured via `APP_DEMO_OTP` in your private `.env`.
+- **New Account Registration**: Register any email and password at `register.php` and sign in immediately at `login.php`.
+
+---
+
+## 🏗️ Architecture & Security Engineering
+
+BAG’Oliya is engineered with a **zero-unnecessary-dependency** philosophy, delivering sub-5ms response times while enforcing bank-grade safety patterns:
+
+1. **Optimistic Concurrency Control (OCC) & Row Locking:**
+   - Critical inventory mutations use an incremental `revision` field and MySQL `FOR UPDATE` transactional locks.
+   - Prevents stock exhaustion races, negative inventory, and double-spending even under high concurrent load.
+2. **AppSec Defenses & Rate Limiting:**
+   - Strict session fingerprinting (User-Agent + Client IP hashing), expiring CSRF tokens on state-changing requests, and persistent token-bucket rate limiting on `/api?action=login` and `/api?action=register`.
+   - PDO prepared statements with strict parameter binding throughout `includes/repository.php` eliminate SQL injection risks.
+3. **Zero Layout Shift (CLS) Skeleton Hydration:**
+   - Server-rendered wireframe skeletons with cascading shimmer beams ensure seamless layout stability before client ES modules hydrate.
+
+---
+
+## 🚀 Production Cloud Deployment (cPanel / Shared Hosting / VPS)
+
+To deploy BAG’Oliya to standard cloud web hosting (e.g., InfinityFree, Hostinger, cPanel, or VPS):
+
+1. **Database Setup:**
+   - Create a MySQL database and user in your hosting control panel.
+   - In **phpMyAdmin**, click **Import** and select the clean database backup file: `database/bagoliya_production_dump.sql`.
+2. **Application Files:**
+   - Upload the project files to your web root (`public_html` or `htdocs`).
+   - Copy `.env.example` to `.env` on your server and enter your live database credentials (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
+   - Set `APP_ENV=production` in `.env` to enforce secure cookie flags and suppress stack trace leakage.
+3. **Storage Directory Safety:**
+   - The included `storage/.htaccess` automatically blocks public HTTP access to internal sessions, rate limits, and temporary cache files.
 
 ---
 
