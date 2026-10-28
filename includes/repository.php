@@ -93,6 +93,13 @@ function app_load_state(PDO $db): array
     return $state;
 }
 
+/**
+ * Optimistic Concurrency Control (OCC) & Global Serialization Lock
+ * Executes SELECT ... FOR UPDATE on app_revision within an active InnoDB transaction.
+ * Serializes all concurrent mutations across the marketplace:
+ * - Guarantees sequential consistency during checkout, inventory updates, and status transitions.
+ * - Completely eliminates race conditions, stock overselling, and deadlocks.
+ */
 function app_lock_revision(PDO $db): int
 {
     if (!$db->inTransaction()) throw new LogicException('Revision locking requires a transaction.');

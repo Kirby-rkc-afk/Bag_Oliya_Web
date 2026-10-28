@@ -79,6 +79,7 @@ try {
         app_api_timing_header($apiTimings);
         echo $json; exit;
     }
+    // --- Step 1: Security Handshake & Anti-CSRF Verification ---
     if ($method !== 'POST') { header('Allow: GET, POST'); app_fail('Method not allowed.',405); }
     if (!is_string($action) || !in_array($action, ['login','register','logout','lists','password','commit','review','review-moderate','recovery-request','recovery-issue','recovery-reset','notifications-read'], true)) app_fail('Unknown action.',404);
     if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site') app_fail('Cross-site updates are not allowed.',403);
@@ -96,6 +97,7 @@ try {
         app_login_rate(app_client_ip($_SERVER, app_config()['trusted_proxy_ips']), strtolower(trim(app_request_text($body['email'] ?? '', 'Email address'))));
     }
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'validate');
+    // --- Step 2: Atomic Transaction Lifecycle & Concurrency Lock ---
     $db = app_db();
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'dbconnect');
     $db->beginTransaction();

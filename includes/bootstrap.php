@@ -44,6 +44,11 @@ function app_load_env(?string $path = null): void {
 app_load_env();
 // Apache reaches PHP entries directly; the router alone cannot enforce the gate.
 if (PHP_SAPI !== 'cli') app_share_guard();
+/**
+ * Application Configuration Loader
+ * Reads environmental variables and merges with local fallback settings.
+ * Enforces strict database naming conventions and loopback proxy whitelists.
+ */
 function app_config(): array {
     static $config;
     if ($config) return $config;
@@ -58,6 +63,15 @@ function app_config(): array {
     if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$config['db_name'])) app_fail('Invalid database configuration.', 500);
     return $config;
 }
+
+/**
+ * Database Connection Provider (Singleton Pattern)
+ * Connects PHP to MySQL via PDO with strict security parameters:
+ * 1. ATTR_EMULATE_PREPARES => false: Forces native server-side prepared statements (immunizing against SQL injection).
+ * 2. ATTR_ERRMODE => ERRMODE_EXCEPTION: Automatically throws PDOException on query errors for atomic transaction rollbacks.
+ * 3. ATTR_DEFAULT_FETCH_MODE => FETCH_ASSOC: Returns clean associative arrays for memory efficiency.
+ * 4. charset=utf8mb4: Full Unicode and Philippine dialect character compatibility.
+ */
 function app_db(): PDO {
     static $db;
     if ($db) return $db;
