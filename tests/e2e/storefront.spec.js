@@ -261,11 +261,13 @@ test('Settings appearance persists and the homepage footer stays black', async (
 test('public navigation and the catalog fit a mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/index.php');
-  await expect(page.locator('#mobile-menu-toggle')).toBeVisible();
+  await expect(page.locator('#mobile-bottom-nav')).toBeVisible();
+  await expect(page.locator('#mobile-menu-toggle')).toBeHidden();
   await capture(page, 'homepage-mobile');
-  await page.locator('#mobile-menu-toggle').click();
-  await expect(page.locator('#mobile-menu-toggle')).toHaveAttribute('aria-expanded', 'true');
-  await page.locator('#primary-nav a[href="catalog.php"]').click();
+  await Promise.all([
+    page.waitForURL(/catalog\.php/),
+    page.locator('#mobile-bottom-nav a[data-bottom-page="catalog"]').click(),
+  ]);
   await expect(page.locator('#product-grid [data-product-id]')).toHaveCount(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await capture(page, 'catalog-mobile');

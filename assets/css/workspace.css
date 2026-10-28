@@ -157,7 +157,43 @@
   .preview-role-card { padding: 24px; }
 }
 
-.workspace-sidebar-close{display:none}@media(max-width:760px){.workspace-sidebar-close{display:grid;place-items:center;position:absolute;right:10px;top:10px;width:29px;height:29px;font-size:23px;color:#f5eadc;border:0;border-radius:50%;background:#ffffff12}}
+.workspace-sidebar-close {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  .workspace-sidebar-close {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    right: 12px;
+    top: 14px;
+    width: 32px;
+    height: 32px;
+    font-size: 22px;
+    line-height: 1;
+    color: #f5eadc;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    z-index: 10;
+  }
+  .ui-toast {
+    position: fixed !important;
+    top: 18px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translate(-50%, -20px) !important;
+    z-index: 1000 !important;
+    border-radius: 30px !important;
+    padding: 12px 22px !important;
+  }
+  .ui-toast.visible {
+    transform: translate(-50%, 0) !important;
+    opacity: 1 !important;
+  }
+}
 
 /* Workspace Notifications view */
 .workspace-account-card { max-width: 900px; }
@@ -413,6 +449,7 @@
   top: calc(100% + 6px);
   right: 0;
   min-width: 230px;
+  max-width: calc(100vw - 32px);
   background: var(--surface, #fff);
   border: 1px solid var(--line, #e2d5c4);
   border-radius: 8px;

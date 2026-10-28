@@ -94,7 +94,7 @@
   top: 0; right: 0; bottom: 0; left: 0;
   transform: translate3d(-100%, 0, 0);
   background: linear-gradient(
-    90deg,
+    105deg,
     rgba(255, 255, 255, 0) 0%,
     rgba(255, 255, 255, 0.55) 50%,
     rgba(255, 255, 255, 0) 100%
@@ -109,7 +109,7 @@
 
 [data-theme="dark"] .bo-skeleton::after {
   background: linear-gradient(
-    90deg,
+    105deg,
     rgba(255, 255, 255, 0) 0%,
     rgba(255, 255, 255, 0.08) 50%,
     rgba(255, 255, 255, 0) 100%
@@ -147,6 +147,7 @@
 .skeleton-maker > .skeleton-panel { margin-bottom: 28px; }
 .skeleton-workspace { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
 .skeleton-workspace-rail { padding: 38px 28px; background: var(--brown, #4a2f23); }
+[data-theme="dark"] .skeleton-workspace-rail { background: #211a15; }
 .skeleton-workspace-rail .skeleton-line { height: 18px; margin-bottom: 28px; opacity: .3; }
 .skeleton-workspace-main { min-width: 0; }
 .skeleton-workspace-main > .skeleton-panel { margin: 36px 40px; }
@@ -156,6 +157,9 @@
 .skeleton-metrics > span { height: 115px; }
 .skeleton-row td { padding: 18px 13px; }
 .skeleton-row .skeleton-line { min-width: 50px; height: 15px; }
+.skeleton-row:nth-child(2) .bo-skeleton::after { animation-delay: 0.15s; }
+.skeleton-row:nth-child(3) .bo-skeleton::after { animation-delay: 0.3s; }
+.skeleton-row:nth-child(4) .bo-skeleton::after { animation-delay: 0.45s; }
 .skeleton-announcement > span { display: block; width: 250px; max-width: 90%; height: 15px; opacity: .3; }
 .skeleton-brand { width: 175px; height: 44px; flex-shrink: 0; }
 .skeleton-nav { width: 260px; height: 15px; }
@@ -164,6 +168,7 @@
 .skeleton-header-note { width: 220px; height: 13px; }
 [data-loading-region] { position: relative; }
 [data-loading-region][aria-busy="true"] > [data-loading-content] { visibility: hidden; }
+[data-loading-region]:not([aria-busy="true"]) > [data-loading-content] { animation: bo-fade-in 0.25s var(--bo-ease-spring) both; }
 [data-loading-placeholder] { position: absolute; inset: 24px; }
 .loading-form-region > [data-loading-placeholder] { inset: 0; overflow: hidden; }
 .loading-form-region .skeleton-form > .skeleton-line { display: none; }
@@ -227,7 +232,7 @@ body:has(#site-header[aria-busy="true"]) main :is(
   position: absolute;
   inset: 0;
   transform: translate3d(-100%, 0, 0);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
   animation: bo-shimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
@@ -245,7 +250,7 @@ body:has(#site-header[aria-busy="true"]) main :is(
   .appearance-setting-row, .application-steps li, .customer-denied-card > *,
   .preview-role-card > *, #customer-nav
 )::after {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
 }
 body:has(#site-header[aria-busy="true"]) main :is(
   h1, h2, h3, .eyebrow, .hero-description, .hero-footnote, .hero-badge,
@@ -297,7 +302,8 @@ body:has(#site-header[aria-busy="true"]) main :is(
 .quick-add,
 .save-button,
 .cart-trigger,
-.icon-button {
+.icon-button,
+.quantity-control button {
   transition: transform var(--bo-duration-fast) var(--bo-ease-spring),
               background-color var(--bo-duration-fast) ease,
               border-color var(--bo-duration-fast) ease,
@@ -310,8 +316,9 @@ body:has(#site-header[aria-busy="true"]) main :is(
 .quick-add:active:not(:disabled),
 .save-button:active:not(:disabled),
 .cart-trigger:active:not(:disabled),
-.icon-button:active:not(:disabled) {
-  transform: scale(0.96);
+.icon-button:active:not(:disabled),
+.quantity-control button:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 /* Button Loading State */
@@ -652,11 +659,11 @@ body .workspace-sidebar {
   .customer-page :is(.shipping-edit-form, .customer-issue-form):not([hidden]),
   .ui-field-error, .primary-nav.is-open, .customer-sidebar:not([hidden]) { animation: none !important; }
   .button, .button-primary, .button-outline, .text-button, .quick-add,
-  .save-button, .cart-trigger, .icon-button, .product-card, .maker-directory-card,
+  .save-button, .cart-trigger, .icon-button, .quantity-control button, .product-card, .maker-directory-card,
   .product-photo, .product-image img, .maker-product-image img,
   .category-tabs button, .toast, .ui-toast, .workspace-sidebar { transition: none !important; }
   .button:active, .button-primary:active, .button-outline:active, .quick-add:active,
-  .save-button:active, .cart-trigger:active, .icon-button:active,
+  .save-button:active, .cart-trigger:active, .icon-button:active, .quantity-control button:active,
   .product-card:hover, .maker-directory-card:hover, .product-card:hover .product-photo,
   .product-card:hover .product-image img, .maker-collection-card:hover .product-photo,
   .maker-collection-card:hover img, .category-tabs button:hover { transform: none; }

@@ -4,7 +4,7 @@ import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { requestApi, readLists, getSaveError } from './backend.js';
 import { getDemoState, saveDemoState, logActivity, isProductVisible } from './demo-store.js';
 import { allItemsPending, canCancelOrder, cancelCustomerOrder, createOrderIssue, canEditCustomerIssue, updateCustomerIssue, ISSUE_TYPES } from './order-model.js';
-import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy, enhanceAddressFields, enhancePhoneField, enhanceEmailField, enhancePasswordFields, enhanceTextareaCounters, resetFormValidationHints, verifyPhoneOtpModal, validatePhMobile, formatPhMobileInput } from './ui-utils.js';
+import { el, money, iconSvg, showToast, setFieldError, clearFieldErrors, confirmAction, withButtonBusy, enhanceAddressFields, enhancePhoneField, enhanceEmailField, enhancePasswordFields, enhanceTextareaCounters, resetFormValidationHints, verifyPhoneOtpModal, validatePhMobile, formatPhMobileInput } from './ui-utils.js';
 import { readCartIntent } from './cart-intent.js';
 import { initPasswordVisibility } from './password-visibility.js';
 import { authReturnPath } from './auth-return.js';
@@ -91,37 +91,77 @@ function customerNav() {
   const nav = $('#customer-nav');
   if (!nav) return;
   const state = getDemoState();
-  const links = [['account.php', 'Profile', 'account'], ['delivery.php', 'Delivery details', 'delivery'], ['orders.php', 'My orders', 'orders'], ['wishlist.php', 'Wishlist', 'wishlist'], ['seller-application.php', 'Seller application', 'seller-application'], ['notifications.php', 'Notifications', 'notifications'], ['settings.php', 'Settings', 'settings']];
-  if (state.session?.role === 'Seller') links[4] = ['seller.php', 'Seller studio', 'seller'];
-  else if (state.session?.role === 'Administrator') links[4] = ['admin.php', 'Administration', 'admin'];
+  const links = [
+    ['account.php', 'Profile', 'account', 'user'],
+    ['delivery.php', 'Delivery details', 'delivery', 'truck'],
+    ['orders.php', 'My orders', 'orders', 'package'],
+    ['wishlist.php', 'Wishlist', 'wishlist', 'heart'],
+    ['seller-application.php', 'Seller application', 'seller-application', 'store'],
+    ['notifications.php', 'Notifications', 'notifications', 'bell'],
+    ['settings.php', 'Settings', 'settings', 'settings'],
+  ];
+  if (state.session?.role === 'Seller') links[4] = ['seller.php', 'Seller studio', 'seller', 'store'];
+  else if (state.session?.role === 'Administrator') links[4] = ['admin.php', 'Administration', 'admin', 'shield'];
   nav.className = 'customer-sidebar';
   nav.setAttribute('aria-label', 'Account');
-  nav.replaceChildren(el('div', { class: 'customer-sidebar-heading' }, el('p', { class: 'eyebrow' }, 'MY ACCOUNT'), el('p', { id: 'account-nav-name', class: 'customer-sidebar-name' }, state.profile?.name || 'Your account')), el('div', { class: 'customer-sidebar-links' }, ...links.map(([href, label, key]) => el('a', { href, ...(page === key ? { 'aria-current': 'page' } : {}) }, label))));
-  const signout = el('button', { type: 'button', class: 'customer-signout' }, 'Log out');
+  nav.replaceChildren(
+    el('div', { class: 'customer-sidebar-heading' },
+      el('p', { class: 'eyebrow' }, 'MY ACCOUNT'),
+      el('p', { id: 'account-nav-name', class: 'customer-sidebar-name' }, state.profile?.name || 'Your account')
+    ),
+    el('div', { class: 'customer-sidebar-links' },
+      ...links.map(([href, label, key, icon]) => el('a', { href, ...(page === key ? { 'aria-current': 'page' } : {}) }, iconSvg(icon, 16), el('span', { text: label })))
+    )
+  );
+  const signout = el('button', { type: 'button', class: 'customer-signout' }, iconSvg('log-out'), el('span', { text: 'Log out' }));
   signout.addEventListener('click', async () => {
     signout.disabled = true;
     try { await requestApi('logout', {}); window.location.assign('login.php'); }
     catch (error) { showToast(error.message, 'error'); signout.disabled = false; }
   });
+  const closeBtn = el('button', { type: 'button', class: 'customer-sidebar-close', 'aria-label': 'Close account menu' }, '×');
+  nav.prepend(closeBtn);
   nav.append(signout);
   const main = nav.closest('main');
+  const backdrop = el('div', { class: 'customer-sidebar-backdrop', 'aria-hidden': 'true' });
   const content = el('div', { class: 'customer-account-content' }, ...[...main.children].filter((child) => child !== nav));
   const toggle = el('button', { type: 'button', class: 'customer-menu-toggle', 'aria-controls': 'customer-nav', 'aria-expanded': 'false' }, el('span', {}, 'Account menu'), el('span', { class: 'customer-menu-indicator', 'aria-hidden': 'true' }, '+'));
   const mobile = window.matchMedia('(max-width: 800px)');
   let expanded = false;
+  const closeSidebar = () => {
+    expanded = false;
+    document.body.classList.remove('customer-nav-open');
+    document.getElementById('customer-menu-toggle')?.setAttribute('aria-expanded', 'false');
+    syncMenu();
+  };
+  closeBtn.addEventListener('click', closeSidebar);
+  backdrop.addEventListener('click', closeSidebar);
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) closeSidebar();
+  });
   const syncMenu = () => {
     toggle.hidden = !mobile.matches;
-    nav.hidden = mobile.matches && !expanded;
+    nav.hidden = mobile.matches && !expanded && !document.body.classList.contains('customer-nav-open');
     toggle.setAttribute('aria-expanded', String(mobile.matches && expanded));
     $('.customer-menu-indicator', toggle).textContent = expanded ? '−' : '+';
   };
-  toggle.addEventListener('click', () => { expanded = !expanded; syncMenu(); });
+  toggle.addEventListener('click', () => {
+    expanded = !expanded;
+    document.body.classList.toggle('customer-nav-open', expanded);
+    syncMenu();
+  });
   nav.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && mobile.matches && expanded) { expanded = false; syncMenu(); toggle.focus(); }
+    if (event.key === 'Escape' && (expanded || document.body.classList.contains('customer-nav-open'))) {
+      closeSidebar();
+      toggle.focus();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && document.body.classList.contains('customer-nav-open')) closeSidebar();
   });
   mobile.addEventListener('change', syncMenu);
   main.classList.add('customer-account-page');
-  main.replaceChildren(toggle, el('div', { class: 'customer-account-layout' }, nav, content));
+  main.replaceChildren(toggle, el('div', { class: 'customer-account-layout' }, nav, content), backdrop);
   syncMenu();
 }
 

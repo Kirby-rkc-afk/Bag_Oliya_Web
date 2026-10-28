@@ -13,6 +13,7 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3S3 1 3 13a7 7 0 0 0 14 0c0-4 3-10 3-10Z"/><path d="m3 21 12-13"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
     <symbol id="i-hand" viewBox="0 0 24 24"><path d="m4 14 4-1 4 2 5-4c3-2 5 0 3 2l-7 7H7l-3-6Z"/><path d="M4 13v8H1v-8h3ZM12 10s-5-3-5-6c0-3 4-3 5 0 1-3 5-3 5 0 0 3-5 6-5 6Z"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
   </defs></svg>
@@ -20,7 +21,10 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
 <div class="announcement"><span>Rooted in tradition. Made for your everyday.</span><span class="announcement-note">A celebration of Filipino craft <span aria-hidden="true">✦</span></span></div>
 <header class="site-header">
   <div class="header-main container">
-    <a class="brand" href="index.php" aria-label="BAG’Oliya home"><img src="assets/images/brand-mark.svg" alt="" width="35" height="40"><span>BAG<span class="brand-apostrophe">’</span>Oliya<small>CARRY A LITTLE HERITAGE</small></span></a>
+    <div class="header-brand-group">
+      <button class="icon-button customer-nav-toggle" id="customer-menu-toggle" type="button" aria-label="Open account navigation" aria-controls="customer-nav" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="index.php" aria-label="BAG’Oliya home"><img src="assets/images/brand-mark.svg" alt="" width="35" height="40"><span>BAG<span class="brand-apostrophe">’</span>Oliya<small>CARRY A LITTLE HERITAGE</small></span></a>
+    </div>
     <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
       <a href="index.php" data-nav-page="home">Home</a>
       <a href="catalog.php" data-nav-page="catalog">Shop</a>
@@ -47,7 +51,29 @@ const headerMarkup = `<svg class="icon-definitions" xmlns="http://www.w3.org/200
     </form>
     <span class="header-search-note"><svg class="icon"><use href="#i-leaf"/></svg> Thoughtfully chosen. Locally inspired.</span>
   </div>
-</header>`;
+</header>
+<nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a href="index.php" class="mobile-nav-item" data-bottom-page="home">
+    <svg class="icon"><use href="#i-home"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="catalog.php" class="mobile-nav-item" data-bottom-page="catalog">
+    <svg class="icon"><use href="#i-bag"/></svg>
+    <span>Shop</span>
+  </a>
+  <a href="makers.php" class="mobile-nav-item" data-bottom-page="makers">
+    <svg class="icon"><use href="#i-hand"/></svg>
+    <span>Makers</span>
+  </a>
+  <a href="our-story.php" class="mobile-nav-item" data-bottom-page="story">
+    <svg class="icon"><use href="#i-leaf"/></svg>
+    <span>Our Story</span>
+  </a>
+  <a href="account.php" class="mobile-nav-item" id="mobile-bottom-account" data-bottom-page="account">
+    <svg class="icon"><use href="#i-user"/></svg>
+    <span>Profile</span>
+  </a>
+</nav>`;
 
 const footerMarkup = `<footer class="site-footer"><div class="container footer-inner"><div class="footer-top"><div class="footer-brand"><a class="brand" href="index.php"><img src="assets/images/brand-mark.svg" alt="" width="35" height="40"><span>BAG’Oliya<small>CARRY A LITTLE HERITAGE</small></span></a><p>Thoughtful bags. Local craft.<br>A little heritage, every day.</p></div><nav class="footer-links" aria-label="Footer navigation"><div><h2>Shop</h2><a href="catalog.php">All bags</a><a href="catalog.php?sort=newest">New arrivals</a><a href="makers.php">Our makers</a></div><div><h2>Customer Care</h2><a href="orders.php">My orders</a><a href="wishlist.php">Wishlist</a><a href="delivery.php">Delivery details</a><a href="settings.php">Account settings</a></div><div><h2>About</h2><a href="our-story.php">Our story</a><a href="seller-application.php">Become a seller</a><button class="text-button" data-open-dialog="privacy-dialog">About BAG’Oliya</button></div></nav></div><div class="footer-bottom"><span>© 2026 BAG’Oliya</span><span>A student web systems project · Sample products and maker profiles.</span></div></div></footer>`;
 
@@ -128,6 +154,10 @@ function bindSiteNotificationDropdown() {
   };
 
   bell.addEventListener('click', (event) => {
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      window.location.assign('notifications.php');
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const isClosed = dropdown.hidden;
@@ -170,6 +200,34 @@ function finishShellHydration(page) {
   if (active) {
     active.classList.add('nav-active');
     if (page !== 'product' && page !== 'maker') active.setAttribute('aria-current', 'page');
+  }
+  const bottomAccount = document.getElementById('mobile-bottom-account');
+  if (bottomAccount) {
+    bottomAccount.href = session ? 'account.php' : 'login.php';
+    const profileName = state.profile?.name || session?.name;
+    if (session && profileName) {
+      const initials = profileName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'U';
+      bottomAccount.innerHTML = `<span class="mobile-avatar-icon" aria-hidden="true">${initials}</span><span>Profile</span>`;
+      bottomAccount.setAttribute('aria-label', `${profileName} — My account`);
+    } else {
+      bottomAccount.innerHTML = '<svg class="icon"><use href="#i-user"/></svg><span>Profile</span>';
+      bottomAccount.setAttribute('aria-label', session ? 'My account' : 'Sign in');
+    }
+  }
+  const bottomPage = page === 'product' ? 'catalog' : (page === 'maker' ? 'makers' : (['delivery', 'orders', 'wishlist', 'notifications', 'settings', 'login', 'register', 'seller', 'admin'].includes(page) ? 'account' : page));
+  const activeBottom = document.querySelector('[data-bottom-page="' + bottomPage + '"]');
+  if (activeBottom) activeBottom.classList.add('nav-active');
+  const isCustomerPage = ['account', 'orders', 'wishlist', 'delivery', 'settings', 'notifications'].includes(page);
+  if (isCustomerPage) {
+    document.body.classList.add('is-customer-page');
+    const toggle = document.getElementById('customer-menu-toggle');
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      toggle.addEventListener('click', () => {
+        const open = document.body.classList.toggle('customer-nav-open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+    }
   }
   const form = document.getElementById('search-form');
   const search = document.getElementById('catalog-search');

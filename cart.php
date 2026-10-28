@@ -5,7 +5,7 @@ app_page_start(basename(__FILE__));
 ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#4a2f23"><title>Your shopping bag | BAG’Oliya</title><script src="assets/js/theme.js"></script>
-  <link rel="modulepreload" href="assets/js/shopping-ui.js?v=3">
+  <link rel="modulepreload" href="assets/js/shopping-ui.js?v=21">
   <link rel="modulepreload" href="assets/js/uploads.js">
   <link rel="modulepreload" href="assets/js/loading.js">
   <link rel="modulepreload" href="assets/js/app.js">
@@ -23,8 +23,8 @@ app_page_start(basename(__FILE__));
   <link rel="icon" href="assets/images/favicon.ico?v=2" type="image/x-icon" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/images/favicon-32.png?v=2" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml" sizes="any">
-  <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180"><link rel="stylesheet" href="assets/css/motion.css?v=4">
-  <link rel="stylesheet" href="assets/css/styles.css?v=4"><link rel="stylesheet" href="assets/css/workspace.css?v=3"><link rel="stylesheet" href="assets/css/shopping.css?v=3"><script type="module" src="assets/js/shopping-ui.js?v=3"></script>  <link rel="stylesheet" href="assets/css/public-shell.css?v=4">
+  <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180"><link rel="stylesheet" href="assets/css/motion.css?v=5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=4"><link rel="stylesheet" href="assets/css/workspace.css?v=3"><link rel="stylesheet" href="assets/css/shopping.css?v=18"><script type="module" src="assets/js/shopping-ui.js?v=21"></script>  <link rel="stylesheet" href="assets/css/public-shell.css?v=4">
   <link rel="stylesheet" href="assets/css/theme.css?v=4">
   <link rel="stylesheet" href="assets/css/uploads.css">
   <script type="module" src="assets/js/uploads.js"></script>

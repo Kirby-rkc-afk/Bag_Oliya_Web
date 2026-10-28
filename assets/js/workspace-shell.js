@@ -4,7 +4,7 @@ import { el, withButtonBusy, getLiveNotifications, markLocalNotifIdsRead, format
 import { finishLoading } from './loading.js';
 
 const sellerLinks = [['dashboard', 'Overview'], ['products', 'My products'], ['product-form', 'Add product'], ['shop', 'Shop profile'], ['orders', 'Orders & fulfillment'], ['issues', 'Order issues']];
-const adminLinks = [['dashboard', 'Overview'], ['sellers', 'Seller applications'], ['orders', 'Order oversight'], ['issues', 'Order issues'], ['products', 'Product moderation'], ['categories', 'Categories'], ['creators', 'Shop moderation'], ['users', 'Users'], ['reviews', 'Review moderation'], ['recovery', 'Password recovery'], ['logs', 'Activity logs']];
+const adminLinks = [['dashboard', 'Overview'], ['sellers', 'Seller applications'], ['orders', 'Order oversight'], ['issues', 'Order issues'], ['products', 'Product moderation'], ['categories', 'Categories'], ['creators', 'Shop moderation'], ['users', 'Users'], ['reviews', 'Review moderation'], ['recovery', 'Password recovery']];
 let navigationListeners;
 
 function setFeedback(id, message, error = false) {
@@ -239,6 +239,10 @@ export function mountWorkspaceShell({ role, active = 'dashboard', title = 'Overv
   };
 
   bell?.addEventListener('click', (event) => {
+    if (window.matchMedia('(max-width: 768px)').matches) {
+      window.location.assign('notifications.php');
+      return;
+    }
     event.stopPropagation();
     if (!dropdown) return;
     const isClosed = dropdown.hidden;

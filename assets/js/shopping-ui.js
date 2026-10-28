@@ -165,9 +165,9 @@ function renderCheckoutPage() {
   const codRadio = el('input', { type: 'radio', name: 'payment', value: 'Cash on delivery', checked: true });
   const cardRadio = el('input', { type: 'radio', name: 'payment', value: 'Simulated card' });
   const cardNameField = formField('Name on card', 'cardName', profile.name || '', { autocomplete: 'cc-name', placeholder: 'Full name as shown on card', maxlength: 100 });
-  const cardNumField = formField('Card number', 'cardNumber', '', { inputmode: 'numeric', autocomplete: 'cc-number', placeholder: '4242 4242 4242 4242', maxlength: 19 });
+  const cardNumField = formField('Card number', 'cardNumber', '', { inputmode: 'numeric', autocomplete: 'cc-number', placeholder: '•••• •••• •••• ••••', maxlength: 19 });
   const cardExpField = formField('Expiry date (MM/YY)', 'cardExpiry', '', { inputmode: 'numeric', autocomplete: 'cc-exp', placeholder: 'MM/YY', maxlength: 5 });
-  const cardCvvField = formField('Security code (CVV)', 'cardCvv', '', { inputmode: 'numeric', autocomplete: 'cc-csc', placeholder: '123', maxlength: 4 });
+  const cardCvvField = formField('Security code (CVV)', 'cardCvv', '', { inputmode: 'numeric', autocomplete: 'cc-csc', placeholder: 'CVV', maxlength: 4 });
   const cardNumInput = cardNumField.querySelector('input');
   const cardExpInput = cardExpField.querySelector('input');
   const cardCvvInput = cardCvvField.querySelector('input');
@@ -199,20 +199,9 @@ function renderCheckoutPage() {
   cardCvvInput?.addEventListener('input', () => {
     cardCvvInput.value = cardCvvInput.value.replace(/\D/g, '').slice(0, 4);
   });
-  const fillSampleCardBtn = el('button', { type: 'button', class: 'button button-outline button-small', text: 'Use sample card (4242 •••• 4242)' });
-  fillSampleCardBtn.addEventListener('click', () => {
-    const nameInput = cardNameField.querySelector('input');
-    if (nameInput && !nameInput.value.trim()) nameInput.value = checkoutForm.elements.namedItem('fullName')?.value || profile.name || 'Card Holder';
-    if (cardNumInput) cardNumInput.value = '4242 4242 4242 4242';
-    if (cardExpInput) cardExpInput.value = '12/28';
-    if (cardCvvInput) cardCvvInput.value = '123';
-    cardBrandHint.hidden = true;
-    clearFieldErrors(cardDetailsBox);
-  });
   const cardDetailsBox = el('div', { id: 'shopping-card-details', class: 'shopping-card-details', hidden: true },
     el('div', { class: 'shopping-card-details-header' },
-      el('div', {}, el('strong', { text: 'Enter card details' }), el('p', { class: 'review-muted', text: 'Simulated checkout — enter a 16-digit card number or click to fill sample card details.' })),
-      fillSampleCardBtn
+      el('div', {}, el('strong', { text: 'Enter card details' }), el('p', { class: 'review-muted', text: 'Simulated checkout — enter your card details below.' }))
     ),
     el('div', { class: 'ui-form-grid' },
       el('div', { class: 'shopping-span-full' }, cardNameField),
@@ -248,7 +237,7 @@ function validateCheckout(form) {
   if (!['Cash on delivery', 'Simulated card'].includes(value('payment'))) invalid('payment', 'Choose a payment method.');
   if (value('payment') === 'Simulated card') {
     if (value('cardName').length < 2) invalid('cardName', 'Enter the cardholder name.');
-    if (!/^\d{16}$/.test(value('cardNumber').replace(/\s+/g, ''))) invalid('cardNumber', 'Enter a 16-digit card number (or click "Use sample card").');
+    if (!/^\d{16}$/.test(value('cardNumber').replace(/\s+/g, ''))) invalid('cardNumber', 'Enter a 16-digit card number.');
     const expMatch = value('cardExpiry').match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
     if (!expMatch) {
       invalid('cardExpiry', 'Enter expiry date as MM/YY (e.g. 12/28).');

@@ -31,7 +31,7 @@ function cover(creator, extra = '') {
 function makerCard(creator, state) {
   const products = visibleProducts(state, creator);
   const materials = [...new Set(products.map((product) => product.material))].slice(0, 3);
-  return el('article', { class: 'maker-directory-card', 'data-maker-id': creator.id },
+  const card = el('article', { class: 'maker-directory-card', 'data-maker-id': creator.id },
     el('a', { href: `maker.php?id=${creator.id}`, class: 'maker-cover-link', 'aria-label': `Visit ${creator.shopName || creator.name}` }, cover(creator)),
     el('div', { class: 'maker-directory-card-body' }, avatar(creator),
       el('p', { class: 'maker-card-location', text: creator.location || 'Philippines' }),
@@ -40,6 +40,11 @@ function makerCard(creator, state) {
       el('p', { class: 'maker-card-tagline', text: creator.tagline || 'Thoughtful pieces, carefully made by hand.' }),
       el('div', { class: 'maker-materials' }, ...materials.map((material) => el('span', { text: material }))),
       el('div', { class: 'maker-card-bottom' }, el('span', { text: `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}` }), el('a', { href: `maker.php?id=${creator.id}`, text: 'Meet the maker ↗' }))));
+  card.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    window.location.assign(`maker.php?id=${creator.id}`);
+  });
+  return card;
 }
 function renderDirectory() {
   const state = getDemoState();

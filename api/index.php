@@ -91,6 +91,9 @@ try {
         $rateClient = app_client_ip($_SERVER, app_config()['trusted_proxy_ips']);
         $rateTicket = app_login_rate($rateClient, $rateEmail);
         if (strlen($loginPassword) < 8 || strlen($loginPassword) > 72 || strlen($rateEmail) > 254 || str_contains($loginPassword, "\0")) app_fail('Email or password is incorrect.',401);
+    } elseif ($action === 'register') {
+        // Registration shares the sign-in budget and is never released, so one client cannot mass-create accounts.
+        app_login_rate(app_client_ip($_SERVER, app_config()['trusted_proxy_ips']), strtolower(trim(app_request_text($body['email'] ?? '', 'Email address'))));
     }
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'validate');
     $db = app_db();

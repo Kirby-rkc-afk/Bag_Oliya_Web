@@ -71,6 +71,8 @@
 [data-theme="dark"] :is(.header-search input, .header-search select) { color: var(--ink); }
 [data-theme="dark"] :is(.filter-field select, .price-bounds input, .form-field input, .form-field select, .form-field textarea, .ui-input, .ui-toolbar input, .ui-toolbar select) { background: var(--field-surface); border-color: var(--line); color: var(--ink); }
 [data-theme="dark"] :is(input, textarea)::placeholder { color: #a79788; opacity: 1; }
+[data-theme="dark"] :is(select, input, textarea) { color-scheme: dark; }
+[data-theme="dark"] option { color-scheme: dark; background-color: var(--surface-alt, #28211d); color: var(--ink, #f5ece1); }
 [data-theme="dark"] :is(.ui-card, .metric-card, dialog, .product-purchase-bar, .mobile-purchase-bar) { background: var(--surface); color: var(--ink); border-color: var(--line); }
 [data-theme="dark"] dialog::backdrop { background: #000a; }
 [data-theme="dark"] :is(.product-badge, .save-button, .quick-add) { background: #28211de8; color: var(--ink); }
@@ -86,6 +88,11 @@
 [data-theme="dark"] :is(.toast, .ui-toast) { background: #ead1b9; color: #241a14; }
 [data-theme="dark"] .ui-toast[data-kind="error"] { background: #743f31; color: #fff0e8; }
 [data-theme="dark"] :is(.metric-card small, .category-tabs button span:not(.deluxe-star), .empty-state > .icon, .breadcrumbs li + li::before) { color: var(--muted); }
+[data-theme="dark"] .sort-control { background: var(--surface-alt); border-color: var(--line); color: var(--muted); }
+[data-theme="dark"] .sort-control:hover,
+[data-theme="dark"] .sort-control:focus-within { border-color: var(--accent); background: var(--surface); }
+[data-theme="dark"] .sort-control select { color-scheme: dark; color: var(--ink); }
+[data-theme="dark"] .sort-control select option { background-color: var(--surface-alt, #28211d); color: var(--ink, #f5ece1); }
 
 /* Workspaces and management dialogs. */
 [data-theme="dark"] .workspace-sidebar { background: #211a15; color: #efdfcd; border-right: 1px solid var(--line); }

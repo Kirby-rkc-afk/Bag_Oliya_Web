@@ -56,5 +56,6 @@ try {
   run(process.execPath, ['--test', 'tests/backend/recovery.test.mjs']);
   run(process.execPath, ['--test', 'tests/backend/review-moderation.test.mjs']);
   run(process.execPath, ['--test', 'tests/backend/notifications.test.mjs']);
+  run(process.execPath, ['--test', 'tests/backend/concurrency-stress.test.mjs']);
 } catch (error) { console.error(error.message); console.error(`Backend diagnostics: ${diagnostics}`); process.exitCode = 1; }
 finally { server?.kill(); }

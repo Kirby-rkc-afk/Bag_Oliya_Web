@@ -7,9 +7,20 @@ playwright-report/
 artifacts/
 config/local.php
 .env
-.env.local
+.env.*
+!.env.example
 storage/*
 !storage/.htaccess
-debug.log
+*.log
+*.sql
+*.sqlite
+*.bak
+*.backup
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
 *.zip
 

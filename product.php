@@ -28,10 +28,10 @@ app_page_start(basename(__FILE__));
   <link rel="icon" href="assets/images/favicon-32.png?v=2" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/images/favicon.svg?v=2" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="assets/images/favicon-180.png?v=2" sizes="180x180">
-  <link rel="stylesheet" href="assets/css/motion.css?v=4">
+  <link rel="stylesheet" href="assets/css/motion.css?v=5">
   <link rel="stylesheet" href="assets/css/styles.css?v=5">
   <script type="module" src="assets/js/app.js?v=5"></script>
-  <link rel="stylesheet" href="assets/css/public-shell.css?v=4">
+  <link rel="stylesheet" href="assets/css/public-shell.css?v=7">
   <link rel="stylesheet" href="assets/css/theme.css?v=4">
   <link rel="stylesheet" href="assets/css/reviews.css?v=7">
   <script type="module" src="assets/js/reviews.js?v=7"></script>
