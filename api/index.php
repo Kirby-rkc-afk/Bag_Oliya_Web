@@ -1,5 +1,19 @@
 <?php
 declare(strict_types=1);
+
+/**
+ * ============================================================================
+ * BAG'OLIYA — CENTRAL REST API DISPATCHER & CONTROLLER (api/index.php)
+ * ============================================================================
+ * Ito ang nag-iisang sentral na pinto (Single Entry Point) ng lahat ng API calls.
+ * Dito dumadaan ang lahat ng data mutations mula sa browser papuntang MySQL:
+ * 1. HTTP METHOD & ROUTING: Tumatanggap ng GET (?action=state) at POST actions.
+ * 2. SECURITY HANDSHAKE: Anti-CSRF verification gamit ang constant-time hash_equals().
+ * 3. TRANSACTION LIFECYCLE: beginTransaction() -> app_lock_revision() -> commit().
+ * 4. ERROR SAFETY: Kapag may anumang failure, automatic rollBack() para walang corrupt data.
+ * ============================================================================
+ */
+
 $apiTimings = getenv('APP_ENV') === 'testing' ? [] : null;
 $apiTimingCheckpoint = $apiTimings === null ? 0.0 : hrtime(true) / 1000000;
 require_once __DIR__.'/../includes/bootstrap.php';
@@ -13,6 +27,11 @@ require_once __DIR__.'/../includes/notifications.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
+
+/**
+ * API Response Packager
+ * Binabalot ang projected state, notification badges, at shopping cart para sa browser.
+ */
 function app_reply(array $state, ?array $actor, ?string $csrf = null): array {
     $projected = app_project($state,$actor);
     $projected['notifications'] = app_notifications(app_db(),$actor);
@@ -246,6 +265,9 @@ try {
     if ($actor && empty($resetRecoverySession)) {
         foreach ($state['users'] as $updatedUser) if (app_id($updatedUser['id'],$actor['id']) && !hash_equals($actor['passwordHash'], $updatedUser['passwordHash'])) $updatedSessionHash=$updatedUser['passwordHash'];
     }
+    // --- Step 4: Atomic Database Commit & Session Finalization ---
+    // Kapag nakarating dito nang walang exception, matagumpay ang lahat ng validations.
+    // Ise-save na nang permanente sa MySQL disk ang mga binagong rows.
     $db->commit();
     if (isset($updatedSessionHash)) $_SESSION['auth_fingerprint']=hash('sha256', $updatedSessionHash);
     if (!empty($resetRecoverySession)) app_reset_session();
@@ -254,6 +276,7 @@ try {
         app_reset_session((int)$newLoginId, $actor['passwordHash'] ?? null);
     }
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'sessionupdate');
+    // I-reload ang updated snapshot mula sa database para ibalik sa client
     $state=app_load_state($db); $actor=app_actor($state);
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'reload');
     $reply = app_reply($state,$actor);
@@ -263,6 +286,11 @@ try {
     app_api_timing_header($apiTimings);
     echo $json;
 } catch (Throwable $error) {
+    // --- Step 5: Automatic Rollback & Structured Error Response ---
+    // Kapag nagkaroon ng AppError, validation error, o database exception:
+    // 1. Automatic rollBack() upang kanselahin ang anumang pending changes sa database.
+    // 2. Ibalik ang nararapat na HTTP Status code (400, 401, 403, 404, 409, 422, o 500).
+    // 3. I-log ang critical 500 errors sa server log nang hindi inilalantad ang raw trace sa user.
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'failed');
     if (isset($db) && $db->inTransaction()) $db->rollBack();
     app_api_timing_mark($apiTimings, $apiTimingCheckpoint, 'rollback');

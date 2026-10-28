@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ * BAG'OLIYA — ARTISAN SELLER STUDIO CONTROLLER (assets/js/seller-ui.js)
+ * ============================================================================
+ * Pinamamahalaan ang self-service workspace ng bawat lokal na weaver:
+ * 1. 90/10 COMMISSION LEDGER: Awtomatikong 90% net payout sa artisan at 10% platform fee.
+ * 2. AUTONOMOUS FULFILLMENT: Bawat artisan ay sariling bayong lamang ang pwedeng i-pack at i-ship.
+ * 3. PRODUCT CATALOG MANAGEMENT: Pagdaragdag at pag-update ng presyo, larawan, at imbentaryo.
+ * 4. FINANCIAL STATEMENTS: One-click export ng payout history (CSV, Excel, at Resibo).
+ * ============================================================================
+ */
 import { getDemoState, saveDemoState, getSaveError, logActivity, CURRENT_SELLER_ID } from './demo-store.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { ITEM_STATUSES, ISSUE_TYPES, sellerOrderItems, advanceSellerItem, createOrderIssue, respondToIssue } from './order-model.js';

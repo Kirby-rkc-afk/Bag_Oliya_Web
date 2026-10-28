@@ -1,8 +1,17 @@
 <?php
 declare(strict_types=1);
 
-/** Management commands apply one allowed change to authoritative state. Client
- * snapshots are input documents, never replacement database state. */
+/**
+ * ============================================================================
+ * BAG'OLIYA — CATALOG & ARTISAN MANAGEMENT ENGINE (includes/management.php)
+ * ============================================================================
+ * Dito pinapatakbo ang lahat ng administrative at artisan management operations:
+ * 1. ARTISAN APPLICATION & KYC: Pagsusuri ng proof of craft, shop approval, at seller role assignment.
+ * 2. PRODUCT CRUD & MODERATION: Pag-add, edit, at pag-moderate ng bayong catalog items.
+ * 3. VISIBILITY GOVERNANCE: Admin controls para itago ang abusive products o tindahan.
+ * 4. DISPUTE RESOLUTION: Pagsusuri at pag-archive ng mga reklamong binuksan ng customer.
+ * ============================================================================
+ */
 function app_mgmt_rows(array $state, string $key): array
 {
     return isset($state[$key]) && is_array($state[$key]) ? array_values(array_filter($state[$key], 'is_array')) : [];

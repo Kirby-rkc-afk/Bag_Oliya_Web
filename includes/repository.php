@@ -2,18 +2,34 @@
 declare(strict_types=1);
 require_once __DIR__.'/reviews.php';
 
-/** Persistence only: callers authorize, validate, and own the transaction. */
+/**
+ * ============================================================================
+ * BAG'OLIYA — TRANSACTIONAL REPOSITORY LAYER (includes/repository.php)
+ * ============================================================================
+ * Ang repository layer ang tulay sa pagitan ng PHP runtime memory at MySQL database.
+ * Lahat ng SQL queries, data hydration, differential updates, at row locking ay
+ * dito matatagpuan:
+ * 1. HYDRATION: Binabasa ang normalized tables at ginagawang structured array.
+ * 2. CONCURRENCY: Gumagamit ng SELECT ... FOR UPDATE sa app_revision para sa OCC.
+ * 3. DIFFERENTIAL WRITES: Sinusuri ang nagbago bago mag-UPDATE para matipid sa I/O.
+ * 4. ATOMIC PERSISTENCE: Isang transactional commit ang nagse-save ng buong state.
+ * ============================================================================
+ */
+
+/** Helper: Nag-e-encode ng array papuntang strict JSON string para sa polymorphic fields */
 function app_repo_json(array $value): string
 {
     return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
+/** Helper: Nagde-decode ng payload column mula sa database pabalik sa PHP array */
 function app_repo_payload(array $row): array
 {
     $value = json_decode((string) $row['payload'], true, 512, JSON_THROW_ON_ERROR);
     return is_array($value) ? $value : [];
 }
 
+/** Helper: Nagsasalin ng timestamp string sa UTC format para sa database storage */
 function app_repo_time($value): ?string
 {
     if (!$value) return null;
@@ -24,17 +40,32 @@ function app_repo_time($value): ?string
     }
 }
 
+/** Helper: Nagsasalin ng database datetime papuntang standard ISO 8601 UTC string */
 function app_repo_iso(?string $value): string
 {
     return $value ? str_replace(' ', 'T', $value) . 'Z' : '';
 }
 
-/** Table names are literals supplied by this repository, never request data. */
+/**
+ * Safe Table Query Helper
+ * Table names are literals supplied by this repository, never request data.
+ */
 function app_repo_rows(PDO $db, string $table, string $order = 'id'): array
 {
     return $db->query("SELECT * FROM `$table` ORDER BY $order")->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/**
+ * Database State Hydrator
+ * Binabasa ang buong relational MySQL schema at binubuo ang structured state:
+ * - `users`: Authentication records, role permissions, at hashed credentials.
+ * - `categories` & `products`: Live inventory, sale prices, at active visibility.
+ * - `creators`: Shop profiles at verification flags ng bawat artisan.
+ * - `orders` & `order_items`: 1-to-many fulfillment breakdown per artisan.
+ * - `issues` & `issue_replies`: Customer dispute tracking at seller replies.
+ * - `reviews`: Verified purchase customer ratings at moderation notes.
+ * - `activity_logs`: Administrative actions at security events.
+ */
 function app_load_state(PDO $db): array
 {
     $state = ['version' => 1, 'orderModelVersion' => 2, 'revision' => (int) $db->query('SELECT revision FROM app_revision WHERE id = 1')->fetchColumn()];
@@ -144,7 +175,14 @@ function app_repo_row_matches(string $table, array $stored, array $row, array $c
     return true;
 }
 
-/** Explicit INSERT/UPDATE avoids updating a different ID on a unique-key clash. */
+/**
+ * Differential SQL Table Writer
+ * Sinusuri ang umiiral na records bago magsulat:
+ * - Kapag pareho ang datos (unmodified), hindi nagpapatakbo ng UPDATE (zero redundant I/O).
+ * - Kapag may nagbago lamang, pinapatakbo ang parameterized UPDATE query.
+ * - Kapag bagong record, pinapatakbo ang parameterized INSERT query.
+ * Gumagamit ito ng PDO prepared statements na may '?' placeholders laban sa SQL injection.
+ */
 function app_repo_write(PDO $db, string $table, array $rows): void
 {
     if (!$rows) return;
@@ -173,6 +211,7 @@ function app_repo_write(PDO $db, string $table, array $rows): void
     }
 }
 
+/** Helper: Tinatanggal sa database ang mga rows na tinanggal sa memory snapshot */
 function app_repo_delete_absent(PDO $db, string $table, array $rows): void
 {
     $ids = array_column($rows, 'id');
@@ -184,6 +223,15 @@ function app_repo_delete_absent(PDO $db, string $table, array $rows): void
     $query->execute($ids);
 }
 
+/**
+ * Atomic State Persistence Manager
+ * Isinusulat ang buong application state pabalik sa MySQL sa loob ng iisang transaction:
+ * 1. Nagma-map ng PHP entities sa relational rows (`users`, `products`, `orders`, etc.).
+ * 2. Tinatawag ang `app_repo_write()` para sa differential updates.
+ * 3. Huling hakbang: `UPDATE app_revision SET revision = revision + 1 WHERE id = 1`.
+ *    Ito ang nag-a-abiso sa buong cluster at sa lahat ng bukas na browser tabs
+ *    na may bagong commit na pumasok, kaya protektado tayo sa stale writes!
+ */
 function app_save_state(PDO $db, array $state): void
 {
     if (!$db->inTransaction()) throw new LogicException('Saving state requires a transaction.');
@@ -244,6 +292,12 @@ function app_save_state(PDO $db, array $state): void
     $db->exec('UPDATE app_revision SET revision = revision + 1 WHERE id = 1');
 }
 
+/**
+ * Shopping Bag & Wishlist Loader
+ * Binabasa ang naka-save na cart at wishlist items ng naka-login na user mula sa database:
+ * - `cart_items`: Naka-store ang `product_id`, `quantity`, at display `position`.
+ * - `wishlist_items`: Naka-store ang mga naka-pusong produkto.
+ */
 function app_load_lists(PDO $db, int $userId): array
 {
     $query = $db->prepare('SELECT product_id, quantity FROM cart_items WHERE user_id = ? ORDER BY position, product_id');
@@ -254,6 +308,11 @@ function app_load_lists(PDO $db, int $userId): array
     return ['cart' => $cart, 'savedIds' => array_map('intval', $query->fetchAll(PDO::FETCH_COLUMN))];
 }
 
+/**
+ * Shopping Bag & Wishlist Persister
+ * Isinusulat ang pinakabagong laman ng cart at wishlist sa database sa ilalim ng active transaction.
+ * Ginagamit ang DELETE + batch INSERT gamit ang parameterized queries.
+ */
 function app_save_lists(PDO $db, int $userId, array $cart, array $savedIds): void
 {
     if (!$db->inTransaction()) throw new LogicException('Saving shopping lists requires a transaction.');

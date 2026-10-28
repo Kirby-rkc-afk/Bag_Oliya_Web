@@ -1,7 +1,19 @@
 <?php
 declare(strict_types=1);
 
-/** Order commands apply one permitted change to authoritative server records. */
+/**
+ * ============================================================================
+ * BAG'OLIYA — ORDER FULFILLMENT & LIFECYCLE ENGINE (includes/orders.php)
+ * ============================================================================
+ * Dito pinapatakbo ang buong order processing at inventory reservation rules:
+ * 1. CHECKOUT VALIDATION: Server-side pricing check, stock availability, at anti-own-purchase.
+ * 2. EXACT CENTS COMPUTATION: Integer cents arithmetic para maiwasan ang floating-point rounding errors.
+ * 3. MULTI-VENDOR DISPATCH: 1-to-Many relational structure para bawat artisan ay sariling bayong lang ang i-fulfill.
+ * 4. ATOMIC STOCK DEDUCTION: Nababawasan agad ang stock sa database pagka-place ng order.
+ * 5. SAFE CANCELLATION: Ibabalik ang reserved stock sa imbentaryo kapag kinansela ang order.
+ * 6. STATE TRANSITIONS: Strict progression: Pending → Packed → Shipped → Delivered.
+ * ============================================================================
+ */
 function app_order_rows($value): array
 {
     return is_array($value) ? array_values(array_filter($value, 'is_array')) : [];
@@ -120,6 +132,12 @@ function app_order_item_location(array $state, $orderId, $itemId): array
     return [$orderIndex, $itemIndex];
 }
 
+/**
+ * Stock Restoration Helper
+ * Kapag kinansela ang Pending/Packed item o na-resolve ng Admin ang dispute,
+ * ligtas na ibinabalik ang reserved quantity pabalik sa products table minsan lamang
+ * gamit ang `stockRestored` idempotent guard flag.
+ */
 function app_order_restore_stock(array &$state, array &$item): void
 {
     if (!empty($item['stockRestored']) || ($item['stockReserved'] ?? true) === false || !in_array($item['status'] ?? '', ['Pending', 'Packed'], true)) return;
@@ -128,6 +146,17 @@ function app_order_restore_stock(array &$state, array &$item): void
     $item['stockRestored'] = true;
 }
 
+/**
+ * Order Creation & Inventory Reservation Engine
+ * Isinasagawa ang opisyal na pag-checkout ng mamimili:
+ * 1. Role verification: Customer o Seller account lang ang pinapayagan.
+ * 2. Delivery Validation: Philippine mobile number regex check (+639... / 09...).
+ * 3. Product Integrity: Sinusuri sa database ang authoritative prices (hindi sa client input).
+ * 4. Own-shop prevention: Bawal bilhin ng artisan ang sarili niyang produkto.
+ * 5. Stock sufficiency: Kung kulang ang stock sa database, magtatapon ng error at hindi magtutuloy.
+ * 6. Multi-vendor line items: Gumagawa ng hiwalay na sub-items na may 'sellerId' para sa bawat artisan.
+ * 7. Stock deduction: Ibabawas ang quantity sa products table bago mag-commit.
+ */
 function app_order_create(array $state, array $submitted, array $actor): array
 {
     if (!in_array($actor['role'] ?? '', ['Customer', 'Seller'], true)) app_fail('A Customer or Seller account is required to place an order.', 403);
@@ -235,6 +264,13 @@ function app_order_delivery(array $state, array $submitted, array $actor): array
     return $state;
 }
 
+/**
+ * Order Item Fulfillment Progression
+ * Pinapayagan ang artisan seller na i-advance ang status ng item sa kanilang tindahan:
+ * - Ownership check: Bawal galawin ng isang artisan ang order item ng ibang tindahan.
+ * - Workflow progression: Mahigpit na sumusunod sa Pending → Packed → Shipped → Delivered.
+ * - Auto-aggregates parent order status: Kapag nai-ship na ang lahat ng items, nagiging 'Shipped' ang order.
+ */
 function app_order_advance(array $state, array $submitted, array $actor, string $next): array
 {
     if (($actor['role'] ?? '') !== 'Seller') app_fail('Only the owning seller can fulfill an order item.', 403);

@@ -1,9 +1,28 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * ============================================================================
+ * BAG'OLIYA — SYSTEM SECURITY & CRYPTOGRAPHY LAYER (includes/security.php)
+ * ============================================================================
+ * Ang security module ang nagpapatupad ng defenses laban sa mga sumusunod:
+ * 1. TIMING ATTACKS: Constant-time string and hash comparisons (hash_equals).
+ * 2. USER ENUMERATION: Dummy Bcrypt cost-10 execution para sa unknown emails.
+ * 3. SPOOFING & REVERSE PROXY: Strict validation ng CF-Connecting-IP at local loopback.
+ * 4. SESSION HIJACKING: Rotation ng session ID at CSRF tokens sa bawat auth transition.
+ * 5. BRUTE-FORCE ATTACKS: Token-bucket rate limiter na nagtatapon ng HTTP 429.
+ * ============================================================================
+ */
+
+/** Helper: Sinusuri kung naka-enable ang private preview / cloudflared sharing mode */
 function app_sharing_enabled(): bool {
     return getenv('APP_ENV') === 'sharing' || getenv('APP_SHARE_MODE') === '1';
 }
+
+/**
+ * HTTP Basic Authentication Checker para sa Private Preview
+ * Gumagamit ng `hash_equals()` para sa timing-safe credential verification.
+ */
 function app_share_auth_status(array $server, string $user, string $password): int {
     if ($user === '' || $password === '') return 503;
     $givenUser = $server['PHP_AUTH_USER'] ?? '';
@@ -19,6 +38,8 @@ function app_share_auth_status(array $server, string $user, string $password): i
     $passwordMatches = hash_equals($password, (string)$givenPassword);
     return $userMatches && $passwordMatches ? 200 : 401;
 }
+
+/** Security Gate: Hinihingan ng credentials ang hindi awtorisadong bisita sa shared link */
 function app_share_guard(): void {
     if (!app_sharing_enabled()) return;
     header('Cache-Control: private, no-store');
@@ -30,6 +51,15 @@ function app_share_guard(): void {
     echo $status === 503 ? 'Sharing is unavailable. Launch credentials are required.' : 'Private preview. Enter the sharing credentials to continue.';
     exit;
 }
+
+/**
+ * Timing-Safe Password Verifier
+ * Proteksyon laban sa User Enumeration:
+ * Kapag hindi umiiral ang email sa database, nagpapatakbo pa rin si PHP ng
+ * dummy Bcrypt calculation (`$2y$10$...`). Sa ganitong paraan, magkapareho
+ * ang response time ng valid at invalid emails, kaya hindi mahuhulaan ng
+ * hacker kung sino ang may account sa website sa pamamagitan ng network latency.
+ */
 function app_login_password_valid(string $password, ?string $hash): bool {
     // Valid bcrypt cost-10 work also runs for an unknown email. A matching dummy
     // password must never authenticate a nonexistent account.
@@ -42,10 +72,19 @@ function app_trusted_proxy(array $server, array $trusted): bool {
     $remote = (string)($server['REMOTE_ADDR'] ?? '');
     return in_array($remote, ['127.0.0.1', '::1'], true) && in_array($remote, $trusted, true);
 }
+
+/** Sinusuri kung naka-HTTPS ang request kahit nasa likod ng Cloudflare tunnel */
 function app_request_https(array $server, array $trusted = []): bool {
     if (!empty($server['HTTPS']) && strtolower((string)$server['HTTPS']) !== 'off') return true;
     return app_trusted_proxy($server, $trusted) && strtolower(trim((string)($server['HTTP_X_FORWARDED_PROTO'] ?? ''))) === 'https';
 }
+
+/**
+ * Trusted Client IP Extractor
+ * Kinukuha ang tunay na IP ng user. Kung dumadaan sa Cloudflare, binabasa ang
+ * HTTP_CF_CONNECTING_IP ngunit tinitiyak muna na ang direct connection ay
+ * nanggaling sa pinagkakatiwalaang reverse proxy loopback.
+ */
 function app_client_ip(array $server, array $trusted = []): string {
     $remote = (string)($server['REMOTE_ADDR'] ?? '');
     $forwarded = (string)($server['HTTP_CF_CONNECTING_IP'] ?? '');
@@ -53,11 +92,19 @@ function app_client_ip(array $server, array $trusted = []): string {
     $packed = @inet_pton($value);
     return $packed === false ? 'unknown' : bin2hex($packed);
 }
+
+/** Sinusuri kung lumampas na sa 30 minutong idle time o 8 oras na kabuuang session time */
 function app_session_expired(array $session, int $now): bool {
     if (empty($session['user_id'])) return false;
     return (isset($session['last_seen_at']) && $now - (int)$session['last_seen_at'] >= 1800)
         || (isset($session['auth_started_at']) && $now - (int)$session['auth_started_at'] >= 28800);
 }
+
+/**
+ * Session Reset & CSRF Regeneration
+ * Tinatanggal ang lumang session, nag-i-issue ng bagong Session ID via session_regenerate_id(true),
+ * at bumubuo ng bagong 32-byte cryptographic CSRF token.
+ */
 function app_reset_session(?int $userId = null, ?string $passwordHash = null): void {
     $_SESSION = [];
     session_regenerate_id(true);
@@ -68,6 +115,14 @@ function app_reset_session(?int $userId = null, ?string $passwordHash = null): v
         $_SESSION['auth_started_at'] = $_SESSION['last_seen_at'] = time();
     }
 }
+
+/**
+ * Strict JSON Request Body Parser
+ * Sinusuri ang incoming request payload bago basahin:
+ * - Tinitiyak na Content-Type ay 'application/json'.
+ * - Naglilimita sa 24MB maximum body size para pigilan ang memory exhaustion attacks.
+ * - Sinusuri ang structural shape (object vs list) bago i-convert.
+ */
 function app_json_body(string $raw, string $contentType): array {
     if (strtolower(trim(explode(';', $contentType)[0])) !== 'application/json') app_fail('Send this request as application/json.', 415);
     if (strlen($raw) > 24000000) app_fail('The submitted files are too large.', 413);
@@ -104,9 +159,15 @@ function app_product_id(mixed $value): int {
     return $id;
 }
 
-// One bounded file per client, shared across sessions and protected by a lock.
-// Entries store hashed identities only. Successful authentication releases its
-// reservation, so ordinary sign-in/rehearsal traffic does not consume the limit.
+/**
+ * Server-Side Token-Bucket Rate Limiter
+ * Pinipigilan ang Brute-Force Password Guessing at Credential Stuffing:
+ * - Hindi nangangailangan ng mabagal na Google ReCaptcha o 3rd party tracker.
+ * - Nagtatakda ng quota: 60 attempts bawat IP client, 10 attempts bawat email account sa loob ng 5 minuto.
+ * - Kapag lumampas sa quota, nagbabalik ng HTTP status 429 Too Many Requests na may kasamang `Retry-After` header.
+ * - Gumagamit ng file lock (flock LOCK_EX) para protektado sa race conditions sa pagitan ng magkakasabay na requests.
+ * - Ang successful login ay nagre-release ng reservation para hindi maipit ang lehitimong user.
+ */
 function app_login_rate(string $client, string $email, bool $success = false, ?array $ticket = null, ?int $now = null, ?string $directory = null): array {
     $now ??= time();
     $directory ??= __DIR__.'/../storage/'.(getenv('APP_ENV') === 'testing' ? 'rate-limits-testing' : 'rate-limits');

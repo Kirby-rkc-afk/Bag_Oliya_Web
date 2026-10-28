@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ * BAG'OLIYA — SHOPPING BAG & CHECKOUT CONTROLLER (assets/js/shopping-ui.js)
+ * ============================================================================
+ * Pinamamahalaan ang shopping cart at 3-step checkout experience:
+ * 1. CART QUANTITY & TOTALS: Real-time dynamic updates ng subtotal at shipping fees.
+ * 2. ADDRESS AUTO-ENHANCE: Cascading Philippine Province, City, at 4-digit Postal Code.
+ * 3. MOBILE VALIDATION: Mahigpit na pagsusuri ng PH mobile format (+639... / 09...).
+ * 4. ATOMIC ORDER SUBMISSION: Nagpapadala ng ORDER_CREATED command sa api/index.php.
+ * ============================================================================
+ */
 import { finishLoading } from './loading.js';
 import './app.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';

@@ -1,3 +1,18 @@
+/**
+ * ============================================================================
+ * BAG'OLIYA — CLIENT-SIDE BACKEND & API CLIENT ENGINE (assets/js/backend.js)
+ * ============================================================================
+ * Ito ang nag-iisang bridge sa pagitan ng frontend DOM at ng PHP backend:
+ * 1. IN-MEMORY SNAPSHOT: Pinapanatili ang live state sa browser memory para sa zero-lag UI updates.
+ * 2. AUTOMATIC CSRF ATTACHMENT: Bawat POST mutation ay nilalagyan ng X-CSRF-Token header.
+ * 3. REVISION ORDERING: Tinitingnan ang global revision number; hindi pinapayagang i-overwrite
+ *    ng lumang response ang mas bagong estado (anti-stale race condition defense).
+ * 4. MULTI-TAB BROADCAST: Gumagamit ng BroadcastChannel API ('bagoliya:records')
+ *    upang mag-sync ang ibang bukas na tabs kapag nagbago ang session o data.
+ * 5. RETRY & EXPIRY RECOVERY: Kapag nag-expire ang session habang nakabukas ang form,
+ *    awtomatikong kumukuha ng bagong CSRF token at nagre-retry nang minsan.
+ * ============================================================================
+ */
 import { trackRequest, showConnectionWarning, clearConnectionWarning } from './connection.js';
 // Server records are kept in memory for rendering; PHP remains authoritative.
 export const backendEnabled = typeof window !== 'undefined' && typeof document !== 'undefined';

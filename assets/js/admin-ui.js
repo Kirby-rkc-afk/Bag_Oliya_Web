@@ -1,3 +1,14 @@
+/**
+ * ============================================================================
+ * BAG'OLIYA — ADMINISTRATOR WORKSPACE & GOVERNANCE UI (assets/js/admin-ui.js)
+ * ============================================================================
+ * Pinamamahalaan ang buong platform governance at administrative workflows:
+ * 1. PRODUCT MODERATION: Pag-moderate ng mga produkto gamit ang live indicator pills (Visible, Low stock, Hidden).
+ * 2. SELLER KYC VETTING: Pagsusuri ng proof of craft at approval ng artisan applications.
+ * 3. ORDER & DISPUTE RESOLUTION: Global fulfillment oversight at issue resolution.
+ * 4. AUDIT & REPORTING: Activity logging at one-click financial export (CSV, Excel, at Printable reports).
+ * ============================================================================
+ */
 import { getDemoState, saveDemoState, getSaveError, logActivity, approveSellerApplication, CURRENT_ADMIN_ID } from './demo-store.js';
 import { bundledImageUrl, isCatalogSprite } from './image-assets.js';
 import { el, money, showToast, setFieldError, clearFieldErrors, confirmAction, iconSvg, downloadCsv, downloadExcelReport, printCorporateReport, createExportDropdown } from './ui-utils.js';
